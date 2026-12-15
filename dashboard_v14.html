@@ -304,11 +304,14 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
     height:auto !important;
     min-height:0 !important;
   }
-  /* 각 차트 높이 */
-  #cL, #cR{
-    height:45vw !important;
-    min-height:200px !important;
+  /* 각 차트 높이: 감싸는 칸에 높이를 줘야 차트·그리기 캔버스가 같이 맞춰진다 */
+  #cL-wrap, #cR-wrap{
+    flex:none !important;
+    height:min(56vh,75vw) !important;
+    min-height:240px !important;
   }
+  /* 듀얼 화면에서는 멀티 차트용 1H·3M 탭이 필요 없다 */
+  body:not([data-view="multi"]) .mb-tabs{display:none !important;}
   /* 보조지표 높이 유지 */
   #cL-rsi-wrap, #cR-rsi-wrap,
   #cL-stoch-wrap, #cR-stoch-wrap{
@@ -1317,6 +1320,7 @@ function initCharts(){
 
 // ── 듀얼 차트 뷰 전환 ──
 function switchChartView(view){
+  document.body.dataset.view=view;
   const dual=document.getElementById('view-dual');
   const multi=document.getElementById('view-multi');
   const ca=document.getElementById('ca');
@@ -3895,7 +3899,7 @@ async function init(){
       if(S.ind?.fib)drawFibLines('cL',S.ind.fib,null,null);
       if(S.ind?.pivot)drawPivotLines('cL',S.ind.pivot);
       const df=calcDailyFib(dL);if(df)drawDailyFib('cL',df);
-      if(d1d?.length){const yf=calcYesterdayFib(d1d);if(yf)drawYesterdayFib('cL',yf);}
+      {const d1d=S.candles?.['1d'];if(d1d?.length){const yf=calcYesterdayFib(d1d);if(yf)drawYesterdayFib('cL',yf);}}
     }
     if(dR.length){
       S.candles['dual_R']=dR;
@@ -3905,7 +3909,7 @@ async function init(){
       if(S.ind?.fib)drawFibLines('cR',S.ind.fib,null,null);
       if(S.ind?.pivot)drawPivotLines('cR',S.ind.pivot);
       const df2=calcDailyFib(dR);if(df2)drawDailyFib('cR',df2);
-      if(d1d?.length){const yf2=calcYesterdayFib(d1d);if(yf2)drawYesterdayFib('cR',yf2);}
+      {const d1d=S.candles?.['1d'];if(d1d?.length){const yf2=calcYesterdayFib(d1d);if(yf2)drawYesterdayFib('cR',yf2);}}
     }
   }catch(e){console.warn('dual init error:',e);}
   // 피보 화살표 + 5분봉 매물대
