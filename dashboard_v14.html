@@ -474,6 +474,70 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
 .iv-fx .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 
 #view-info{background:var(--bg);font-size:13px;line-height:1.6;color:var(--tx)}
+
+/* ── 자산 분석 (네이버 증권 스타일) ── */
+.nv{background:#fff;border:1px solid #e5e5e5;border-top:2px solid #222;padding:0;min-width:0;scroll-margin-top:48px;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.nv-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 14px 8px}
+.nv-hd h3{margin:0;font-size:17px;font-weight:800;color:#111}
+.nv-hd span{font-size:11.5px;color:#888}
+.nv-tabs{display:flex;gap:0;border-bottom:1px solid #e5e5e5;padding:0 8px;overflow-x:auto}
+.nv-tabs button{font:inherit;font-size:13px;color:#666;background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.nv-tabs button[aria-pressed="true"]{color:#111;font-weight:800;border-bottom-color:#03c75a}
+.nv-tabs button .n{color:#03c75a;font-weight:700;margin-left:3px}
+.nv-sc{overflow-x:auto}
+.nv-t{width:100%;border-collapse:collapse;font-size:13px;color:#222;min-width:640px}
+.nv-t th{background:#f8f9fa;color:#666;font-weight:600;font-size:12px;padding:7px 8px;border-bottom:1px solid #e5e5e5;text-align:right;white-space:nowrap}
+.nv-t th:first-child,.nv-t td:first-child{text-align:left}
+.nv-t td{padding:8px;border-bottom:1px solid #f0f0f0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nv-t tr.g td{background:#fbfbfb;color:#888;font-size:11.5px;font-weight:700;padding:5px 8px}
+.nv-t tr.r{cursor:pointer}
+.nv-t tr.r:hover td{background:#f5f8ff}
+.nv-t tr.r td:first-child b{font-weight:700;color:#111}
+.nv-t tr.r td:first-child small{display:block;color:#999;font-size:11px}
+.nv-t tr.r td:first-child::before{content:"▸";color:#bbb;margin-right:5px;font-size:10px}
+.nv-t tr.r.on td:first-child::before{content:"▾";color:#03c75a}
+.nv-up{color:#d60000}.nv-dn{color:#0051c7}.nv-fl{color:#666}
+.nv-bd{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:3px;border:1px solid}
+.nv-bd.b1{color:#03a94e;border-color:#9fe0bb;background:#effbf4}
+.nv-bd.b2{color:#d60000;border-color:#f5b5b5;background:#fff3f3}
+.nv-bd.b3{color:#0051c7;border-color:#b5c8f0;background:#f2f6ff}
+.nv-bd.b4{color:#777;border-color:#ddd;background:#fafafa}
+.nv-bd.b5{color:#b26a00;border-color:#f3d39b;background:#fff8ec}
+.nv-sco{display:inline-flex;align-items:center;gap:5px}
+.nv-sco i{display:inline-block;width:46px;height:5px;background:#eee;border-radius:3px;overflow:hidden}
+.nv-sco i em{display:block;height:100%;background:#03c75a}
+.nv-t tr.d td{background:#fcfcfd;padding:10px 12px;white-space:normal;text-align:left}
+.nv-dt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.nv-dt>div:last-child{grid-column:span 2;min-width:0}
+.nv-dt h4{margin:0 0 5px;font-size:12.5px;font-weight:800;color:#111}
+.nv-ma{width:100%;border-collapse:collapse;font-size:12.5px}
+.nv-ma td{padding:4px 6px;border-bottom:1px solid #eee;text-align:right;font-variant-numeric:tabular-nums}
+.nv-ma td:first-child{text-align:left;color:#666}
+.nv-ma tr.now td{background:#fff8e1;font-weight:800;color:#111}
+.nv-it{list-style:none;margin:0;padding:0;font-size:12.5px;line-height:1.5}
+.nv-it li{display:flex;gap:6px;padding:3px 0;border-bottom:1px solid #f1f1f1}
+.nv-it li b{min-width:92px;color:#333}
+.nv-it li span.v{min-width:34px;text-align:right;font-weight:700;color:#03a94e}
+.nv-it li.off span.v{color:#bbb}
+.nv-it li em{font-style:normal;color:#777}
+.nv-kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#666;margin-top:8px}
+.nv-kv b{color:#222}
+.nv-note{font-size:11.5px;color:#888;padding:8px 14px 12px;line-height:1.55}
+@media (max-width:720px){.nv-t{min-width:0}.nv-t th:nth-child(4),.nv-t td:nth-child(4),.nv-t th:nth-child(6),.nv-t td:nth-child(6),.nv-t th:nth-child(7),.nv-t td:nth-child(7){display:none}.nv-t td,.nv-t th{padding:7px 5px}.nv-sco i{width:30px}.nv-dt>div:last-child{grid-column:1/-1}.nv-it li{flex-wrap:wrap}}
+@media (max-width:440px){.nv-t th:nth-child(5),.nv-t td:nth-child(5){display:none}.nv-sco i{display:none}.nv-t td:nth-child(9){white-space:normal}.nv-bd{font-size:10.5px;padding:1px 4px;line-height:1.3}.nv-t td{padding:7px 4px}.nv-dt{grid-template-columns:minmax(0,1fr)}.nv-dt>div:last-child{grid-column:auto}}
+.nv-ma td{white-space:nowrap}
+/* ── 정보 탭 접기 ── */
+details.iv-tg{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;min-width:0}
+details.iv-tg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 14px;font-size:14.5px;font-weight:800;color:var(--tx)}
+details.iv-tg>summary::-webkit-details-marker{display:none}
+details.iv-tg>summary::before{content:"▸";color:var(--tx2);font-size:11px;width:10px}
+details.iv-tg[open]>summary::before{content:"▾";color:#03c75a}
+details.iv-tg>summary small{font-size:11.5px;font-weight:400;color:var(--tx2)}
+details.iv-tg>summary:hover{background:#f6f8fb}
+details.iv-tg>.iv-tgb{padding:0 10px 10px}
+details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-tgb>.iv-two{border:0}
+.iv-tgbar{display:flex;gap:6px;justify-content:flex-end}
+.iv-tgbar button{font:inherit;font-size:11.5px;color:var(--tx2);background:none;border:1px solid var(--bd);border-radius:12px;padding:2px 10px;cursor:pointer}
 .iv-nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px;background:var(--bg2);border-bottom:1px solid var(--bd)}
 .iv-nav button{font:inherit;font-size:12px;font-weight:700;background:var(--bg3);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:4px 11px;cursor:pointer}
 .iv-nav button:hover{background:#e7f0fb;border-color:#1971c2}
@@ -856,6 +920,7 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
 <div id="view-info" style="display:none;flex:1;overflow:auto;min-height:0;">
   <div class="iv-nav" role="navigation" aria-label="정보 탭 목차">
     <button type="button" data-go="iv-s-board">현황판</button>
+    <button type="button" data-go="iv-s-nv">자산 분석</button>
     <button type="button" data-go="iv-s-brief">12/11 브리핑</button>
     <button type="button" data-go="iv-s-regime">국면</button>
     <button type="button" data-go="iv-s-mx">연동표</button>
@@ -874,6 +939,15 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
       <div class="iv-scroll"><table class="iv-board" id="iv-board"></table></div>
       <div class="iv-note">위치 막대: 왼쪽 끝 = 바로 아래 지지, 오른쪽 끝 = 바로 위 저항. 상태: 약세 확인선 아래 = <b class="iv-dn">약세 확인</b>, 무효화선 위 = <b class="iv-up">약세 무효</b>, 그 사이 = 중립. 나스닥 선물 10분·VIX 15분 지연, 나머지 실시간(TradingView 공개 시세).</div>
     </section>
+
+    <section class="nv" id="iv-s-nv" aria-label="자산 분석">
+      <div class="nv-hd"><h3>자산 분석</h3><span id="nv-upd">시세 불러오는 중…</span></div>
+      <div class="nv-tabs" id="nv-tabs" role="group" aria-label="자산 분류"></div>
+      <div class="nv-sc"><table class="nv-t" id="nv-t"></table></div>
+      <div class="nv-note">행을 누르면 일봉·주봉·월봉 이동평균선 가격과 판정 근거가 열린다. 바닥 반등 점수(10점) = 하락 뒤 바닥권 2 + 단기 이평 전환 2 + RSI·스토캐스틱 바닥 2 + MACD 상승 전환 1 + DMI 힘 전환 1 + 주봉 과매도 2. 52주 범위 위 60% 이상·3개월 +25% 이상·60일선 15% 넘게 위면 '추세 진행'(이미 오른 자리)으로 따로 표시한다. '바닥 반등 후보'는 6점 이상·요소 4개 이상에 단기 이평 전환이 1점 이상일 때만, 바닥권이지만 이평선이 아직 안 돌아섰으면 '바닥권 · 전환 대기'. 시세: TradingView 공개 시세(US100=US Tech 100 CFD, 항셍은 지연될 수 있음). 규칙 기반 참고 지표이며 매매 권유가 아니다.</div>
+    </section>
+
+    <div class="iv-tgbar"><button type="button" id="iv-tg-open">모두 펼치기</button><button type="button" id="iv-tg-close">모두 접기</button></div>
 
     <section id="iv-s-brief" class="iv-sec">
       <div class="iv-sec-h">12/11 브리핑 <span class="iv-sub">미국 12/10 종가 · 코스피 12/11 종가 기준 · 갱신은 클로드에게 요청</span></div>
@@ -4059,7 +4133,7 @@ function ivRender(){
       ${F.length?`<details class="iv-fx" data-fx="${a.id}"${ivFx.has(a.id)?' open':''}><summary>판단 점수 보기·고치기 ▾</summary><table>${F.map(([n,w,v,why],i)=>{const cur=sv[i]!=null?sv[i]:v;return `<tr><td>${n}<small>${why}</small></td><td class="w">${w}%</td><td><select aria-label="${n} 점수" data-a="${a.id}" data-i="${i}">${[2,1,0,-1,-2].map(x=>`<option value="${x}"${x===cur?' selected':''}>${x>0?'+':''}${x}</option>`).join('')}</select></td></tr>`;}).join('')}</table><div class="ft"><span class="iv-note" style="margin:0">점수를 바꾸면 확률이 바로 다시 계산된다. 이 브라우저에만 저장.</span><button type="button" class="iv-rl" data-fxreset="${a.id}">처음 점수로</button></div></details>`:''}`;})()}</div>`;
   }).join('');
 }
-async function ivRefresh(){try{if(typeof window.loadGlobalMarkets==='function')await window.loadGlobalMarkets();}catch(e){}ivRender();}
+async function ivRefresh(){try{window.nvLoad&&window.nvLoad();}catch(e){}try{if(typeof window.loadGlobalMarkets==='function')await window.loadGlobalMarkets();}catch(e){}ivRender();}
 try{ivBuild();}catch(e){console.error('정보 뷰 오류',e);}
 
 // ── 마켓 대시보드에서 옮김: 섹터·종목, 추천 추적, 피보나치 계산기 ──
@@ -4170,6 +4244,86 @@ drawT();
 }catch(e){console.error('섹터·종목 오류',e);}
 }
 
+</script>
+<script>
+/* ── 자산 분석: 암호화폐 · US100 · WTI · XAUUSD · HKIND ── */
+(function(){
+const NV=[
+ {g:'idx',k:'US100',n:'나스닥100',tv:'PEPPERSTONE:NAS100'},
+ {g:'idx',k:'HKIND',n:'항셍지수',tv:'HSI:HSI'},
+ {g:'idx',k:'XAUUSD',n:'금 현물',tv:'OANDA:XAUUSD'},
+ {g:'idx',k:'WTI',n:'WTI 원유',tv:'TVC:USOIL'},
+ ...[['BTC','비트코인'],['ETH','이더리움'],['SOL','솔라나'],['XRP','리플'],['BNB','바이낸스코인'],['ADA','에이다'],['AVAX','아발란체'],['DOGE','도지코인'],['LINK','체인링크'],['DOT','폴카닷']].map(([k,n])=>({g:'coin',k,n,tv:'BINANCE:'+k+'USDT'}))];
+const GN={idx:'지수·원자재',coin:'암호화폐'};
+const MA={일봉:[5,10,20,60,120,200].map(k=>['SMA'+k,k+'일선']),주봉:[5,10,20,60,120].map(k=>['SMA'+k+'|1W',k+'주선']),월봉:[5,10,20,60].map(k=>['SMA'+k+'|1M',k+'개월선'])};
+const F=['close','change','RSI','RSI[1]','Stoch.K','Stoch.D','MACD.macd','MACD.macd[1]','MACD.signal','ADX','ADX+DI','ADX-DI','ADX+DI[1]','ADX-DI[1]','RSI|1W','Stoch.K|1W','price_52_week_high','price_52_week_low','Perf.W','Perf.1M','Perf.3M',...Object.values(MA).flat().map(z=>z[0])];
+let R={},tab=localStorage.getItem('dt14-nvtab')||'all',openK=new Set(),at=0,busy=false;
+const fx=v=>{if(v==null||!isFinite(v))return '—';const a=Math.abs(v),d=a>=10000?0:a>=10?2:a>=1?3:4;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const pc=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+v.toFixed(2)+'%';
+const cl=v=>v>0?'nv-up':v<0?'nv-dn':'nv-fl';
+const ar=v=>v>0?'▲':v<0?'▼':'';
+function an(d){const p=d.close,hi=d.price_52_week_high,lo=d.price_52_week_low,pos=hi>lo?(p-lo)/(hi-lo)*100:50,dd=hi?(1-p/hi)*100:0;
+ const s5=d.SMA5,s10=d.SMA10,s20=d.SMA20,s60=d.SMA60,r=d.RSI,r1=d['RSI[1]'],k=d['Stoch.K'],kd=d['Stoch.D'],m=d['MACD.macd'],m1=d['MACD.macd[1]'],sg=d['MACD.signal'],pd=d['ADX+DI'],md=d['ADX-DI'],pd1=d['ADX+DI[1]'],md1=d['ADX-DI[1]'],rw=d['RSI|1W'],kw=d['Stoch.K|1W'];
+ const w5=d['SMA5|1W'],w20=d['SMA20|1W'],f1=v=>v==null?'—':v.toFixed(1);
+ const trD=s5>s20&&s20>s60&&p>s20?['정배열',1]:s5<s20&&s20<s60&&p<s20?['역배열',-1]:['전환',0];
+ const trW=p>w20&&w5>w20?['상승',1]:p<w20&&w5<w20?['하락',-1]:['횡보',0];
+ const L=[
+  ['하락 뒤 바닥권',2,(dd>=30?1:dd>=20?.5:0)+(pos<=35?1:pos<=50?.5:0),`52주 고점 대비 -${f1(dd)}% · 52주 범위 하위 ${pos.toFixed(0)}%`],
+  ['단기 이평 전환',2,(s5>s10?.5:0)+(s5>s20?.5:0)+(p>s20?.5:0)+(p>s60?.5:0),[s5>s20?'5일선이 20일선 위':'5일선이 20일선 아래',p>s20?'20일선 위':'20일선 아래',p>s60?'60일선 위':'60일선 아래'].join(' · ')],
+  ['RSI·스토캐스틱',2,(r<=35||(r<45&&r>r1&&r1<=35)?1:r<45&&r>r1?.5:0)+(k<=25&&k>kd?1:k<=25||(k<40&&k>kd)?.5:0),`RSI ${f1(r)}${r>r1?' ↑':' ↓'} · 스토캐스틱 ${f1(k)}/${f1(kd)}${k>kd?' (K>D)':''}`],
+  ['MACD 상승 전환',1,(m>m1?.5:0)+(m>sg?.5:0),`MACD ${m>m1?'올라가는 중':'내려가는 중'} · 시그널 ${m>sg?'위':'아래'} · 0선 ${m>=0?'위':'아래'}`],
+  ['DMI 힘 전환',1,(pd>pd1?.5:0)+(md<md1?.5:0),`+DI ${f1(pd)}${pd>pd1?'↑':'↓'} · −DI ${f1(md)}${md<md1?'↓':'↑'} · ADX ${f1(d.ADX)}`],
+  ['주봉 과매도',2,(rw<=35?1:rw<=45?.5:0)+(kw<=25?1:kw<=40?.5:0),`주봉 RSI ${f1(rw)} · 주봉 스토캐스틱 ${f1(kw)}`]];
+ const sc=Math.round(L.reduce((a,z)=>a+z[2],0)*10)/10,on=L.filter(z=>z[2]>=z[1]/2).length;
+ const up=pos>=60||d['Perf.3M']>=25||p>s60*1.15,fall=p<s5&&s5<s20&&m<m1&&r<r1;
+ const bot=L[0][2]>=1&&(L[2][2]>=1||L[5][2]>=1);
+ const vd=up?['추세 진행','b2']:fall?['하락 진행 · 관망','b3']:sc>=6&&on>=4&&L[1][2]>=1?['바닥 반등 후보','b1']:bot?['바닥권 · 전환 대기','b5']:['관찰','b4'];
+ return {p,pos,dd,trD,trW,L,sc,on,vd,cand:vd[1]==='b1'};}
+function maBox(d,t){const p=d.close,rows=MA[t].filter(([f])=>d[f]!=null).map(([f,n])=>[n,d[f],(p/d[f]-1)*100]);
+ const all=[...rows,['현재가',p,null]].sort((a,b)=>b[1]-a[1]);
+ return `<div><h4>${t} 이동평균선</h4><table class="nv-ma">${all.map(([n,v,g])=>g==null?`<tr class="now"><td>현재가</td><td>${fx(v)}</td><td></td></tr>`:`<tr><td>${n}</td><td>${fx(v)}</td><td class="${cl(g)}">${(g>0?'+':'')+g.toFixed(1)}%</td></tr>`).join('')}</table></div>`;}
+function draw(){const L=NV.filter(x=>R[x.k]);const A=Object.fromEntries(L.map(x=>[x.k,an(R[x.k])]));
+ const cnt={all:L.length,idx:L.filter(x=>x.g==='idx').length,coin:L.filter(x=>x.g==='coin').length,cand:L.filter(x=>A[x.k].cand).length};
+ document.getElementById('nv-tabs').innerHTML=[['all','전체'],['idx','지수·원자재'],['coin','암호화폐'],['cand','바닥 반등 후보']].map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${tab===k}">${t}<span class="n">${cnt[k]}</span></button>`).join('');
+ const sel=L.filter(x=>tab==='all'||(tab==='cand'?A[x.k].cand:x.g===tab));
+ let h='<thead><tr><th>종목</th><th>현재가</th><th>등락률</th><th>1개월</th><th>일봉 추세</th><th>주봉 추세</th><th>RSI</th><th>바닥 반등</th><th>판정</th></tr></thead><tbody>',lg='';
+ if(!sel.length)h+='<tr><td colspan="9" style="text-align:center;color:#999;padding:20px">해당 종목이 없다.</td></tr>';
+ sel.forEach(x=>{const d=R[x.k],a=A[x.k];if(x.g!==lg&&tab!=='cand'){h+=`<tr class="g"><td colspan="9">${GN[x.g]}</td></tr>`;lg=x.g;}
+  const o=openK.has(x.k);
+  h+=`<tr class="r${o?' on':''}" data-k="${x.k}" tabindex="0" aria-expanded="${o}"><td><b>${x.n}</b><small>${x.k}</small></td><td><b>${fx(d.close)}</b></td><td class="${cl(d.change)}">${ar(d.change)} ${pc(d.change)}</td><td class="${cl(d['Perf.1M'])}">${pc(d['Perf.1M'])}</td><td class="${a.trD[1]>0?'nv-up':a.trD[1]<0?'nv-dn':'nv-fl'}">${a.trD[0]}</td><td class="${a.trW[1]>0?'nv-up':a.trW[1]<0?'nv-dn':'nv-fl'}">${a.trW[0]}</td><td>${d.RSI!=null?d.RSI.toFixed(1):'—'}</td><td><span class="nv-sco"><i><em style="width:${a.sc*10}%"></em></i><b>${a.sc.toFixed(1)}</b></span></td><td><span class="nv-bd ${a.vd[1]}">${a.vd[0]}</span></td></tr>`;
+  if(o)h+=`<tr class="d"><td colspan="9"><div class="nv-dt">${maBox(d,'일봉')}${maBox(d,'주봉')}${maBox(d,'월봉')}<div><h4>바닥 반등 점수 ${a.sc.toFixed(1)} / 10 <small style="font-weight:400;color:#888">요소 ${a.on}/6</small></h4><ul class="nv-it">${a.L.map(z=>`<li class="${z[2]>=z[1]/2?'':'off'}"><b>${z[0]}</b><span class="v">${z[2]}/${z[1]}</span><em>${z[3]}</em></li>`).join('')}</ul><div class="nv-kv"><span>52주 최고 <b>${fx(d.price_52_week_high)}</b></span><span>52주 최저 <b>${fx(d.price_52_week_low)}</b></span><span>1주 <b class="${cl(d['Perf.W'])}">${pc(d['Perf.W'])}</b></span><span>3개월 <b class="${cl(d['Perf.3M'])}">${pc(d['Perf.3M'])}</b></span></div></div></div></td></tr>`;});
+ document.getElementById('nv-t').innerHTML=h+'</tbody>';}
+async function load(force){if(busy||(!force&&Date.now()-at<60000&&Object.keys(R).length))return;busy=true;const u=document.getElementById('nv-upd');
+ let ok=0;await Promise.all(NV.map(async x=>{try{const r=await fetch('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(x.tv)+'&fields='+encodeURIComponent(F.join(',')));if(!r.ok)return;const d=await r.json();if(isFinite(+d.close)&&+d.close>0){R[x.k]=d;ok++;}}catch(e){}}));
+ busy=false;at=Date.now();const t=new Date();if(u)u.textContent=ok?`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준 · ${ok}/${NV.length}종목 · TradingView 공개 시세`:'시세를 불러오지 못했다. ↻ 새로고침을 눌러 보세요.';draw();}
+window.nvLoad=()=>load(false);
+document.addEventListener('DOMContentLoaded',()=>{
+ const tb=document.getElementById('nv-tabs'),tt=document.getElementById('nv-t');if(!tb)return;
+ tb.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;localStorage.setItem('dt14-nvtab',tab);draw();});
+ const tg=e=>{const tr=e.target.closest('tr.r');if(!tr)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;if(e.type==='keydown')e.preventDefault();const k=tr.dataset.k;openK.has(k)?openK.delete(k):openK.add(k);draw();};
+ tt.addEventListener('click',tg);tt.addEventListener('keydown',tg);
+ const rl=document.getElementById('iv-reload');if(rl)rl.addEventListener('click',()=>load(true));
+});
+})();
+
+/* ── 정보 탭: 현황판·자산 분석만 펼쳐 두고 나머지는 접기 ── */
+(function(){
+const TG=[['iv-s-brief','12/11 브리핑','연준·물가·하루 충격'],['iv-s-regime','국면 진단','우라가미 × 코스톨라니'],['iv-s-mx','자산별 방향 연동표','같은 악재에 같이 빠지는지'],['iv-s-assets','종목별 레벨','지지·저항 사다리'],['iv-s-sec','섹터·종목 추천','추천 성과 추적 포함'],['iv-s-fib','피보나치 계산기',''],['iv-s-cal','일정·체크리스트','']];
+const KEY='dt14-tg';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+const _siv=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(){const d=this.closest&&this.closest('details.iv-tg');if(d&&!d.open)d.open=true;return _siv.apply(this,arguments);};
+document.addEventListener('DOMContentLoaded',()=>{
+ const all=[];
+ TG.forEach(([id,t,sub])=>{const el=document.getElementById(id);if(!el)return;
+  const d=document.createElement('details');d.className='iv-tg';d.dataset.id=id;d.open=!!st[id];
+  d.innerHTML=`<summary>${t}${sub?` <small>${sub}</small>`:''}</summary><div class="iv-tgb"></div>`;
+  el.parentNode.insertBefore(d,el);d.querySelector('.iv-tgb').appendChild(el);
+  d.addEventListener('toggle',()=>{st[id]=d.open;localStorage.setItem(KEY,JSON.stringify(st));});all.push(d);});
+ const set=v=>all.forEach(d=>{d.open=v;});
+ const o=document.getElementById('iv-tg-open'),c=document.getElementById('iv-tg-close');
+ if(o)o.addEventListener('click',()=>set(true));if(c)c.addEventListener('click',()=>set(false));
+});
+})();
 </script>
 </body>
 </html>
