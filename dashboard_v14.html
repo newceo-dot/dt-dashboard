@@ -323,6 +323,148 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
   }
 }
 /* ── v14 정보 뷰 ── */
+.ivx{--ink:var(--tx);--muted:var(--tx2);--line:var(--bd);--surface:var(--bg2);--up:var(--gn);--down:var(--rd);--flag:var(--go);--flag-bg:#fff4de;font-size:14px;line-height:1.55}
+.ivx .ivx-h2{font-size:15px;font-weight:800;margin:6px 2px 0}
+.ivx .panel{padding:12px 14px;border-radius:8px}
+.ivx h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
+.ivx h2{font-size:15px;font-weight:600;margin:30px 0 10px;color:var(--muted)}
+.ivx h3{font-size:16px;margin:0 0 6px}
+.ivx a{color:inherit}
+.ivx .asof{color:var(--muted);font-size:13px;margin-top:2px}
+.ivx .up{color:var(--up)}
+.ivx .down{color:var(--down)}
+.ivx .flat{color:var(--muted)}
+.ivx .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ivx .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ivx .regime{margin-top:16px}
+.ivx .regime p{margin:0;font-size:17px;font-weight:600;line-height:1.5}
+.ivx .facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:var(--muted)}
+.ivx .facts b{color:var(--ink);font-weight:600}
+.ivx .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.ivx .shock .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.ivx .shock .track{position:relative;height:16px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.ivx .shock .bar{position:absolute;top:2px;height:12px;border-radius:3px}
+.ivx .shock .bar.neg{right:50%;background:var(--down)}
+.ivx .shock .bar.pos{left:50%;background:var(--up)}
+.ivx .shock .v{text-align:right;font-weight:600}
+.ivx .shock .why{font-size:12px;color:var(--muted);margin-top:8px}
+.ivx .core{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ivx .asset .name{font-size:13px;color:var(--muted)}
+.ivx .asset .val{font-size:clamp(22px,3vw,26px);font-weight:700;letter-spacing:-.02em;margin:2px 0}
+.ivx .asset .chg{font-size:14px;font-weight:600}
+.ivx .asset .note{font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.ivx .est{display:inline-block;font-size:11px;color:var(--flag);background:var(--flag-bg);border-radius:4px;padding:0 5px;margin-left:4px;font-weight:600;vertical-align:middle}
+.ivx .seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.ivx .season{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.ivx .season b{display:block;font-size:14px}
+.ivx .season span{color:var(--muted);font-size:12px}
+.ivx .season em{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:4px}
+.ivx .season.now{border:2px solid var(--ink)}
+.ivx .season.edge{border:2px dashed var(--flag)}
+.ivx .season.edge em{color:var(--flag)}
+.ivx .diag{margin:0 0 10px;font-size:14px;line-height:1.65}
+.ivx .diag:last-child{margin-bottom:0}
+.ivx .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
+.ivx .ladder .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ivx .ladder .row:last-child{border-bottom:none}
+.ivx .ladder .p{font-weight:600;flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ivx .ladder .w{color:var(--muted);text-align:right}
+.ivx .ladder .r .p{color:var(--up)}
+.ivx .ladder .s .p{color:var(--down)}
+.ivx .ladder .cur{background:var(--flag-bg);border-radius:6px;padding:6px 8px;border-bottom:none;margin:2px 0}
+.ivx .ladder .cur .p,.ivx .ladder .cur .w{color:var(--ink);font-weight:700}
+.ivx .prob{margin-top:10px}
+.ivx .prob .head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ivx .bar2{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:10px 0;font-size:13px;font-weight:700;color:#fff}
+.ivx .bar2 div{display:flex;align-items:center;padding:0 10px;white-space:nowrap;transition:width .3s}
+.ivx .bar2 .u{background:var(--up)}
+.ivx .bar2 .d{background:var(--down);justify-content:flex-end}
+.ivx table{width:100%;border-collapse:collapse;font-size:14px}
+.ivx td,.ivx th{padding:7px 6px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ivx th{font-size:13px;color:var(--muted);font-weight:600}
+.ivx tr:last-child td{border-bottom:none}
+.ivx td.n{text-align:right;font-weight:600;white-space:nowrap}
+.ivx .top td:first-child{white-space:nowrap;padding-right:12px}
+.ivx .prob td{font-size:13px;vertical-align:middle}
+.ivx .prob .wt{color:var(--muted);width:44px;text-align:right}
+.ivx .why{color:var(--muted);font-size:12px}
+.ivx select,.ivx input{font:inherit;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.ivx .prob select{font-size:14px;min-height:36px;padding:4px 6px}
+.ivx select:focus-visible,.ivx input:focus-visible,.ivx button:focus-visible{outline:2px solid var(--flag);outline-offset:1px}
+.ivx .inval{font-size:13px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.ivx .scroll{overflow-x:auto}
+.ivx .mx td,.ivx .mx th{text-align:center;white-space:nowrap;padding:7px 6px}
+.ivx .mx td:first-child,.ivx .mx th:first-child{text-align:left;white-space:normal}
+.ivx .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ivx .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:10px 0}
+.ivx .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.ivx .form .wide{grid-column:1/-1}
+.ivx .big{font-size:clamp(22px,3vw,28px);font-weight:700;letter-spacing:-.02em}
+.ivx .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.ivx .res div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.ivx .res b{display:block;color:var(--ink);font-size:17px}
+.ivx .btn{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.ivx .cal .ev{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ivx .cal .ev:last-child{border-bottom:none}
+.ivx .cal .t{font-weight:600;white-space:nowrap}
+.ivx .cal .hi{color:var(--up)}
+.ivx .check label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.ivx .check label:last-of-type{border-bottom:none}
+.ivx .check input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none;accent-color:var(--ink)}
+.ivx .check input:checked+span{color:var(--muted);text-decoration:line-through}
+.ivx footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.7}
+.ivx footer p{margin:0 0 8px}
+.ivx footer a{color:var(--muted)}
+@media (max-width:900px){.ivx .core{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.ivx .top,.ivx .two,.ivx .tools{grid-template-columns:minmax(0,1fr)}
+.ivx .seasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.ivx .core,.ivx .res{grid-template-columns:minmax(0,1fr)}
+.ivx .cal .ev{grid-template-columns:minmax(0,1fr);gap:2px}
+.ivx table{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.ivx .bar2 div{transition:none}}
+.ivx .sx-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ivx .rs .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.ivx .rs .trk{position:relative;height:14px;background:linear-gradient(var(--line),var(--line)) 33.3% 0/1px 100% no-repeat}
+.ivx .rs .b{position:absolute;top:2px;height:10px;border-radius:3px}
+.ivx .rs .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ivx .sec{margin-top:12px}
+.ivx .sec>.sh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.ivx .sec .tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--flag-bg);color:var(--flag)}
+.ivx .sec .tag.go{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+.ivx .sec .tag.no{background:color-mix(in srgb,var(--down) 14%,transparent);color:var(--down)}
+.ivx details.stk{border-top:1px solid var(--line)}
+.ivx details.stk summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto 1.2em;gap:10px;align-items:center;padding:10px 0;min-height:44px}
+.ivx details.stk summary::-webkit-details-marker{display:none}
+.ivx details.stk summary::after{content:"＋";color:var(--muted);text-align:right}
+.ivx details.stk[open] summary::after{content:"－"}
+.ivx .stk .nm b{display:block;font-size:15px}
+.ivx .stk .nm span{font-size:12px;color:var(--muted)}
+.ivx .stk .px{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.ivx .stk .px small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.ivx .stk .pos{font-size:12px;color:var(--muted);white-space:nowrap}
+.ivx .stk .body{padding:2px 0 14px}
+.ivx .rng{position:relative;height:30px;margin:6px 0 22px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--down) 18%,transparent),color-mix(in srgb,var(--up) 18%,transparent))}
+.ivx .rng i{position:absolute;top:0;bottom:0;width:1px;background:var(--muted);opacity:.6}
+.ivx .rng i span{position:absolute;top:32px;transform:translateX(-50%);font-size:11px;color:var(--muted);font-style:normal;white-space:nowrap}
+.ivx .rng b{position:absolute;top:-4px;width:4px;height:38px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.ivx .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px 16px;font-size:13px;margin-top:8px}
+.ivx .kv div{border-top:1px solid var(--line);padding-top:6px}
+.ivx .kv b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.ivx .trk-t input{width:100%;min-height:36px;font-size:14px;padding:4px 6px}
+.ivx .trk-t td{vertical-align:middle}
+@media (max-width:720px){.ivx .sx-top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.ivx details.stk summary{grid-template-columns:minmax(0,1fr) auto 1.2em}
+.ivx .stk .pos{display:none}}
+.iv-fx{margin-top:6px;font-size:12px}
+.iv-fx summary{cursor:pointer;color:#1971c2;font-weight:700;list-style:none;padding:4px 0}
+.iv-fx summary::-webkit-details-marker{display:none}
+.iv-fx table{width:100%;border-collapse:collapse;margin-top:4px}
+.iv-fx td{padding:5px 4px 5px 0;border-bottom:1px solid var(--bd);vertical-align:middle}
+.iv-fx td small{display:block;color:var(--tx2)}
+.iv-fx td.w{color:var(--tx2);width:36px;text-align:right;white-space:nowrap}
+.iv-fx select{font:inherit;font-size:13px;min-height:30px;border:1px solid var(--bd);border-radius:6px;background:var(--bg2);color:var(--tx)}
+.iv-fx .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+
 #view-info{background:var(--bg);font-size:13px;line-height:1.6;color:var(--tx)}
 .iv-nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px;background:var(--bg2);border-bottom:1px solid var(--bd)}
 .iv-nav button{font:inherit;font-size:12px;font-weight:700;background:var(--bg3);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:4px 11px;cursor:pointer}
@@ -710,6 +852,8 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
     <button type="button" data-go="iv-s-regime">국면</button>
     <button type="button" data-go="iv-s-mx">연동표</button>
     <button type="button" data-go="iv-s-assets">종목별 레벨</button>
+    <button type="button" data-go="iv-s-sec">섹터·종목</button>
+    <button type="button" data-go="iv-s-fib">피보나치</button>
     <button type="button" data-go="iv-s-cal">일정·체크</button>
     <span class="iv-upd" id="iv-upd">시세 불러오는 중…</span>
     <button type="button" id="iv-reload" class="iv-rl">↻ 새로고침</button>
@@ -771,6 +915,62 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
       <div class="iv-sec-h">종목별 레벨 <span class="iv-sub">사다리의 노란 줄이 현재가 · 레벨은 12/11 분석 기준</span></div>
       <div class="iv-grid" id="iv-assets"></div>
     </section>
+
+    <div class="ivx iv-sec" id="iv-s-sec">
+<h2 class="ivx-h2">지금 투자할 섹터 — 국면 판정과 시장 검증 (12/12 작성)</h2>
+  <section class="panel" aria-label="섹터 결론">
+    <p style="margin:0;font-size:17px;font-weight:600;line-height:1.5">역금융장세·B2 구간에서는 방어 섹터(헬스케어·필수소비재)를 주력으로, 반도체는 바닥 신호(B3)가 나올 때까지 관찰 목록에만 둔다. 미국은 시장이 실제로 이 순서대로 돈을 옮겼고, 한국은 음식료·바이오만 방어에 성공했다.</p>
+    <div class="facts">
+      <span>연준 <b>4.00–4.25%</b>, 2027년 2회 추가 시사</span>
+      <span>한은 <b>3.25%</b> (11/26 +25bp)</span>
+      <span>미 10년물 <b>5.01%</b> (12/8)</span>
+      <span>S&P500 <b>7,066</b> (10/6 고점 −9.6%)</span>
+      <span>코스피 <b>5,064</b> (6/22 고점 −44%)</span>
+      <span>코스피 선행 EPS <b>+30%</b> (고점 이후)</span>
+    </div>
+  </section>
+  <div class="sx-top" style="margin-top:10px">
+    <section class="panel rs" aria-label="미국 섹터 상대강도">
+      <h3>미국 섹터, 2026년 수익률</h3>
+      <div id="ivx-rs"></div>
+      <div class="why" style="margin-top:8px">에너지·헬스케어·필수소비재는 12/8 기준 ETF 총수익률(LeadLag Report), 기술·통신·유틸·금융·산업재는 11/30 기준 지수(YCharts). 세로선은 0%.</div>
+    </section>
+    <section class="panel" aria-label="두 이론의 처방">
+      <h3>이론이 말하는 것 vs 시장이 한 것</h3>
+      <table>
+        <tr><th>근거</th><th>처방</th><th>검증</th></tr>
+        <tr><td><b>우라가미</b> 역금융장세</td><td>성장주 먼저 정리, 실적 확실한 저PER·고배당 방어주, 현금 비중 확대</td><td class="up">일치</td></tr>
+        <tr><td><b>코스톨라니</b> B2</td><td>금리 고점 전 매수 금지. 공포가 극단(B3)일 때 우량주 분할 매수</td><td class="flat">대기</td></tr>
+        <tr><td><b>과거 사례</b> 2022 인상기</td><td>S&P −18%일 때 유틸 +2%, 필수소비재 −1%, 헬스케어 −2%, 기술 −28%</td><td class="up">일치</td></tr>
+        <tr><td><b>한국 시장</b> 11월~</td><td>코스피 −28% 동안 오리온 +10%, KT&G +4%. 통신·한전은 방어 실패</td><td class="flat">부분</td></tr>
+      </table>
+      <p class="why" style="margin-top:8px">2022 섹터 수익률은 S&P 연간 섹터 성과(공개 자료)를 기억으로 옮긴 값이라 원문 재확인 권장. B3 신호: 외국인 매도가 멈추고 개인이 투매할 때, 연준 인상 중단 신호. 지금은 개인이 오히려 사고 있어 항복이 아니다.</p>
+    </section>
+  </div>
+  <div id="ivx-sectors"></div>
+  <h2 class="ivx-h2">추천 성과 추적 (12/12 제시가 기준)</h2>
+  <section class="panel">
+    <div class="why">4주 뒤(1/9)와 12주 뒤(3/6)에 가격을 넣으면 제시가 대비 수익률과 벤치마크 대비 초과수익이 계산된다. 이 브라우저에만 저장. 국내는 코스피, 해외는 S&P500과 비교.</div>
+    <div class="scroll"><table class="trk-t" id="ivx-trk"></table></div>
+  </section>
+
+  
+    </div>
+    <div class="ivx iv-sec" id="iv-s-fib">
+      <h2 class="ivx-h2">피보나치 계산기</h2>
+<section class="panel" aria-label="피보나치 계산기">
+      
+      <div class="why">A→B 파동의 되돌림과 확장. C를 넣으면 C에서 A→B 길이를 투영한다. 하락 파동이면 A가 고점, B가 저점.</div>
+      <div class="form">
+        <label>A (파동 시작)<input id="ivx-fA" inputmode="decimal"></label>
+        <label>B (파동 끝)<input id="ivx-fB" inputmode="decimal"></label>
+        <label>C (선택, 되돌림 끝)<input id="ivx-fC" inputmode="decimal" placeholder="비우면 A 기준"></label>
+        <label>현재가 (선택)<input id="ivx-fP" inputmode="decimal"></label>
+      </div>
+      <div class="scroll"><table id="ivx-fT"></table></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" id="ivx-fPre"></div>
+    </section>
+    </div>
 
     <section class="iv-two" id="iv-s-cal">
       <div class="iv-card"><div class="iv-h">다가오는 일정 (한국시간)</div><div id="iv-cal"></div></div>
@@ -3728,6 +3928,19 @@ init();
 </script>
 <script>
 // ── v14 정보 뷰 ──
+// 요소별 판단 점수: [이름, 가중치%, 기본 점수(−2~+2), 근거]
+const IV_F={
+ btc:[["우라가미 국면",25,-2,"역금융장세 진입, 고베타 자산에 가장 불리"],["코스톨라니 (금리·심리)",20,-1,"1월 인상 확률 80%, 달러 강세"],["추세·가격 구조",25,-2,"50K·49K 이탈, 고점 낮아짐"],["모멘텀·수급",15,0,"과매도(−) vs 숏 쏠림은 스퀴즈 연료(+)"],["이벤트",15,-1,"양자 대책 1월 말까지 공백, 셧다운 기한"]],
+ eth:[["우라가미 국면",25,-2,"긴축기, 고베타일수록 불리"],["코스톨라니 (금리·심리)",20,-1,"유동성 축소"],["추세·가격 구조",25,-2,"1,505 거부, 10월 무효화선 대부분 이탈"],["모멘텀·수급",15,-1,"BTC보다 약한 흐름"],["이벤트",15,0,"양자 로드맵 2029, 단기 재료 없음"]],
+ nq:[["우라가미 국면",25,-1,"역금융장세 진입"],["코스톨라니 (금리·심리)",20,-1,"1월 인상 80%, 10년물 4.9%대"],["추세·가격 구조",25,-1,"50주선 아래, 26,200 이탈"],["브레드스·모멘텀",15,-1,"반도체 −4.6%, AI 자금 우려"],["이벤트",15,-1,"젠슨 황 청문회, 셧다운, 1월 FOMC"]],
+ oil:[["수급 (재고·공급)",25,-1,"미 재고 증가, 공급 과잉 우려"],["지정학",20,1,"유조선 공격, 호르무즈 위협"],["추세·가격 구조",25,-1,"5주 연속 하락, 이평선 아래"],["지지선",15,1,"80~80.5 주봉 지지 위"],["거시 (경기·달러)",15,-1,"고용 감소, 금리 인상, 달러 강세"]],
+ gold:[["실질금리·달러",25,-2,"인상 경로 + 달러 +1%"],["추세·가격 구조",25,-1,"상승 추세선·3,700 이탈"],["안전자산 수요",20,1,"증시 급락, 중동 긴장"],["모멘텀",15,-1,"이틀 연속 급락"],["이벤트",15,-1,"1월 인상 80%"]],
+ kospi:[["우라가미 국면",20,-1,"미·한 동반 긴축 국면"],["외국인 수급",25,-2,"이틀 연속 대량 순매도"],["추세·가격 구조",25,-1,"5,351 → 5,064, 5,000 근접"],["나스닥·반도체 연동",15,-2,"반도체지수 −4.6%"],["과매도 반발",15,1,"하루 −5%, 개인 대량 매수"]]
+};
+let ivSc={};try{ivSc=JSON.parse(localStorage.getItem('dt14-score')||'{}')||{};}catch(e){}
+const ivFx=new Set();
+const ivScore=id=>{const F=IV_F[id];if(!F)return null;const sv=ivSc[id]||{};let s=0;F.forEach((f,i)=>{s+=(sv[i]!=null?sv[i]:f[2])*f[1]/100;});return {s,up:Math.max(15,Math.min(85,Math.round(50+15*s))),mod:Object.keys(sv).length>0};};
+
 const IV_SHOCK=[["코스피",-5.36],["반도체지수",-4.6],["코스닥",-3.53],["나스닥100",-3.2],["S&P500",-2.9],["금",-2.6],["WTI",-1.06],["브렌트",0.5],["달러인덱스",1.1]];
 const IV_MX_COLS=["비트코인","나스닥","코스피","WTI","금","달러"];
 const IV_MX=[
@@ -3797,6 +4010,10 @@ function ivBuild(){
   document.getElementById('iv-reload').addEventListener('click',()=>{document.getElementById('iv-upd').textContent='불러오는 중…';ivRefresh();});
   const go=e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;if(e.type==='keydown'&&e.key!=='Enter')return;const c=document.getElementById('iv-card-'+tr.dataset.id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});};
   const bd=document.getElementById('iv-board');bd.addEventListener('click',go);bd.addEventListener('keydown',go);
+  const ivA=document.getElementById('iv-assets');
+  ivA.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.fx)return;d.open?ivFx.add(d.dataset.fx):ivFx.delete(d.dataset.fx);},true);
+  ivA.addEventListener('change',e=>{const s=e.target.closest('select[data-a]');if(!s)return;const id=s.dataset.a;ivSc[id]=ivSc[id]||{};ivSc[id][s.dataset.i]=Number(s.value);try{localStorage.setItem('dt14-score',JSON.stringify(ivSc));}catch(err){}ivFx.add(id);ivRender();const ns=document.querySelector(`select[data-a="${id}"][data-i="${s.dataset.i}"]`);if(ns)ns.focus();});
+  ivA.addEventListener('click',e=>{const r=e.target.closest('[data-fxreset]');if(!r)return;delete ivSc[r.dataset.fxreset];try{localStorage.setItem('dt14-score',JSON.stringify(ivSc));}catch(err){}ivRender();});
   document.getElementById('iv-assets').addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(!b)return;const id=b.dataset.more;ivOpen.has(id)?ivOpen.delete(id):ivOpen.add(id);ivRender();});
   ivRender();
 }
@@ -3828,12 +4045,122 @@ function ivRender(){
       ${hidden?`<button type="button" class="iv-more" data-more="${a.id}">${ivOpen.has(a.id)?'가까운 레벨만 보기':'레벨 '+hidden+'개 더 보기'}</button>`:''}
       <p class="iv-p" style="margin-top:6px">${a.d}</p>
       <div class="iv-lines"><div class="iv-up${hit(a.bull,1)?' hit':''}">약세 무효화선<b>${ivFmt(a.bull)} <span class="sub">(${((a.bull-s.p)/s.p*100).toFixed(1)}%)</span></b></div><div class="iv-dn${hit(a.bear,0)?' hit':''}">약세 확인선<b>${ivFmt(a.bear)} <span class="sub">(${((a.bear-s.p)/s.p*100).toFixed(1)}%)</span></b></div></div>
-      <div class="iv-prob"><div class="u" style="width:${a.up}%">상승 ${a.up}%</div><div class="d" style="width:${100-a.up}%">하락 ${100-a.up}%</div></div>
-      <div class="iv-note" style="margin-top:2px">판단 점수 (12/11 기준, 향후 1~3개월)</div></div>`;
+      ${(()=>{const sc=ivScore(a.id),up=sc?sc.up:a.up,F=IV_F[a.id]||[],sv=ivSc[a.id]||{};return `<div class="iv-prob"><div class="u" style="width:${up}%">상승 ${up}%</div><div class="d" style="width:${100-up}%">하락 ${100-up}%</div></div>
+      <div class="iv-note" style="margin-top:2px">향후 1~3개월 방향 확률 · 가중 점수 ${sc?(sc.s>0?'+':'')+sc.s.toFixed(2):'—'} (−2~+2)${sc&&sc.mod?' · 내가 고친 점수':' · 12/11 기준 점수'}</div>
+      ${F.length?`<details class="iv-fx" data-fx="${a.id}"${ivFx.has(a.id)?' open':''}><summary>판단 점수 보기·고치기 ▾</summary><table>${F.map(([n,w,v,why],i)=>{const cur=sv[i]!=null?sv[i]:v;return `<tr><td>${n}<small>${why}</small></td><td class="w">${w}%</td><td><select aria-label="${n} 점수" data-a="${a.id}" data-i="${i}">${[2,1,0,-1,-2].map(x=>`<option value="${x}"${x===cur?' selected':''}>${x>0?'+':''}${x}</option>`).join('')}</select></td></tr>`;}).join('')}</table><div class="ft"><span class="iv-note" style="margin:0">점수를 바꾸면 확률이 바로 다시 계산된다. 이 브라우저에만 저장.</span><button type="button" class="iv-rl" data-fxreset="${a.id}">처음 점수로</button></div></details>`:''}`;})()}</div>`;
   }).join('');
 }
 async function ivRefresh(){try{if(typeof window.loadGlobalMarkets==='function')await window.loadGlobalMarkets();}catch(e){}ivRender();}
 try{ivBuild();}catch(e){console.error('정보 뷰 오류',e);}
+
+// ── 마켓 대시보드에서 옮김: 섹터·종목, 추천 추적, 피보나치 계산기 ──
+{
+const $=id=>document.getElementById('ivx-'+id);
+const fmt=(v,d)=>{if(!isFinite(v))return '—';const a=Math.abs(v);if(d==null)d=a>=10000?0:a>=1000?1:2;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});};
+let store={};try{store=JSON.parse(localStorage.getItem('dt14-mk')||'{}')||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem('dt14-mk',JSON.stringify(store));}catch(e){}};
+try{
+/* 피보나치 계산기 */
+const R=[0.236,0.382,0.5,0.618,0.786],E=[1.272,1.5,1.618,2];
+const fPre=[["BTC 큰 하락",61600,47600,"",46600],["BTC 41K→51K",41000,51000,"",46600],["WTI 예시",90,80,"",81.84],["금 12/10→11",3890,3673,"",3673]];
+const fIds=['fA','fB','fC','fP'];
+const fv=store.fib||{fA:61600,fB:47600,fC:'',fP:46600};
+fIds.forEach(k=>{$(k).value=fv[k]??'';$(k).addEventListener('input',fib);});
+$('fPre').innerHTML=fPre.map((p,i)=>`<button class="btn" type="button" data-p="${i}">${p[0]}</button>`).join('');
+$('fPre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=fPre[b.dataset.p];fIds.forEach((k,i)=>$(k).value=p[i+1]);fib();});
+function fib(){
+  const a=parseFloat($('fA').value),b=parseFloat($('fB').value),c=parseFloat($('fC').value),p=parseFloat($('fP').value);
+  store.fib={};fIds.forEach(k=>store.fib[k]=$(k).value);save();
+  if(!isFinite(a)||!isFinite(b)||a===b){$('fT').innerHTML='<tr><td>A와 B를 넣어 주세요.</td></tr>';return;}
+  const L=b-a,base=isFinite(c)?c:a;
+  const row=(k,r,v)=>`<tr><td>${k} ${r}</td><td class="n num">${fmt(v)}</td><td class="n num ${isFinite(p)?(v>p?'up':'down'):''}">${isFinite(p)?((v-p)/p*100>0?'+':'')+((v-p)/p*100).toFixed(1)+'%':''}</td></tr>`;
+  $('fT').innerHTML=`<tr><th>${L<0?'하락 파동 → 반등 구간':'상승 파동 → 눌림 구간'}</th><th style="text-align:right">가격</th><th style="text-align:right">현재가 대비</th></tr>`+R.map(r=>row('되돌림',r,b-L*r)).join('')+E.map(r=>row(isFinite(c)?'C 기준 확장':'확장',r,base+L*r)).join('');
+}
+fib();
+
+
+}catch(e){console.error('피보나치 계산기 오류',e);}
+try{
+/* 섹터·종목 */
+{
+const rsd=[["에너지",42.93],["헬스케어",21.06],["필수소비재",20.69],["금융",11.06],["유틸리티",-0.56],["산업재",-3.05],["기술",-12.7],["통신서비스",-14.06]];
+const rmx=50,rmn=-25,span=rmx-rmn,z=(-rmn)/span*100;
+$('rs').innerHTML=rsd.map(([n,v])=>{const w=Math.abs(v)/span*100,l=v>=0?z:z-w;return `<div class="row"><span>${n}</span><span class="trk"><span class="b" style="left:${l}%;width:${w}%;background:${v>=0?'var(--up)':'var(--down)'}"></span></span><span class="v ${v>=0?'up':'down'}">${v>0?'+':''}${v.toFixed(1)}%</span></div>`}).join('');
+const SX=[
+ {n:"헬스케어",t:"go",tl:"주력",why:"실적이 경기와 무관하고, 미국에서 12주간 S&P 대비 약 +13.6%p 앞선 실제 주도 섹터. 금리 부담도 유틸보다 작다.",S:[
+  {k:"삼성바이오로직스",c:"207940 · 국내",p:1449000,d:"12/11 종가",lo:1135194,hi:1949875,rs:"메리츠 10/22 수정 52주",cur:"₩",
+   tr:"코스피 −5.4% 날 −0.9%로 방어. 12/9 +4.8%, 12/10 +3.1%로 반등 흐름. 주봉은 고점 대비 −26%로 박스 하단권, 일봉은 단기 저점을 높이는 중.",buy:"1,380,000~1,420,000 (12/9 종가 1,430,000 아래 눌림)",sl:"1,330,000 종가 이탈",tg:"1,542,000(50%) → 1,639,000(고점 기준 38.2%)",inv:"수주 공시 공백 + 외국인 매도 전환",src:"Daum 시총표(12/11) · 서울신문 −0.89% 보도로 1% 내 차이"},
+  {k:"셀트리온",c:"068270 · 국내",p:217500,d:"12/11 종가",lo:158500,hi:239245,rs:"알파스퀘어·주달·인베스팅 52주",cur:"₩",
+   tr:"12월 내내 215,500~227,500 박스. 범위 상단 73% 위치라 위로는 239,245 저항이 가깝다. 3분기 EPS가 예상치를 크게 밑돈 점이 부담.",buy:"205,000~210,000 (고점 기준 38.2% 208,400)",sl:"198,000 종가 이탈",tg:"227,500 → 239,245",inv:"215,500 박스 하단 일봉 이탈 후 회복 실패",src:"jkn 12/11 · 중앙이코노미 12/4"},
+  {k:"일라이릴리 LLY",c:"NYSE · 해외",p:1428.54,d:"12/7 종가",lo:850.51,hi:1475.25,rs:"asktraders·money365 52주",cur:"$",
+   tr:"50일선 약 1,315, 200일선 약 1,136 위의 정배열 상승. 범위 92% 지점, 신고가 1,475 바로 아래. 3만 달러 자사주 매입 발표에도 반응 미지근.",buy:"1,315~1,347 (50일선~20일 저점)",sl:"1,280 종가 이탈",tg:"1,475 돌파 후 추세 추종",inv:"1,347 일봉 이탈",src:"asktraders 12/7 · journalarta 12/4"},
+  {k:"존슨앤드존슨 JNJ",c:"NYSE · 해외",p:267.91,d:"12/7 종가",lo:199.91,hi:290.25,rs:"Massive 52주(11/16 사상 최고)",cur:"$",
+   tr:"11/16 사상 최고 290.25 이후 −8% 조정. 12/8 발표한 2027 EPS 가이던스 10.90~11.10이 컨센서스 약 11.55를 밑돌아 상단이 눌렸다. 고점 대비 23.6% 되돌림 근처.",buy:"255~258 (고점 기준 38.2% 되돌림 255.7)",sl:"244 종가 이탈(50% 아래)",tg:"275 → 290",inv:"가이던스 하향 추가 + 255 이탈",src:"Proactive 12/8 · Massive 12/8"}]},
+ {n:"필수소비재",t:"go",tl:"주력",why:"미국 XLP 연초 대비 +20.7%로 15번째 신고가. 한국 음식료 3분기 합산 영업이익 사상 최대. 단, 금리에 민감한 채권 성격도 있다.",S:[
+  {k:"오리온",c:"271560 · 국내",p:119900,d:"12/10 종가",lo:101100,hi:150100,rs:"오리온 IR 52주",cur:"₩",
+   tr:"11/1~12/9 코스피 −28% 동안 +10%. 범위 38% 지점으로 아직 낮다. 중국·베트남 성장, 원화 강세는 외화 평가손 요인.",buy:"113,000~117,000 (저점 기준 23.6% 112,700 위)",sl:"108,000 종가 이탈",tg:"125,600(50%) → 131,400(61.8%)",inv:"112,700 이탈 후 회복 실패",src:"아시아뉴스통신 12/10(전일비 −1,400) · 오리온 IR"},
+  {k:"KT&G",c:"033780 · 국내",p:166200,d:"12/11 종가",lo:139000,hi:201000,rs:"한경코리아마켓 52주",cur:"₩",
+   tr:"11/27 176,200에서 6거래일 연속 밀림. 12/8 자사주 3,600억 소각 완료, 2026 배당 +33%, 2027~30 5조 환원 계획. 저점 기준 38.2% 162,700이 1차 지지.",buy:"160,000~164,000",sl:"155,000 종가 이탈",tg:"176,200 → 182,000",inv:"162,700 이탈 + 외국인 순매도 지속",src:"MarketScreener 12/11 · 인베스팅 12/10(167,800) · 비건뉴스"},
+  {k:"월마트 WMT",c:"Nasdaq · 해외",p:124.91,d:"12/9 장중",lo:102.15,hi:135.16,rs:"CloudQuote 52주",cur:"$",
+   tr:"11/24 26주 고점 131.83 뒤 하락, 50일선 약 126.3 아래로 내려왔다. 200일선은 약 113.6. 12/10 급락일 종가 확인 못 함(일부 출처 119~121대).",buy:"118.7~122.5 (고점 기준 50~38.2%)",sl:"113.5 종가 이탈(200일선)",tg:"131.8 → 135.2",inv:"200일선 이탈",src:"Chronicle Journal 12/9 · journalarta 12/4(126.76)"},
+  {k:"P&G PG",c:"NYSE · 해외",p:175.88,d:"12/4 종가",lo:137.62,hi:178.24,rs:"StockTitan·24/7 Wall St 52주",cur:"$",
+   tr:"연초 대비 +27%로 신고가 178.24 바로 아래. 이익 성장 가이던스 0~3%인데 선행 PER 24배라 방어주치고 비싸다. 추격보다 눌림 대기.",buy:"168~171 (고점 기준 23.6% 168.7)",sl:"163 종가 이탈",tg:"180.4(사상 최고) 돌파",inv:"1월 실적에서 원가 압박 확대",src:"StockTitan 12/4 · 24/7 Wall St 12/9"}]},
+ {n:"유틸리티·통신",t:"",tl:"선별",why:"교과서상 방어 섹터지만 10년물 5%에서는 채권과 경쟁한다. 미국 대형 유틸은 버티고, 한국 통신·한전은 방어 역할을 하지 못했다. 미국만 소량.",S:[
+  {k:"듀크에너지 DUK",c:"NYSE · 해외",p:129.09,d:"12/10 종가",lo:112.40,hi:134.49,rs:"Motley Fool·구글·인베스팅 52주",cur:"$",
+   tr:"S&P −2.9% 날 −0.5%로 방어. 범위 75% 지점, 사상 최고 종가 133.46(3월). 3개월 +10.6%로 이미 붐비는 거래라는 지적.",buy:"125~126 (고점 기준 38.2% 126.0)",sl:"121.5 종가 이탈 (50% 123.4 아래)",tg:"133.5 → 134.5",inv:"10년물 5.3% 재돌파",src:"Motley Fool 12/10 · Macrotrends"},
+  {k:"넥스트에라 NEE",c:"NYSE · 해외",p:82.43,d:"12/10 종가",lo:81.90,hi:88.29,rs:"최근 스윙(10/22 81.90 → 12/4 88.29), 52주 아님",cur:"$",
+   tr:"12/10 −2.9%로 스윙 저점 81.90 바로 위. AI 전력 수요 기대와 금리 부담이 맞선다. 스윙 저점이 깨지면 하락 추세.",buy:"81.9 지지 확인 후만",sl:"80.5 종가 이탈",tg:"85.4 → 88.3",inv:"81.90 종가 이탈",src:"Motley Fool 12/10 · Trading Economics 12/4 · Trefis"},
+  {k:"SK텔레콤",c:"017670 · 국내",p:70200,d:"12/4 종가",lo:52400,hi:139500,rs:"한경·구글 52주",cur:"₩",
+   tr:"52주 고점 139,500에서 반토막. AI 지분가치 기대가 빠지며 방어주가 아니라 고베타로 움직였다. 범위 하단 20%.",buy:"관찰만 (65,000 지지 확인)",sl:"—",tg:"—",inv:"—",src:"한경 12/4 · 중앙이코노미 11/27"},
+  {k:"한국전력",c:"015760 · 국내",p:26850,d:"12/11 장중",lo:24200,hi:69500,rs:"Daum 52주",cur:"₩",
+   tr:"3분기 영업이익 −70.9%. 연고점 대비 −61%. 유가가 떨어지면(12/11 WTI −6%) 가장 먼저 수혜지만 아직 추세 전환 신호 없음.",buy:"관찰만 (24,200 지지 + 유가 하락 지속)",sl:"—",tg:"—",inv:"—",src:"잡포스트 12/11 · Daum"}]},
+ {n:"반도체",t:"no",tl:"관찰 — B3 대기",why:"다음 금융장세의 주도주 후보. 이익 추정치는 아직 오르는데 주가는 반토막이라 바닥에서 가장 크게 튈 곳이지만, 금리 고점 확인 전 매수는 이론상 금지. 분할 매수 레벨만 미리 정해 둔다.",S:[
+  {k:"삼성전자",c:"005930 · 국내",p:175900,d:"12/11 종가",lo:107300,hi:374500,rs:"상승 스윙: 2025.12.11 종가 → 2026.6.19 장중",cur:"₩",
+   tr:"6월 고점 대비 −53%. 고점 기준 61.8~78.6% 되돌림 구간(209,400~164,500) 안. 12/11 외국인 9,262억 순매도, 개인 1조 순매수 — 항복 매도 아님.",buy:"1차 164,500(78.6%) 부근 지지 확인 후 1/3",sl:"분할 전제, 150,000 주봉 이탈 시 중단",tg:"209,400(61.8%) 회복",inv:"마이크론 12/18 가이던스 하향",src:"서울신문·글로벌이코노믹 12/11 · 더팩트 6/30"},
+  {k:"SK하이닉스",c:"000660 · 국내",p:1165000,d:"12/11 종가",lo:565000,hi:2987000,rs:"상승 스윙: 2025.12.11 종가 → 2026.6.25 장중",cur:"₩",
+   tr:"11/25 장중 1,030,000이 78.6% 되돌림(1,083,000)을 살짝 깼다가 회복. 자사주 매입 다음 주 종료 전망이 부담. 2027~28 생산능력 절반 계약 완료.",buy:"1,030,000~1,083,000 재테스트 시 1/3",sl:"1,000,000 주봉 이탈 시 중단",tg:"1,490,000(61.8%)",inv:"12/18 마이크론 다음 분기 매출 가이던스 < 이번 분기",src:"서울신문·글로벌이코노믹 12/11 · YTN 6/25 · 세계일보 12/1"},
+  {k:"엔비디아 NVDA",c:"Nasdaq · 해외",p:129.86,d:"12/8 종가",lo:124.50,hi:243.37,rs:"Gotrade·크립토브리핑 52주",cur:"$",
+   tr:"10/6 고점 대비 −47%, 52주 저점까지 4%. 12/10 연중 두 번째 낮은 종가, 12/11 반도체 +4.2% 반등. 후행 PER 약 16.5배.",buy:"124.5 지지 확인 후 1/3",sl:"118 종가 이탈 시 중단",tg:"152(저점 기준 23.6%) → 170(38.2%)",inv:"124.5 주봉 이탈",src:"Gotrade 12/8 · Cryptobriefing 12/8"},
+  {k:"브로드컴 AVGO",c:"Nasdaq · 해외",p:350.80,d:"12/11 종가",lo:291.53,hi:481.57,rs:"journalarta 52주",cur:"$",
+   tr:"12/11 실적 후 +8.7%로 반도체 중 가장 강한 반등. 11/5 저점 291.53 대비 +20%. 아직 저점 기준 38.2%(364) 아래.",buy:"336~340 (50일선 부근 눌림)",sl:"318 종가 이탈",tg:"364(저점 기준 38.2%) → 386(50%)",inv:"실적 갭 상승분 전부 반납",src:"Motley Fool·CEO Economy 12/11"}]}
+];
+const R=[0,0.236,0.382,0.5,0.618,0.786,1];
+const LR=[1,0.786,0.764,0.618,0.5,0.382,0.236,0.214,0];
+const pf=r=>Math.abs(r-1)<1e-9?'고점':Math.abs(r)<1e-9?'저점':(r*100).toFixed(1)+'%';
+function lad(x){const rg=x.hi-x.lo;const L=LR.map(r=>({v:x.lo+r*rg,r}));let out='',done=false;
+ L.forEach(o=>{if(!done&&x.p>=o.v){out+=`<div class="row cur"><span class="p">${f(x.p,x.cur)}</span><span class="w">현재 (${x.d})</span></div>`;done=true;}
+  out+=`<div class="row ${o.v>x.p?'r':'s'}"><span class="p">${f(o.v,x.cur)}</span><span class="w">${o.r===1?'기준 고점':o.r===0?'기준 저점':'저점 기준 '+pf(o.r)+' · 고점 기준 '+pf(1-o.r)}</span></div>`;});
+ if(!done)out+=`<div class="row cur"><span class="p">${f(x.p,x.cur)}</span><span class="w">현재 (${x.d}) · 범위 아래</span></div>`;return out;}
+const f=(v,c)=>c==='$'?'$'+fmt(v,2):fmt(Math.round(v),0);
+$('sectors').innerHTML=SX.map((s,si)=>`<section class="panel sec"><div class="sh"><h3>${s.n}</h3><span class="tag ${s.t}">${s.tl}</span></div><p class="why" style="margin:0 0 6px;font-size:13px">${s.why}</p>`+s.S.map((x,i)=>{
+ const pos=(x.p-x.lo)/(x.hi-x.lo)*100,pc=Math.max(0,Math.min(100,pos));
+ const lv=R.map(r=>x.lo+r*(x.hi-x.lo));
+ return `<details class="stk"><summary><span class="nm"><b>${x.k}</b><span>${x.c}</span></span><span class="pos">범위 ${pos.toFixed(0)}%</span><span class="px">${f(x.p,x.cur)}<small>${x.d}</small></span></summary><div class="body">
+ <div class="rng" aria-label="52주 범위에서 현재 위치">${R.slice(1,6).map(r=>`<i style="left:${r*100}%"><span>${(r*100).toFixed(1)}</span></i>`).join('')}<b style="left:${pc}%"></b></div>
+ <div class="ladder">${lad(x)}</div>
+ <div class="why" style="margin-top:4px">기준: ${x.rs}. 각 가격은 저점에서 잰 비율과 고점에서 잰 되돌림 비율을 함께 적었다. 하락 추세 종목은 같은 선이 반등 저항이다.</div>
+ <div class="kv"><div><b>일봉·주봉</b>${x.tr}</div><div><b>매수 구간</b>${x.buy}</div><div><b>손절</b>${x.sl}</div><div><b>목표</b>${x.tg}</div><div><b>무효화</b>${x.inv}</div><div><b>가격 출처</b>${x.src}</div></div>
+ </div></details>`}).join('')+`</section>`).join('');
+/* 추적표 */
+const tk=store.trk||{};
+const all=[];SX.forEach(s=>s.S.forEach(x=>all.push(x)));
+const BM={kr:5064.32,us:7066.17};
+const rows=[{k:"코스피 (벤치마크)",p:BM.kr,cur:"₩",id:"bkr"},{k:"S&P500 (벤치마크)",p:BM.us,cur:"$",id:"bus"}].concat(all.map((x,i)=>({k:x.k,p:x.p,cur:x.cur,id:"s"+i,kr:x.c.includes('국내')})));
+const pct=(a,b)=>isFinite(a)&&a>0?((a/b-1)*100):NaN;
+const cell=v=>isFinite(v)?`<span class="${v>=0?'up':'down'}">${v>0?'+':''}${v.toFixed(1)}%</span>`:'—';
+function drawT(){
+ const b4=pct(+tk.bkr4,BM.kr),u4=pct(+tk.bus4,BM.us),b12=pct(+tk.bkr12,BM.kr),u12=pct(+tk.bus12,BM.us);
+ $('trk').innerHTML='<tr><th>종목</th><th style="text-align:right">제시가</th><th>1/9 가격</th><th>4주</th><th>3/6 가격</th><th>12주</th><th>12주 초과</th></tr>'+rows.map(r=>{
+  const r4=pct(+tk[r.id+'4'],r.p),r12=pct(+tk[r.id+'12'],r.p),bm=r.id[0]==='b'?NaN:(r.kr?b12:u12);
+  return `<tr><td>${r.k}</td><td class="n">${f(r.p,r.cur)}</td><td><input id="ivx-t${r.id}4" inputmode="decimal" value="${tk[r.id+'4']||''}" aria-label="${r.k} 4주 뒤 가격"></td><td class="n">${cell(r4)}</td><td><input id="ivx-t${r.id}12" inputmode="decimal" value="${tk[r.id+'12']||''}" aria-label="${r.k} 12주 뒤 가격"></td><td class="n">${cell(r12)}</td><td class="n">${cell(r12-bm)}</td></tr>`}).join('');
+ rows.forEach(r=>['4','12'].forEach(w=>$('t'+r.id+w).addEventListener('change',e=>{tk[r.id+w]=e.target.value;store.trk=tk;save();drawT();})));
+}
+drawT();
+}
+
+}catch(e){console.error('섹터·종목 오류',e);}
+}
+
 </script>
 </body>
 </html>
