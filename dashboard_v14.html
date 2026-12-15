@@ -29,7 +29,7 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
 #pivot-banner.long{background:linear-gradient(90deg,rgba(15,214,111,0.25),rgba(15,214,111,0.45),rgba(15,214,111,0.25));border-color:#0fd66f;color:#0fd66f;text-shadow:0 0 10px rgba(15,214,111,0.5);}
 #pivot-banner.short{background:linear-gradient(90deg,rgba(255,75,110,0.25),rgba(255,75,110,0.45),rgba(255,75,110,0.25));border-color:#ff4b6e;color:#ff4b6e;text-shadow:0 0 10px rgba(255,75,110,0.5);}
 @keyframes pulse-pivot{0%,100%{opacity:1;}50%{opacity:0.75;}}
-@media (max-width:700px){#pivot-banner{font-size:16px;padding:10px;letter-spacing:1px;}}
+@media (max-width:900px){#pivot-banner{font-size:16px;padding:10px;letter-spacing:1px;}}
 .si{display:flex;align-items:center;gap:3px;font-size:8px;color:var(--tx2);}
 .sd{width:7px;height:7px;border-radius:50%;background:var(--bd);}
 .sd.g{background:var(--gn);box-shadow:0 0 4px var(--gn);}
@@ -232,6 +232,11 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
 .mb-tab{background:var(--bg3);border:1px solid var(--bd);color:var(--tx2);padding:6px 12px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;}
 .mb-tab.active{background:var(--bl);color:#fff;border-color:var(--bl);}
 
+/* === 헤더가 한 줄에 다 안 들어가는 폭 (폴드 펼침·태블릿·작은 노트북) → 줄바꿈해서 듀얼/멀티/정보 버튼이 항상 보이게 === */
+@media (max-width:1600px){
+  #hd{flex-wrap:wrap;height:auto;min-height:40px;padding:4px 10px;row-gap:4px;}
+}
+
 /* === 태블릿 (1100px 이하) === */
 @media (max-width:1100px){
   #sc{width:90px;}
@@ -240,8 +245,8 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
   .pv{font-size:13px;}
 }
 
-/* === 모바일 / Z폴드 접힘 (700px 이하) === */
-@media (max-width:700px){
+/* === 모바일 / Z폴드 접힘·펼침 (900px 이하) === */
+@media (max-width:900px){
   html,body{overflow:auto;height:auto;min-height:100%;}
   body{display:flex;flex-direction:column;}
   #hd{flex-wrap:wrap;padding:6px;gap:6px;height:auto;min-height:48px;position:sticky;top:0;z-index:100;}
@@ -286,8 +291,8 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
   .mb-tab{padding:5px 10px;font-size:10px;}
 }
 
-/* === 접었을 때 세로 스택 (≤500px) === */
-@media (max-width:500px){
+/* === 휴대폰·폴드(접힘·펼침) 세로 스택 (≤900px) === */
+@media (max-width:900px){
   /* 듀얼 차트 세로 스택 */
   #view-dual{
     flex-direction:column !important;
@@ -566,7 +571,7 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
 #iv-check label:last-child{border-bottom:none}
 #iv-check input{margin-top:3px;width:16px;height:16px;flex:none}
 #iv-check input:checked+span{color:var(--tx2);text-decoration:line-through}
-@media(max-width:700px){
+@media(max-width:900px){
   .iv-two{grid-template-columns:minmax(0,1fr)}
   .iv-seasons,.iv-macro{grid-template-columns:repeat(2,minmax(0,1fr))}
   .iv-grid{grid-template-columns:minmax(0,1fr)}
@@ -3505,7 +3510,7 @@ function toggleMobilePanel(){
 }
 
 function initMobile(){
-  const isMobile=window.innerWidth<=700;
+  const isMobile=window.innerWidth<=900;
   if(!isMobile)return;
   // 기본 1H 차트만 표시
   showMobileChart('c1h');
@@ -3517,7 +3522,7 @@ function initMobile(){
 
 // 화면 회전/리사이즈 감지
 window.addEventListener('resize',()=>{
-  const isMobile=window.innerWidth<=700;
+  const isMobile=window.innerWidth<=900;
   if(isMobile){
     if(!document.querySelector('[data-mb-chart].mb-show')){
       showMobileChart('c1h');
