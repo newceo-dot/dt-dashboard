@@ -783,7 +783,6 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <!-- 뷰 탭 -->
     <div style="display:flex;background:var(--bg3);border:1px solid var(--bd);border-radius:4px;overflow:hidden;">
       <button id="tab-dual" onclick="switchChartView('dual')" style="background:#1971c2;color:#fff;border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">듀얼</button>
-      <button id="tab-multi" onclick="switchChartView('multi')" style="background:transparent;color:var(--tx2);border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">멀티</button>
       <button id="tab-info" onclick="switchChartView('info')" style="background:transparent;color:var(--tx2);border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">정보</button>
     </div>
     <button id="eb-open" onclick="dtEbToggle()" title="진입 근거 · 코인 순위 · 체크리스트">🎯 근거 <span id="eb-bd"></span></button>
@@ -1529,6 +1528,7 @@ function initCharts(){
 
 // ── 듀얼 차트 뷰 전환 ──
 function switchChartView(view){
+  if(view==='multi')view='dual'; /* 멀티 화면은 없앰 */
   document.body.dataset.view=view;
   const dual=document.getElementById('view-dual');
   const multi=document.getElementById('view-multi');
