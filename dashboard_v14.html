@@ -1287,7 +1287,7 @@ const dtCreateChart=(function(){const LC=window.LightweightCharts;
     if(opt.timeScale&&opt.timeScale.visible!==false)opt.timeScale={...opt.timeScale,rightOffset:Math.max(RO,opt.timeScale.rightOffset||0)};
     const c=LC.createChart(el,opt);
     const clean=()=>localStorage.getItem('dt-clean')!=='0';
-    const wrapS=se=>{if(se&&se.createPriceLine){const cp=se.createPriceLine.bind(se);se.createPriceLine=o=>{if(!o||!o.title)return cp(o);const t=short(o.title);if(clean()&&/^[TY]\d+$/.test(t))return cp({...o,title:'',axisLabelVisible:false,lineWidth:1});return cp({...o,title:t});};}return se;};
+    const wrapS=se=>{if(se&&se.createPriceLine){const cp=se.createPriceLine.bind(se);se.createPriceLine=o=>{if(!o||!o.title)return cp(o);const t=short(o.title);if(clean()&&/^Y\d+$/.test(t))return cp({...o,title:'',axisLabelVisible:false,lineWidth:1});return cp({...o,title:t});};}return se;};
     ['addCandlestickSeries','addBarSeries','addHistogramSeries','addBaselineSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(...a)=>{if(m==='addCandlestickSeries'||m==='addBarSeries')c.__hasC=1;return wrapS(om(...a));};}});
     /* 가격축은 캔들만 기준: 멀리 있는 이평선이 캔들을 눌러 찌그러뜨리지 않게 */
     ['addLineSeries','addAreaSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(o,...a)=>wrapS(om(c.__hasC&&clean()&&!(o&&o.autoscaleInfoProvider)?{...(o||{}),autoscaleInfoProvider:()=>null}:o,...a));}});
@@ -2332,7 +2332,7 @@ function calcDailyFib(data){
     ...a,
     [lv]:isUp?hi-diff*lv:lo+diff*lv
   }),{});
-  return {isUp,hi,lo,diff,levels,hiIdx,loIdx};
+  return {isUp,hi,lo,diff,levels,hiIdx,loIdx,open:todayCandles[0].open};
 }
 
 // ── 피봇 (가장 가까운 파동의 고점/저점) ──
@@ -2837,28 +2837,20 @@ function drawDailyFib(chartId,dailyFib){
   if(!S.dailyFibLines)S.dailyFibLines={};
   S.dailyFibLines[chartId]=[];
 
-  const cfg=[
-    {lv:0.236,color:'rgba(30,30,30,0.7)',  w:1,   label:'T2', key:true},
-    {lv:0.382,color:'rgba(30,30,30,0.75)', w:1,   label:'T3', key:false},
-    {lv:0.5,  color:'rgba(80,80,80,0.6)',  w:1,   label:'T5', key:false},
-    {lv:0.618,color:'rgba(10,10,10,0.9)',  w:1.5, label:'T6', key:false},
-    {lv:0.786,color:'rgba(0,0,0,1.0)',     w:2,   label:'T7', key:true},
-  ];
-
-  const fu2=n=>{if(!n||!isFinite(n))return'';return n>=1000?n.toLocaleString('en',{maximumFractionDigits:0}):n.toFixed(2);};
-
-  cfg.forEach(({lv,color,w,label,key})=>{
-    const p=dailyFib.levels[lv];if(!p)return;
-    const titleStr=`${label} $${fu2(p)}`;
-    const line=ser.createPriceLine({
-      price:p,color:key?'rgba(0,0,0,1.0)':color,lineWidth:key?2:w,
-      lineStyle:LightweightCharts.LineStyle.Solid,
-      axisLabelVisible:true,
-      title:titleStr,
-    });
-    S.dailyFibLines[chartId].push(line);
-  });
+  /* 당일 저점→고점 비율선 (TL 0 · T1 .146 · T2 .236 · T3 .382 · T5 .5 · T6 .618 · T7 .764 · T8 .854 · TH 1) + TO 당일 시가 */
+  const lo=dailyFib.lo,hi=dailyFib.hi,df=hi-lo;if(!(df>0))return;
+  const D=LightweightCharts.LineStyle.Dashed,So=LightweightCharts.LineStyle.Solid;
+  const cfg=[[0,'TL','#1e6fd9',So,2],[.146,'T1','#d63a4a',D,1],[.236,'T2','#d63a4a',D,1],[.382,'T3','#1e88e5',D,1],[.5,'T5','#3a8f3a',D,1],[.618,'T6','#d63a4a',D,1],[.764,'T7','#1e88e5',D,1],[.854,'T8','#1e88e5',D,1],[1,'TH','#c62828',So,2]];
+  const L={};cfg.forEach(([r,label,color,st,w])=>{const p=lo+df*r;L[label]=p;S.dailyFibLines[chartId].push(ser.createPriceLine({price:p,color,lineWidth:w,lineStyle:st,axisLabelVisible:true,title:label}));});
+  if(dailyFib.open)S.dailyFibLines[chartId].push(ser.createPriceLine({price:dailyFib.open,color:'#8a8fa8',lineWidth:2,lineStyle:So,axisLabelVisible:true,title:'TO'}));
+  S.tbx=S.tbx||{};S.tbx[chartId]=[[L.T1,L.T2,'rgba(229,57,53,.16)'],[L.T7,L.T8,'rgba(30,136,229,.16)']];dtTbxLoop();
 }
+/* 구간 칠하기: T1~T2 아래 구간(빨강), T7~T8 위 구간(파랑) */
+function dtTbxLoop(){if(window.__tbxT)return;window.__tbxT=setInterval(()=>{Object.entries(S.tbx||{}).forEach(([id,zs])=>{const el=document.getElementById(id),ser=S.series[id],ch=S.charts[id];if(!el||!ser||!ch)return;
+  if(getComputedStyle(el).position==='static')el.style.position='relative';let pw=0;try{pw=ch.priceScale('right').width();}catch(e){}
+  zs.forEach((z,k)=>{let d=el.querySelector('.tbx'+k);if(!d){d=document.createElement('div');d.className='tbx'+k;d.style.cssText='position:absolute;left:0;pointer-events:none;z-index:2';el.appendChild(d);}
+   const y1=ser.priceToCoordinate(Math.max(z[0],z[1])),y2=ser.priceToCoordinate(Math.min(z[0],z[1]));if(y1==null||y2==null){d.style.display='none';return;}
+   d.style.display='';d.style.top=y1+'px';d.style.height=Math.max(2,y2-y1)+'px';d.style.width=Math.max(0,el.clientWidth-pw)+'px';d.style.background=z[2];});});},300);}
 
 // ── 피봇 라인 (모든 차트에) ──
 function drawPivotLines(chartId,pivots){
@@ -3916,7 +3908,7 @@ function dtEbList(a,cls){return a.map(x=>`<div class="eb-it ${cls}"><b>${DTEB_N[
 function dtEbSig(){
   const nm=S.coin.name;let h=`<div class="eb-note">${nm} · 서로 다른 근거(이평선·지표·매물대·박스·트랩) <b>2종 이상</b> 겹칠 때만. 차트의 ▲(롱)·▼(숏) 화살표가 근거가 나온 봉. 실제 진입은 작은 봉(1·5분) 반전 캔들과 거래량 확인 후 분할로.</div>`;
   h+=`<label class="eb-sw"><input type="checkbox" ${dtEbOn()?'checked':''} onchange="localStorage.setItem('dt-eb-mk',this.checked?'1':'0');recompute()"> 차트에 근거 화살표 · 미리 보는 근거 자리(점선) 표시</label>
-  <label class="eb-sw"><input type="checkbox" ${localStorage.getItem('dt-clean')!=='0'?'checked':''} onchange="localStorage.setItem('dt-clean',this.checked?'1':'0');location.reload()"> 깔끔하게 보기 (가격축은 캔들 기준 · T/Y 보조선 글씨 숨김) — 바꾸면 새로고침</label>
+  <label class="eb-sw"><input type="checkbox" ${localStorage.getItem('dt-clean')!=='0'?'checked':''} onchange="localStorage.setItem('dt-clean',this.checked?'1':'0');location.reload()"> 깔끔하게 보기 (가격축은 캔들 기준 · Y 보조선 글씨 숨김) — 바꾸면 새로고침</label>
   <label class="eb-sw"><input type="checkbox" ${dtWfOn()?'checked':''} onchange="localStorage.setItem('dt-wf',this.checked?'1':'0');recompute()"> 파동 피보나치 (보라 지그재그 · 앞 파동 대비 되돌림 비율, ★ = 피보 비율 근처)</label>`;
   DTEB_TF.forEach(([tf,t])=>{const r=dtEbScan(S.candles[tf]);
     if(!r){h+=`<div class="eb-tf"><div class="eb-tfh"><b>${t}</b><span class="na">데이터 부족</span></div></div>`;return;}
