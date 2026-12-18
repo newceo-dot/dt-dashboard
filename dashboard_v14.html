@@ -1266,6 +1266,16 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 </div>
 
 <script>
+// ── 차트 공통: 글씨 작게 · 가격선 제목에서 중복 가격 빼기 · 오른쪽 여백 ──
+const dtCreateChart=(function(){const LC=window.LightweightCharts;
+  const RO=24,short=t=>String(t).replace(/\s*\$[\d,]+(\.\d+)?/g,'').trim();
+  return function(el,opt){opt={...(opt||{})};opt.layout={...(opt.layout||{}),fontSize:(opt.layout&&opt.layout.fontSize)||10};
+    if(opt.timeScale&&opt.timeScale.visible!==false)opt.timeScale={...opt.timeScale,rightOffset:Math.max(RO,opt.timeScale.rightOffset||0)};
+    const c=LC.createChart(el,opt);
+    const wrapS=se=>{if(se&&se.createPriceLine){const cp=se.createPriceLine.bind(se);se.createPriceLine=o=>cp(o&&o.title?{...o,title:short(o.title)}:o);}return se;};
+    ['addCandlestickSeries','addLineSeries','addAreaSeries','addHistogramSeries','addBarSeries','addBaselineSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(...a)=>wrapS(om(...a));}});
+    const ao=c.applyOptions.bind(c);c.applyOptions=o=>{if(o&&o.timeScale&&o.timeScale.rightOffset!=null&&o.timeScale.rightOffset<RO)o={...o,timeScale:{...o.timeScale,rightOffset:RO}};return ao(o);};
+    return c;};})();
 const COINS=[
   {code:'KRW-BTC', usdt:'BTCUSDT',  name:'BTC'},
   {code:'KRW-ETH', usdt:'ETHUSDT',  name:'ETH'},
@@ -1310,7 +1320,7 @@ function initCharts(){
   // 메인 차트
   [['c3m'],['c15m'],['c1h'],['c4h'],['c1d']].forEach(([id])=>{
     const el=document.getElementById(id);if(!el)return;
-    const c=LightweightCharts.createChart(el,{...COPT,width:el.offsetWidth,height:el.offsetHeight});
+    const c=dtCreateChart(el,{...COPT,width:el.offsetWidth,height:el.offsetHeight});
     const cs=c.addCandlestickSeries({upColor:'#0a7a6a',downColor:'#c0392b',borderUpColor:'#0a7a6a',borderDownColor:'#c0392b',wickUpColor:'#0a7a6a',wickDownColor:'#c0392b'});
     // 거래량 히스토그램 (반투명, 하단)
     const vol=c.addHistogramSeries({
@@ -1358,7 +1368,7 @@ function initCharts(){
   [['c3m-rsi','rsi'],['c3m-macd','macd'],['c3m-stoch','stoch'],
    ['c15m-rsi','rsi'],['c15m-macd','macd'],['c15m-stoch','stoch']].forEach(([id,type])=>{
     const el=document.getElementById(id);if(!el)return;
-    const c=LightweightCharts.createChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});
+    const c=dtCreateChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});
     let ser;
     if(type==='macd'){
       ser=c.addHistogramSeries({color:'#1a5fb4',priceLineVisible:false,lastValueVisible:false});
@@ -1382,7 +1392,7 @@ function initCharts(){
   // ── 듀얼 차트 초기화 (cL, cR) ──
   ['cL','cR'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
-    const c=LightweightCharts.createChart(el,{
+    const c=dtCreateChart(el,{
       ...COPT,
       width:el.offsetWidth,height:el.offsetHeight,
       timeScale:{...COPT.timeScale,rightOffset:8}, // 우측 공백 충분히
@@ -1415,7 +1425,7 @@ function initCharts(){
   // 듀얼 RSI 차트
   ['cL-rsi','cR-rsi'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
-    const c=LightweightCharts.createChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});
+    const c=dtCreateChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});
     const ser=c.addLineSeries({color:'#7048e8',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
     const hi=c.addLineSeries({color:'rgba(192,57,43,0.4)',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
     const lo=c.addLineSeries({color:'rgba(10,122,106,0.4)',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
@@ -1426,7 +1436,7 @@ function initCharts(){
   // 듀얼 Stochastic 차트
   ['cL-stoch','cR-stoch'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
-    const c=LightweightCharts.createChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});
+    const c=dtCreateChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});
     const sk=c.addLineSeries({color:'#1a5fb4',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
     const sd=c.addLineSeries({color:'#c0392b',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
     const hi=c.addLineSeries({color:'rgba(192,57,43,0.35)',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
@@ -3419,6 +3429,7 @@ async function recompute(){
     }
 
     try{S.series[id].setMarkers(markers.concat(dtEbMarks(data)).sort((a,b)=>a.time-b.time));}catch(e){}
+    try{dtEbZoneDraw(id,data);}catch(e){}
   });
 
   if(score>=8&&overallDir!=='neut')addAlert(S.coin.code,score,S.plan,overallDir);
@@ -3816,6 +3827,26 @@ async function dtDualReload(){const code=S.coin.code;
     if(S.charts[id])S.charts[id].timeScale().scrollToRealTime();
     try{drawDualIndicators(id,data);drawDualRSI(id,data);if(S.ind?.fib)drawFibLines(id,S.ind.fib,null,null);if(S.ind?.pivot)drawPivotLines(id,S.ind.pivot);const df=calcDailyFib(data);if(df)drawDailyFib(id,df);if(S.candles['1d']?.length){const yf=calcYesterdayFib(S.candles['1d']);if(yf)drawYesterdayFib(id,yf);}}catch(e){console.warn('듀얼 지표',e);}}
   await recompute();}
+function dtEbZones(d){const r=dtEbScan(d);if(!r)return null;if(r.zn)return r.zn;
+  const n=d.length-1,c=d.map(x=>x.close),h=d.map(x=>x.high),l=d.map(x=>x.low),v=d.map(x=>x.volume||0),hv=v.some(x=>x>0),px=c[n],lv=[];
+  const add=(p,cat,nm)=>{if(p&&isFinite(p))lv.push({p,cat,nm});};
+  [20,50,120,200].forEach(k=>add(dtSma(c,k)[n],'이평',k+'선'));
+  if(hv){add(dtVw(c,v,100)[n],'이평','VWMA100');add(dtVw(c,v,200)[n],'이평','VWMA200');}
+  add(r.poc,'매물대','POC');
+  let H60=-Infinity,L60=Infinity;for(let i=n-59;i<=n;i++){H60=Math.max(H60,h[i]);L60=Math.min(L60,l[i]);}add(L60,'박스','60봉 저점');add(H60,'박스','60봉 고점');
+  let H20=-Infinity,L20=Infinity;for(let i=n-20;i<n;i++){H20=Math.max(H20,h[i]);L20=Math.min(L20,l[i]);}add(L20,'트랩','전저점(깨고 말아올리면 트랩)');add(H20,'트랩','전고점(넘었다 밀리면 불트랩)');
+  if(n>=120){let H=-Infinity,L=Infinity,hi=0,li=0;for(let i=n-119;i<=n;i++){if(h[i]>H){H=h[i];hi=i;}if(l[i]<L){L=l[i];li=i;}}[.5,.618,.786].forEach(f=>add(hi>li?H-(H-L)*f:L+(H-L)*f,'피보','피보 '+f));}
+  let atr=0;for(let i=n-13;i<=n;i++)atr+=h[i]-l[i];atr/=14;const tol=Math.min(px*.01,Math.max(px*.0015,atr*.5));
+  const mk=side=>{const a=lv.filter(x=>side==='L'?(x.p<px&&x.p>px*.94):(x.p>px&&x.p<px*1.06)).sort((x,y)=>side==='L'?y.p-x.p:x.p-y.p),out=[];
+    a.forEach(x=>{const g=out.find(z=>Math.abs(z.p-x.p)<=tol);if(g){g.it.push(x);g.p=g.it.reduce((s,y)=>s+y.p,0)/g.it.length;}else out.push({p:x.p,it:[x]});});
+    return out.map(z=>({...z,cats:[...new Set(z.it.map(y=>y.cat))]})).filter(z=>z.cats.length>=2).slice(0,2);};
+  r.zn={L:mk('L'),S:mk('S')};return r.zn;}
+function dtEbZoneDraw(id,d){S.ebZn=S.ebZn||{};const ser=S.series[id];if(!ser)return;(S.ebZn[id]||[]).forEach(x=>{try{ser.removePriceLine(x);}catch(e){}});S.ebZn[id]=[];
+  if(!dtEbOn())return;const z=dtEbZones(d);if(!z)return;
+  [['L',z.L,'#0a9a6a'],['S',z.S,'#d63a4a']].forEach(([sd,a,col])=>a.forEach(q=>{S.ebZn[id].push(ser.createPriceLine({price:q.p,color:col,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:(sd==='L'?'▲':'▼')+q.cats.join('·')}));}));}
+function dtEbZoneH(d){const z=dtEbZones(d);if(!z||(!z.L.length&&!z.S.length))return '';
+  const row=(q,sd)=>`<div class="eb-it ${sd==='L'?'l':'s'}"><b>${sd==='L'?'▲ 롱':'▼ 숏'} 대기 ${fu(q.p)} 근처 · ${q.cats.join('·')}</b><span>${q.it.map(y=>y.nm).join(', ')} — 오면 작은 봉 반응 확인</span></div>`;
+  return `<div class="eb-sub">미리 보는 근거 자리 (2종 이상 겹치는 가격 · 차트 점선)</div>`+z.L.map(q=>row(q,'L')).join('')+z.S.map(q=>row(q,'S')).join('');}
 function dtEbOn(){return localStorage.getItem('dt-eb-mk')!=='0';}
 function dtEbMarks(d){if(!dtEbOn())return[];const r=dtEbScan(d);if(!r)return[];
   return r.mk.map(([i,dir,t])=>({time:d[i].time,position:dir>0?'belowBar':'aboveBar',color:dir>0?'#0a9a6a':'#d63a4a',shape:dir>0?'arrowUp':'arrowDown',text:t,size:1}));}
@@ -3832,13 +3863,14 @@ function dtEbRefresh(){
 function dtEbList(a,cls){return a.map(x=>`<div class="eb-it ${cls}"><b>${DTEB_N[x[0]]}</b><span>${x[1]}</span></div>`).join('');}
 function dtEbSig(){
   const nm=S.coin.name;let h=`<div class="eb-note">${nm} · 서로 다른 근거(이평선·지표·매물대·박스·트랩) <b>2종 이상</b> 겹칠 때만. 차트의 ▲(롱)·▼(숏) 화살표가 근거가 나온 봉. 실제 진입은 작은 봉(1·5분) 반전 캔들과 거래량 확인 후 분할로.</div>`;
-  h+=`<label class="eb-sw"><input type="checkbox" ${dtEbOn()?'checked':''} onchange="localStorage.setItem('dt-eb-mk',this.checked?'1':'0');recompute()"> 차트에 근거 화살표 표시</label>`;
+  h+=`<label class="eb-sw"><input type="checkbox" ${dtEbOn()?'checked':''} onchange="localStorage.setItem('dt-eb-mk',this.checked?'1':'0');recompute()"> 차트에 근거 화살표 · 미리 보는 근거 자리(점선) 표시</label>`;
   DTEB_TF.forEach(([tf,t])=>{const r=dtEbScan(S.candles[tf]);
     if(!r){h+=`<div class="eb-tf"><div class="eb-tfh"><b>${t}</b><span class="na">데이터 부족</span></div></div>`;return;}
     const vl=dtEbVerdict(r,'L'),vs=dtEbVerdict(r,'S');
     h+=`<details class="eb-tf" ${tf==='1h'||tf==='4h'?'open':''}><summary class="eb-tfh"><b>${t}</b><span class="${vl[0]}">롱 ${vl[1]}</span><span class="${vs[0]} sh">숏 ${vs[1]}</span>${r.poc?`<em>POC ${fu(r.poc)}</em>`:''}</summary>
       ${r.L.length?`<div class="eb-sub">롱 근거 (${r.lc.join('·')||'없음'})</div>`+dtEbList(r.L,'l'):''}
       ${r.S.length?`<div class="eb-sub">숏 근거 (${r.sc.join('·')||'없음'}) — 짧게·분할 익절</div>`+dtEbList(r.S,'s'):''}
+      ${dtEbZoneH(S.candles[tf])}
       ${r.F.length?`<div class="eb-sub">관망 필터</div>`+r.F.map(x=>`<div class="eb-it f"><b>${x[0]}${x[2]==='L'?' (롱)':x[2]==='S'?' (숏)':''}</b><span>${x[1]}</span></div>`).join(''):''}
       ${!r.L.length&&!r.S.length?'<div class="eb-it"><span>지금 겹치는 근거 없음</span></div>':''}</details>`;});
   return h;}
@@ -4238,6 +4270,7 @@ async function init(){
       {const d1d=S.candles?.['1d'];if(d1d?.length){const yf2=calcYesterdayFib(d1d);if(yf2)drawYesterdayFib('cR',yf2);}}
     }
   }catch(e){console.warn('dual init error:',e);}
+  try{['cL','cR'].forEach(id=>{const dd=S.candles[id==='cL'?'dual_L':'dual_R'];if(dd&&S.series[id]){S.series[id].setMarkers(dtEbMarks(dd).sort((a,b)=>a.time-b.time));dtEbZoneDraw(id,dd);}});}catch(e){}
   // 피보 화살표 + 5분봉 매물대
   const d3=S.candles['3m'];
   if(d3&&S.ind?.fib){
