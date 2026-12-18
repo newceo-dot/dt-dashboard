@@ -42,8 +42,21 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
 /* MAIN */
 #main{display:flex;flex:1;overflow:hidden;min-height:0;}
 
+/* SCANNER (업비트 스타일) */
+.up-srch{display:flex;align-items:center;gap:4px;padding:5px;border-bottom:1px solid var(--bd);background:#fff}
+.up-srch input{flex:1;min-width:0;border:1px solid #d5d9e0;border-radius:4px;padding:5px 7px;font-size:11px;font-family:inherit;outline:none}
+.up-srch input:focus{border-color:#093687}
+.up-srch span{font-size:9px;color:#888;white-space:nowrap}
+#up-tabs{display:flex;border-bottom:1px solid var(--bd);background:#fff}
+#up-tabs button{flex:1;border:none;background:none;padding:6px 0;font-size:10px;font-weight:700;color:#777;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;white-space:nowrap}
+#up-tabs button.on{color:#093687;border-bottom-color:#093687}
+.ci.up{display:flex;align-items:center;gap:5px;padding:6px 6px}
+.ci.up.act{background:#f4f5f8;border-left:3px solid #093687}
+.up-st{color:#ccc;font-size:11px;cursor:pointer;flex:none}.up-st.on{color:#f5b301}
+.up-nm{flex:1;min-width:0;display:flex;flex-direction:column}.up-nm b{font-size:11px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up-nm small{font-size:8.5px;color:#999}
+.up-pr{text-align:right;display:flex;flex-direction:column}.up-pr b{font-size:11px}.up-pr small{font-size:9px}
 /* SCANNER */
-#sc{width:120px;background:var(--bg2);border-right:2px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;}
+#sc{width:178px;background:var(--bg2);border-right:2px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;}
 .sc-top{padding:5px 7px;border-bottom:1px solid var(--bd);font-size:9px;font-weight:700;color:var(--tx2);display:flex;justify-content:space-between;background:var(--bg3);}
 #cl{flex:1;overflow-y:auto;}
 #cl::-webkit-scrollbar{width:3px;}
@@ -239,7 +252,7 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
 
 /* === 태블릿 (1100px 이하) === */
 @media (max-width:1100px){
-  #sc{width:90px;}
+  #sc{width:150px;}
   #ip{width:200px;}
   .iv{font-size:13px;}
   .pv{font-size:13px;}
@@ -261,7 +274,10 @@ body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','맑은 �
   
   /* 사이드바 → 가로 스크롤 */
   #sc{width:100%;height:auto;max-height:80px;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid var(--bd);}
-  #sc>div:first-child{display:none;}
+  #sc{flex-wrap:wrap;max-height:none;}
+  .up-srch,#up-tabs{flex:1 1 100%;}
+  #cl{display:flex;overflow-x:auto;flex:1 1 100%;}
+  .ci.up{min-width:130px;}
   .ci{flex-shrink:0;min-width:80px;padding:6px 8px;border-bottom:none;border-right:1px solid var(--bd);}
   
   /* 차트 영역 - 탭 시스템 */
@@ -656,6 +672,23 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 /* 진입 근거 패널 */
 #wf-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#5a3fc0;border:1px solid #b9a8f0;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
 #wf-btn.on{background:#6a4fd8;color:#fff;border-color:#6a4fd8}
+#ip-tabs{display:flex;position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
+#ip-tabs button{flex:1;border:none;background:none;padding:7px 0;font-size:11px;font-weight:800;color:#777;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit}
+#ip-tabs button.on{color:#093687;border-bottom-color:#093687}
+.ip-hide{display:none!important}
+#ip-fib{padding:8px}
+.fc-note{font-size:10px;color:#777;line-height:1.5;margin-bottom:6px}
+.fc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.fc-form label{font-size:10px;color:#666;display:flex;flex-direction:column;gap:3px}
+.fc-form input{border:1px solid #d5d9e0;border-radius:5px;padding:6px 7px;font-size:12px;font-family:inherit;min-width:0}
+.fc-btns{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0}
+.fc-btns button{border:1px solid #d5d9e0;background:#fff;border-radius:5px;padding:5px 8px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit}
+.fc-btns button:first-child{background:#093687;color:#fff;border-color:#093687}
+#fc-T{width:100%;border-collapse:collapse;font-size:11px}
+#fc-T th{text-align:left;color:#666;font-size:10px;padding:5px 2px;border-bottom:1px solid #ddd}
+#fc-T th:not(:first-child),#fc-T td:not(:first-child){text-align:right}
+#fc-T td{padding:6px 2px;border-bottom:1px solid #eee}
+#fc-T td b{font-weight:800}
 #eb-open{display:inline-flex;align-items:center;gap:4px;background:#0a7a6a;color:#fff;border:none;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit}
 #eb-open #eb-bd{background:#fff;border-radius:3px;padding:0 4px;font-size:9.5px}
 #eb-open #eb-bd:empty{display:none}#eb-open #eb-bd.l{color:#0a7a6a}#eb-open #eb-bd.s{color:#c0392b}
@@ -808,7 +841,8 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 
 <!-- SCANNER -->
 <div id="sc">
-  <div class="sc-top"><span>SCANNER</span><span style="color:var(--gn)" id="scnt">0</span></div>
+  <div class="up-srch"><input id="up-q" type="search" placeholder="검색 (비트, 금, 나스닥)" oninput="renderCoinList()" autocomplete="off"><span id="scnt"></span></div>
+  <div id="up-tabs"><button data-g="all" onclick="dtUpSet('all')">전체</button><button data-g="coin" onclick="dtUpSet('coin')">코인</button><button data-g="mkt" onclick="dtUpSet('mkt')" title="지수·원자재">시장</button><button data-g="fav" onclick="dtUpSet('fav')">관심</button></div>
   <div id="cl"></div>
 </div>
 
@@ -1135,6 +1169,13 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 
 <!-- INFO PANEL -->
 <div id="ip">
+<div id="ip-tabs"><button data-t="ana" onclick="dtIpTab('ana')">분석</button><button data-t="fib" onclick="dtIpTab('fib')">피보 계산</button><button onclick="dtEbToggle()">근거 ▸</button></div>
+<div id="ip-fib" class="ip-hide">
+  <div class="fc-note">A→B 파동의 되돌림·확장. C를 넣으면 C에서 A→B 길이를 투영. 하락 파동이면 A가 고점, B가 저점.</div>
+  <div class="fc-form"><label>A (파동 시작)<input id="fc-A" inputmode="decimal" oninput="dtFc()"></label><label>B (파동 끝)<input id="fc-B" inputmode="decimal" oninput="dtFc()"></label><label>C (선택, 되돌림 끝)<input id="fc-C" inputmode="decimal" placeholder="비우면 A 기준" oninput="dtFc()"></label><label>현재가<input id="fc-P" inputmode="decimal" oninput="dtFc()"></label></div>
+  <div class="fc-btns"><button onclick="dtFcAuto()">지금 차트 파동 불러오기</button><button onclick="dtFcDraw()">차트에 표시</button><button onclick="dtFcClear()">지우기</button></div>
+  <table id="fc-T"></table>
+</div>
 
   <!-- 방향 + 점수 -->
   <div class="is">
@@ -2244,7 +2285,7 @@ function connectWS(){
     try{
       JSON.parse(e.data).forEach(t=>{
         const c=COINS.find(x=>x.usdt===t.s);
-        if(c)S.prices[c.code]={price:+t.c,rate:+t.P/100,high:+t.h,low:+t.l};
+        if(c)S.prices[c.code]={price:+t.c,rate:+t.o?(+t.c/+t.o-1):0,high:+t.h,low:+t.l};
       });
       const p=S.prices[S.coin.code];
       if(p){
@@ -3605,20 +3646,28 @@ function updateDots(ch,score){
   sd('d-fib',score>=14?'g':score>=10?'y':'');
   sd('d-osc',ch.rsi?.ok?'g':S.ind.rsi3m>65?'r':'');
 }
+/* 업비트 스타일 종목 목록: 검색 · 탭(전체/코인/지수·원자재/관심) · 상승 빨강 / 하락 파랑 */
+const DT_KO={BTC:'비트코인',ETH:'이더리움',SOL:'솔라나',XRP:'리플',BNB:'바이낸스코인',ADA:'에이다',AVAX:'아발란체',DOGE:'도지코인',LINK:'체인링크',DOT:'폴카닷'};
+const DT_TK={'M-NQ':'NASDAQ100','M-GOLD':'XAU','M-OIL':'WTI','M-SILVER':'XAG','M-K200':'KOSPI200'};
+let dtUpTab=localStorage.getItem('dt-up-tab')||'all';
+function dtFav(){try{return JSON.parse(localStorage.getItem('dt-fav')||'[]');}catch(e){return[];}}
+function dtFavT(code,ev){if(ev)ev.stopPropagation();const f=dtFav(),i=f.indexOf(code);i<0?f.push(code):f.splice(i,1);localStorage.setItem('dt-fav',JSON.stringify(f));renderCoinList();}
+function dtUpSet(t){dtUpTab=t;localStorage.setItem('dt-up-tab',t);renderCoinList();}
 function renderCoinList(){
   const el=document.getElementById('cl');if(!el)return;
-  document.getElementById('scnt').textContent=COINS.length+'개';
-  el.innerHTML=COINS.map(c=>{
-    const p=S.prices[c.code];
-    const act=c.code===S.coin.code;
-    const sc=act?S.score:0;
-    const scCls=sc>=18?'sg':sc>=14?'sgr':sc>=10?'sb2':'sd2';
-    const r=p?.rate||0;
-    return`<div class="ci${act?' act':''}" onclick="selectCoin('${c.code}')">
-      <div class="ci-r1"><span class="cn">${c.name}${act&&sc>=10?' ★':''}</span>${act&&sc>0?`<span class="sb ${scCls}">${sc}pt</span>`:''}</div>
-      <div class="ci-r2"><span>${p?'$'+fu(p.price):'--'}</span><span style="color:${r>0?'var(--gn)':r<0?'var(--rd)':'var(--tx2)'}">${r?(r>0?'+':'')+((r)*100).toFixed(2)+'%':''}</span></div>
-    </div>`;
-  }).join('');
+  const q=((document.getElementById('up-q')||{}).value||'').trim().toLowerCase(),fav=dtFav();
+  document.querySelectorAll('#up-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===dtUpTab));
+  const list=COINS.filter(c=>{const g=c.mkt?'mkt':'coin';if(dtUpTab==='coin'&&g!=='coin')return false;if(dtUpTab==='mkt'&&g!=='mkt')return false;if(dtUpTab==='fav'&&!fav.includes(c.code))return false;
+    if(!q)return true;return [c.name,c.code,c.usdt,DT_KO[c.name]||'',DT_TK[c.code]||''].join(' ').toLowerCase().includes(q);});
+  const cnt=document.getElementById('scnt');if(cnt)cnt.textContent=list.length+'개';
+  el.innerHTML=list.length?list.map(c=>{
+    const p=S.prices[c.code],act=c.code===S.coin.code,sc=act?S.score:0,r=p?.rate||0,ko=DT_KO[c.name]||c.name,tk=c.mkt?(DT_TK[c.code]||''):c.name+'/USDT';
+    const col=r>0?'#c84a31':r<0?'#1261c4':'#666',on=fav.includes(c.code);
+    return`<div class="ci up${act?' act':''}" onclick="selectCoin('${c.code}')">
+      <span class="up-st${on?' on':''}" onclick="dtFavT('${c.code}',event)" title="관심 종목">★</span>
+      <div class="up-nm"><b>${ko}</b><small>${tk}${act&&sc>0?` · ${sc}점`:''}</small></div>
+      <div class="up-pr" style="color:${col}"><b>${p?fu(p.price):'--'}</b><small>${p?(r>0?'+':'')+(r*100).toFixed(2)+'%':''}</small></div>
+    </div>`;}).join(''):`<div style="padding:14px 8px;font-size:11px;color:#888">${dtUpTab==='fav'?'★ 눌러 관심 종목을 추가하세요':'찾는 종목이 없어요'}</div>`;
 }
 function selectCoin(code){
   const coin=COINS.find(c=>c.code===code);if(!coin)return;
@@ -4408,6 +4457,23 @@ function dtTvOpen(sym,title){let m=document.getElementById('tv-modal');if(!m){m=
   m.style.display='flex';document.getElementById('tv-ttl').textContent=title;const box=document.getElementById('tv-box');box.innerHTML='<div id="tv-w" style="height:100%"></div>';
   const go=()=>{try{new TradingView.widget({container_id:'tv-w',symbol:sym,interval:'60',timezone:'Asia/Seoul',theme:'light',style:'1',locale:'kr',autosize:true,hide_side_toolbar:false,allow_symbol_change:true});}catch(e){box.textContent='차트를 불러오지 못했어요';}};
   if(window.TradingView)go();else{const sc=document.createElement('script');sc.src='https://s3.tradingview.com/tv.js';sc.onload=go;document.head.appendChild(sc);}}
+function dtIpTab(t){localStorage.setItem('dt-ip-tab',t);const ip=document.getElementById('ip');if(!ip)return;
+  document.querySelectorAll('#ip-tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  [...ip.children].forEach(ch=>{if(ch.id==='ip-tabs')return;ch.classList.toggle('ip-hide',(t==='fib')!==(ch.id==='ip-fib'));});
+  if(t==='fib'){const P=document.getElementById('fc-P');const pr=S.prices[S.coin.code]?.price||(S.candles.dual_R||[]).slice(-1)[0]?.close;if(P&&!P.value&&pr)P.value=+pr.toPrecision(6);if(!document.getElementById('fc-A').value)dtFcAuto();else dtFc();}}
+function dtFcV(id){const v=parseFloat(String(document.getElementById(id).value).replace(/,/g,''));return isFinite(v)?v:null;}
+function dtFcLv(){const A=dtFcV('fc-A'),B=dtFcV('fc-B'),C=dtFcV('fc-C');if(A==null||B==null||A===B)return null;const L=B-A,base=C!=null?C:A,out=[];
+  [.236,.382,.5,.618,.786].forEach(r=>out.push(['되돌림',r,B-L*r]));(C!=null?[1,1.272,1.5,1.618,2]:[1.272,1.5,1.618,2]).forEach(r=>out.push(['확장',r,base+L*r]));return {up:B>A,out};}
+function dtFc(){const T=document.getElementById('fc-T');if(!T)return;const r=dtFcLv(),P=dtFcV('fc-P');if(!r){T.innerHTML='<tr><td style="color:#999">A와 B를 넣거나 「지금 차트 파동 불러오기」를 누르세요</td></tr>';return;}
+  T.innerHTML=`<tr><th>${r.up?'상승 파동 → 눌림 구간':'하락 파동 → 반등 구간'}</th><th>가격</th><th>현재가 대비</th></tr>`+r.out.map(([k,x,v])=>{const d=P?(v/P-1)*100:null;
+    return`<tr><td>${k} ${x}</td><td><b>${fu(v)}</b></td><td style="color:${d==null?'#999':d>=0?'#2e7d5b':'#b23b2e'};font-weight:700">${d==null?'':(d>=0?'+':'')+d.toFixed(1)+'%'}</td></tr>`;}).join('');}
+function dtFcAuto(){const d=S.candles.dual_R&&S.candles.dual_R.length?S.candles.dual_R:S.candles['1h'];if(!d||d.length<30)return;const P=dtWfZig(d);if(P.length<2)return;
+  const w=d.slice(-150),rg=Math.max(...w.map(c=>c.high))-Math.min(...w.map(c=>c.low));let K=-1,big=-1,bs=0;
+  for(let k=P.length-1;k>=Math.max(1,P.length-4);k--){const sz=Math.abs(P[k][1]-P[k-1][1]);if(K<0&&sz>=rg*.3)K=k;if(sz>bs){bs=sz;big=k;}}if(K<0)K=big;if(K<1)return;
+  const pr=d[d.length-1].close,fx=v=>+(+v).toPrecision(6);document.getElementById('fc-A').value=fx(P[K-1][1]);document.getElementById('fc-B').value=fx(P[K][1]);document.getElementById('fc-C').value='';document.getElementById('fc-P').value=fx(pr);dtFc();}
+function dtFcClear(){S.fcLn=S.fcLn||{};Object.entries(S.fcLn).forEach(([id,a])=>{const ser=S.series[id];a.forEach(l=>{try{ser.removePriceLine(l);}catch(e){}});});S.fcLn={};}
+function dtFcDraw(){dtFcClear();const r=dtFcLv();if(!r)return;['cL','cR','c3m','c15m','c1h','c4h','c1d'].forEach(id=>{const ser=S.series[id];if(!ser)return;S.fcLn[id]=r.out.map(([k,x,v])=>ser.createPriceLine({price:v,color:k==='확장'?'#2e7d5b':(x===.618||x===.786)?'#c8860a':'#5b6b8c',lineWidth:1,lineStyle:LightweightCharts.LineStyle.Solid,axisLabelVisible:true,title:(k==='확장'?'X':'F')+String(x).replace(/^0/,'')}));});}
+setTimeout(()=>{dtIpTab(localStorage.getItem('dt-ip-tab')||'ana');renderCoinList();},600);
 init();
 </script>
 <script>
