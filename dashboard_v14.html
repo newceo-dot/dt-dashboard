@@ -1286,8 +1286,11 @@ const dtCreateChart=(function(){const LC=window.LightweightCharts;
   return function(el,opt){opt={...(opt||{})};opt.layout={...(opt.layout||{}),fontSize:(opt.layout&&opt.layout.fontSize)||10};
     if(opt.timeScale&&opt.timeScale.visible!==false)opt.timeScale={...opt.timeScale,rightOffset:Math.max(RO,opt.timeScale.rightOffset||0)};
     const c=LC.createChart(el,opt);
-    const wrapS=se=>{if(se&&se.createPriceLine){const cp=se.createPriceLine.bind(se);se.createPriceLine=o=>cp(o&&o.title?{...o,title:short(o.title)}:o);}return se;};
-    ['addCandlestickSeries','addLineSeries','addAreaSeries','addHistogramSeries','addBarSeries','addBaselineSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(...a)=>wrapS(om(...a));}});
+    const clean=()=>localStorage.getItem('dt-clean')!=='0';
+    const wrapS=se=>{if(se&&se.createPriceLine){const cp=se.createPriceLine.bind(se);se.createPriceLine=o=>{if(!o||!o.title)return cp(o);const t=short(o.title);if(clean()&&/^[TY]\d+$/.test(t))return cp({...o,title:'',axisLabelVisible:false,lineWidth:1});return cp({...o,title:t});};}return se;};
+    ['addCandlestickSeries','addBarSeries','addHistogramSeries','addBaselineSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(...a)=>{if(m==='addCandlestickSeries'||m==='addBarSeries')c.__hasC=1;return wrapS(om(...a));};}});
+    /* 가격축은 캔들만 기준: 멀리 있는 이평선이 캔들을 눌러 찌그러뜨리지 않게 */
+    ['addLineSeries','addAreaSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(o,...a)=>wrapS(om(c.__hasC&&clean()&&!(o&&o.autoscaleInfoProvider)?{...(o||{}),autoscaleInfoProvider:()=>null}:o,...a));}});
     const ao=c.applyOptions.bind(c);c.applyOptions=o=>{if(o&&o.timeScale&&o.timeScale.rightOffset!=null&&o.timeScale.rightOffset<RO)o={...o,timeScale:{...o.timeScale,rightOffset:RO}};return ao(o);};
     return c;};})();
 const COINS=[
@@ -3864,7 +3867,7 @@ function dtEbZoneH(d){const z=dtEbZones(d);if(!z||(!z.L.length&&!z.S.length))ret
 function dtWfOn(){return localStorage.getItem('dt-wf')!=='0';}
 const DTWF_C=new WeakMap();
 function dtWfZig(d){if(!d||d.length<30)return[];if(DTWF_C.has(d))return DTWF_C.get(d);const n=d.length;let s=0;const m=Math.min(100,n-1);for(let i=n-m;i<n;i++)s+=(d[i].high-d[i].low)/(d[i].close||1);
-  const th=Math.min(.3,Math.max(.004,s/m*5));let hi=0,lo=0,i=1;for(;i<n;i++){if(d[i].high>d[hi].high)hi=i;if(d[i].low<d[lo].low)lo=i;if(d[hi].high/d[lo].low-1>=th)break;}
+  const th=Math.min(.35,Math.max(.008,s/m*9));let hi=0,lo=0,i=1;for(;i<n;i++){if(d[i].high>d[hi].high)hi=i;if(d[i].low<d[lo].low)lo=i;if(d[hi].high/d[lo].low-1>=th)break;}
   const P=[];if(i<n){let dir,ext;if(hi>lo){P.push([lo,d[lo].low,-1]);dir=1;ext=hi;}else{P.push([hi,d[hi].high,1]);dir=-1;ext=lo;}
     for(i=i+1;i<n;i++){if(dir===1){if(d[i].high>=d[ext].high)ext=i;else if(d[i].low<=d[ext].high*(1-th)){P.push([ext,d[ext].high,1]);dir=-1;ext=i;}}
       else{if(d[i].low<=d[ext].low)ext=i;else if(d[i].high>=d[ext].low*(1+th)){P.push([ext,d[ext].low,-1]);dir=1;ext=i;}}}
@@ -3872,7 +3875,7 @@ function dtWfZig(d){if(!d||d.length<30)return[];if(DTWF_C.has(d))return DTWF_C.g
   DTWF_C.set(d,P);return P;}
 function dtWfMarks(d){if(!dtWfOn())return[];const P=dtWfZig(d),out=[],FN=[.382,.5,.618,.786,1,1.272,1.618];
   for(let k=2;k<P.length;k++){const a=Math.abs(P[k][1]-P[k-1][1]),b=Math.abs(P[k-1][1]-P[k-2][1]);if(!b)continue;const r=a/b;let nf=null;FN.forEach(f=>{if(Math.abs(r-f)<=.04&&(nf==null||Math.abs(r-f)<Math.abs(r-nf)))nf=f;});
-    if(nf==null&&k<P.length-3)continue;out.push({time:d[P[k][0]].time,position:P[k][2]>0?'aboveBar':'belowBar',color:nf!=null?'#c8860a':'#7048e8',shape:'circle',size:.6,text:(nf!=null?'★':'')+r.toFixed(3).replace(/^0/,'')});}
+    if(nf==null||k<P.length-5)continue;out.push({time:d[P[k][0]].time,position:P[k][2]>0?'aboveBar':'belowBar',color:nf!=null?'#c8860a':'#7048e8',shape:'circle',size:.6,text:(nf!=null?'★':'')+r.toFixed(3).replace(/^0/,'')});}
   return out;}
 function dtWfDraw(id,d){S.wfSer=S.wfSer||{};const ch=S.charts[id];if(!ch)return;let se=S.wfSer[id];
   if(!se){se=ch.addLineSeries({color:'rgba(112,72,232,.9)',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});S.wfSer[id]=se;}
@@ -3897,8 +3900,8 @@ function dtHistHook(){['L','R'].forEach(side=>{const id='c'+side,ch=S.charts[id]
   const el=document.getElementById(id);if(el)['pointerdown','wheel','touchstart'].forEach(ev=>el.addEventListener(ev,()=>{DTH['u'+side]=Date.now();},{passive:true}));
   ch.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(r&&r.from<20&&Date.now()-(DTH['u'+side]||0)<5000)dtMoreHist(side,id);});});}
 function dtEbOn(){return localStorage.getItem('dt-eb-mk')!=='0';}
-function dtEbMarks(d){if(!dtEbOn())return[];const r=dtEbScan(d);if(!r)return[];
-  return r.mk.map(([i,dir,t])=>({time:d[i].time,position:dir>0?'belowBar':'aboveBar',color:dir>0?'#0a9a6a':'#d63a4a',shape:dir>0?'arrowUp':'arrowDown',text:t,size:1}));}
+function dtEbMarks(d){if(!dtEbOn())return[];const r=dtEbScan(d);if(!r)return[];const L=r.mk.length;
+  return r.mk.map(([i,dir,t],j)=>({time:d[i].time,position:dir>0?'belowBar':'aboveBar',color:dir>0?'#0a9a6a':'#d63a4a',shape:dir>0?'arrowUp':'arrowDown',text:j>=L-4?t:'',size:j>=L-4?1:.6}));}
 function dtEbVerdict(r,side){const c=side==='L'?r.lc:r.sc,fl=side==='L'?r.fL:r.fS;if(fl.length)return['bad','관망'];return c.length>=2?['ok',`${c.length}종`]:c.length===1?['mid','1종']:['na','—'];}
 /* 패널 */
 const DTEB_TF=[['15m','15분'],['1h','1시간'],['4h','4시간'],['1d','일봉']];
@@ -3913,6 +3916,7 @@ function dtEbList(a,cls){return a.map(x=>`<div class="eb-it ${cls}"><b>${DTEB_N[
 function dtEbSig(){
   const nm=S.coin.name;let h=`<div class="eb-note">${nm} · 서로 다른 근거(이평선·지표·매물대·박스·트랩) <b>2종 이상</b> 겹칠 때만. 차트의 ▲(롱)·▼(숏) 화살표가 근거가 나온 봉. 실제 진입은 작은 봉(1·5분) 반전 캔들과 거래량 확인 후 분할로.</div>`;
   h+=`<label class="eb-sw"><input type="checkbox" ${dtEbOn()?'checked':''} onchange="localStorage.setItem('dt-eb-mk',this.checked?'1':'0');recompute()"> 차트에 근거 화살표 · 미리 보는 근거 자리(점선) 표시</label>
+  <label class="eb-sw"><input type="checkbox" ${localStorage.getItem('dt-clean')!=='0'?'checked':''} onchange="localStorage.setItem('dt-clean',this.checked?'1':'0');location.reload()"> 깔끔하게 보기 (가격축은 캔들 기준 · T/Y 보조선 글씨 숨김) — 바꾸면 새로고침</label>
   <label class="eb-sw"><input type="checkbox" ${dtWfOn()?'checked':''} onchange="localStorage.setItem('dt-wf',this.checked?'1':'0');recompute()"> 파동 피보나치 (보라 지그재그 · 앞 파동 대비 되돌림 비율, ★ = 피보 비율 근처)</label>`;
   DTEB_TF.forEach(([tf,t])=>{const r=dtEbScan(S.candles[tf]);
     if(!r){h+=`<div class="eb-tf"><div class="eb-tfh"><b>${t}</b><span class="na">데이터 부족</span></div></div>`;return;}
