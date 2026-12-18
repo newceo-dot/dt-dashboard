@@ -1579,9 +1579,9 @@ function drawDualIndicators(chartId,data){
       upper.push({time:times[i],value:avg+mul*std});
       lower.push({time:times[i],value:avg-mul*std});
     }
-    add(upper,'rgba(100,140,220,0.65)',2,LightweightCharts.LineStyle.Dashed);
-    add(middle,'rgba(100,140,220,0.4)',1,LightweightCharts.LineStyle.Dashed);
-    add(lower,'rgba(100,140,220,0.65)',2,LightweightCharts.LineStyle.Dashed);
+    add(upper,'rgba(100,140,220,0.75)',1,LightweightCharts.LineStyle.Solid);
+    add(middle,'rgba(100,140,220,0.45)',1,LightweightCharts.LineStyle.Solid);
+    add(lower,'rgba(100,140,220,0.75)',1,LightweightCharts.LineStyle.Solid);
   }
 
   // VWMA 100 (거래량 가중 이동평균)
@@ -2832,6 +2832,7 @@ function drawFibLines(chartId,fib,dayHigh,dayLow){
 // ── 당일 피보나치 T2~T7 (검정, 우측 텍스트) ──
 function drawDailyFib(chartId,dailyFib){
   const ser=S.series[chartId];
+  if(ser&&!dailyFib){(S.dailyFibLines&&S.dailyFibLines[chartId]||[]).forEach(l=>{try{ser.removePriceLine(l);}catch(e){}});if(S.dailyFibLines)S.dailyFibLines[chartId]=[];if(S.tbx)delete S.tbx[chartId];const el=document.getElementById(chartId);if(el)el.querySelectorAll('.tbx0,.tbx1').forEach(x=>x.remove());return;}
   if(!ser||!dailyFib)return;
   if(S.dailyFibLines&&S.dailyFibLines[chartId])S.dailyFibLines[chartId].forEach(l=>{try{ser.removePriceLine(l);}catch(e){}});
   if(!S.dailyFibLines)S.dailyFibLines={};
@@ -4339,6 +4340,15 @@ async function init(){
     }
   },60000);
 }
+/* 듀얼 차트 실시간: 15초마다 최근 봉 받아 캔들·당일 기준선(TO·T1~T8·TH) 갱신 */
+async function dtDualLive(){if(document.hidden)return;const code=S.coin&&S.coin.code;
+ for(const [side,id] of [['L','cL'],['R','cR']]){try{const key='dual_'+side,d=S.candles[key],ser=S.series[id];if(!d||!d.length||!ser)continue;
+  const tf=(S.dualTF||{})[side]||(side==='L'?'3m':'1h');const nw=await fetchCandles(S.coin.usdt,tf,3);if(!nw.length||S.coin.code!==code||S.candles[key]!==d)continue;
+  let added=false;nw.forEach(c=>{const L=d[d.length-1];if(c.time===L.time)d[d.length-1]=c;else if(c.time>L.time){d.push(c);added=true;}else return;
+   ser.update(c);const v=S.series[id+'_vol'];if(v)v.update({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(10,122,106,0.2)':'rgba(192,57,43,0.2)'});});
+  const df=calcDailyFib(d),o=S.dfLast||(S.dfLast={}),sig=df?df.lo+'|'+df.hi+'|'+df.open:'x';if(o[id]!==sig){o[id]=sig;drawDailyFib(id,df);}
+  if(added){try{drawDualIndicators(id,d);drawDualRSI(id,d);}catch(e){}}}catch(e){}}}
+setInterval(dtDualLive,15000);
 init();
 </script>
 <script>
