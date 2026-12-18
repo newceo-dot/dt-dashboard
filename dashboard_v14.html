@@ -2009,6 +2009,11 @@ function initDrawingCanvas(canvasId,chartId){
     if(idx!==-1){DS.drawings.splice(idx,1);DS.selected=null;saveDrawings();reRenderAll();}
   });
 
+  // ── 터치(휴대폰): 그리기 모드에서 손가락을 마우스처럼 ──
+  const tch=(type,t)=>canvas.dispatchEvent(new MouseEvent(type,{clientX:t.clientX,clientY:t.clientY,buttons:type==='mouseup'?0:1,bubbles:true}));
+  canvas.addEventListener('touchstart',e=>{if(DS.tool==='none'||e.touches.length!==1)return;e.preventDefault();tch('mousemove',e.touches[0]);tch('mousedown',e.touches[0]);},{passive:false});
+  canvas.addEventListener('touchmove',e=>{if(DS.tool==='none'||e.touches.length!==1)return;e.preventDefault();tch('mousemove',e.touches[0]);},{passive:false});
+  canvas.addEventListener('touchend',e=>{if(DS.tool==='none')return;e.preventDefault();const t=e.changedTouches[0];if(t)tch('mouseup',t);},{passive:false});
   // 차트 스크롤/줌 시 드로잉 재렌더
   const chart=S.charts[chartId];
   if(chart){
