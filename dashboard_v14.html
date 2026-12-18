@@ -811,6 +811,9 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <button class="dtool" data-tool="fib" onclick="setDrawTool('fib',this)" title="피보나치 (F)">
       <svg width="13" height="13" viewBox="0 0 16 16"><text x="2" y="12" font-size="11" font-weight="700" fill="currentColor" font-family="serif">Φ</text></svg>
     </button>
+    <button class="dtool" data-tool="wfib" onclick="setDrawTool('wfib',this)" title="파동 피보 (W) — A→B 드래그한 뒤 C 클릭 (추세 기반 피보 확장)">
+      <svg width="15" height="13" viewBox="0 0 18 16"><polyline points="1,14 6,3 10,10" stroke="currentColor" stroke-width="1.6" fill="none"/><line x1="11" y1="2" x2="17" y2="2" stroke="currentColor" stroke-width="1.2"/><line x1="11" y1="6" x2="17" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
     <button class="dtool dtool-danger" onclick="undoLastDrawing()" title="취소 (Ctrl+Z)">
       <svg width="13" height="13" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 1 .5 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M3 4v4h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -1810,7 +1813,7 @@ function setDrawTool(tool,btn){
   document.querySelectorAll('.dtool,.ltool').forEach(b=>b.classList.remove('active'));
   if(btn)btn.classList.add('active');
   const lbl=document.getElementById('draw-tool-label');
-  const labels={none:'',hline:'수평선',trend:'추세선',channel:'평행채널',rect:'박스',fib:'피보나치'};
+  const labels={none:'',hline:'수평선',trend:'추세선',channel:'평행채널',rect:'박스',fib:'피보나치',wfib:'파동 피보: A→B 드래그 후 C 클릭'};
   if(lbl)lbl.textContent=labels[tool]||'';
   // 선택 모드 → pointer-events:none (차트 스크롤 허용)
   // 그리기 모드 → pointer-events:all (캔버스가 이벤트 받음)
@@ -1868,6 +1871,7 @@ function hitTest(d,mx,my,chartId){
       return onEdge||onEdge2;
     }
     case 'fib':return Math.abs(my-c1.y)<THRESH||Math.abs(my-c2.y)<THRESH;
+    case 'wfib':{if(distPtLine(mx,my,c1.x,c1.y,c2.x,c2.y)<THRESH)return true;if(d.p3){const c3=ptToCoord(d.p3,chartId);if(distPtLine(mx,my,c2.x,c2.y,c3.x,c3.y)<THRESH)return true;}return (dtWfLv(d)||[]).some(([r,pr])=>{const y=S.series[chartId].priceToCoordinate(pr);return y!=null&&Math.abs(my-y)<5&&mx>=Math.min(c1.x,c2.x)-4;});}
     default:return false;
   }
 }
@@ -1902,13 +1906,14 @@ function initDrawingCanvas(canvasId,chartId){
 
   // ── 마우스 이벤트 ──
   canvas.addEventListener('mousedown',e=>{
+    if(DS.tool==='wfib'&&DS.pendW){const w=DS.drawings.find(x=>x.id===DS.pendW);DS.pendW=null;if(w&&w.chartId===chartId){w.p3={...getChartPt(e,canvas,chartId)};saveDrawings();reRenderAll();e.stopPropagation();return;}}
     if(DS.tool==='none'){
       const pt=getChartPt(e,canvas,chartId);
       const hit=DS.drawings.find(d=>hitTest(d,pt.x,pt.y,chartId));
       DS.selected=hit?hit.id:null;
       if(hit){
         DS.dragging={id:hit.id,chartId};
-        DS.dragStart={x:pt.x,y:pt.y,p1:{...hit.p1},p2:{...hit.p2}};
+        DS.dragStart={x:pt.x,y:pt.y,p1:{...hit.p1},p2:{...hit.p2},p3:hit.p3?{...hit.p3}:null};
         canvas.style.cursor='move';
         e.stopPropagation();
       }
@@ -1955,7 +1960,8 @@ function initDrawingCanvas(canvasId,chartId){
           };
           const n1=mv(b.p1,dx,dy);draw.p1.price=n1.price;draw.p1.logX=n1.logX;
           const n2=mv(b.p2,dx,dy);draw.p2.price=n2.price;draw.p2.logX=n2.logX;
-          DS.dragStart={x:pt.x,y:pt.y,p1:{...draw.p1},p2:{...draw.p2}};
+          if(draw.p3&&b.p3){const n3=mv(b.p3,dx,dy);draw.p3.price=n3.price;draw.p3.logX=n3.logX;}
+          DS.dragStart={x:pt.x,y:pt.y,p1:{...draw.p1},p2:{...draw.p2},p3:draw.p3?{...draw.p3}:null};
         }
       }
       reRenderAll();return;
@@ -1969,7 +1975,7 @@ function initDrawingCanvas(canvasId,chartId){
     // 그리기 프리뷰
     if(DS.isDrawing&&DS.startPt){
       renderDrawingsOnCanvas(canvasId,chartId,{tool:DS.tool,p1:DS.startPt,p2:pt});
-    }
+    }else if(DS.tool==='wfib'&&DS.pendW){const w=DS.drawings.find(x=>x.id===DS.pendW);if(w&&w.chartId===chartId){w.p3=pt;renderDrawingsOnCanvas(canvasId,chartId);w.p3=null;}}
   });
 
   canvas.addEventListener('mouseup',e=>{
@@ -1985,7 +1991,7 @@ function initDrawingCanvas(canvasId,chartId){
     const pt=getChartPt(e,canvas,chartId);
     const s=DS.startPt;if(!s)return;
     if(DS.tool!=='hline'&&Math.hypot(pt.x-s.x,pt.y-s.y)<4)return;
-    DS.drawings.push({id:mkId(),tool:DS.tool,chartId,p1:{...s},p2:{...pt}});
+    const nid=mkId();DS.drawings.push({id:nid,tool:DS.tool,chartId,p1:{...s},p2:{...pt}});if(DS.tool==='wfib')DS.pendW=nid;
     saveDrawings();reRenderAll();
   });
 
@@ -2111,6 +2117,18 @@ function renderDrawingsOnCanvas(canvasId,chartId,preview){
         }
         break;
       }
+      case 'wfib':{
+        const c3=d.p3?ptToCoord(d.p3,chartId):null,BLU='#2962ff';
+        ctx.strokeStyle=BLU;ctx.lineWidth=isSelected?2:1.5;ctx.setLineDash([]);
+        ctx.beginPath();ctx.moveTo(c1.x,c1.y);ctx.lineTo(c2.x,c2.y);if(c3)ctx.lineTo(c3.x,c3.y);ctx.stroke();
+        ctx.font='bold 10px sans-serif';ctx.fillStyle=BLU;[['A',c1],['B',c2]].concat(c3?[['C',c3]]:[]).forEach(([t,c])=>{ctx.beginPath();ctx.arc(c.x,c.y,3,0,Math.PI*2);ctx.fill();ctx.fillText(t,c.x+5,c.y-5);});
+        const x0=Math.max(0,Math.min(c1.x,c2.x,c3?c3.x:1e9)),LV=dtWfLv(d)||[];
+        LV.forEach(([r,pr])=>{const fy=ser.priceToCoordinate(pr);if(fy==null||fy<-50||fy>H+50)return;const key=[.618,1,1.618].includes(r);
+          ctx.strokeStyle=r===1?'#d32f2f':key?'#e08a00':'rgba(41,98,255,.55)';ctx.lineWidth=key?1.6:1;ctx.beginPath();ctx.moveTo(x0,fy);ctx.lineTo(W,fy);ctx.stroke();
+          ctx.font=(key?'bold ':'')+'10px monospace';ctx.fillStyle=ctx.strokeStyle;const t=`${r} (${pr>=1000?Math.round(pr).toLocaleString('en'):pr.toFixed(pr<1?4:2)})`;ctx.fillText(t,x0+4,fy-3);});
+        if(!d.p3&&DS.pendW===d.id){ctx.font='bold 11px sans-serif';ctx.fillStyle=BLU;ctx.fillText('C (되돌림 끝) 자리를 클릭하세요',c2.x+8,c2.y+16);}
+        break;
+      }
       case 'fib':{
         const hiP=Math.min(d.p1.price||0,d.p2.price||0);
         const loP=Math.max(d.p1.price||0,d.p2.price||0);
@@ -2136,6 +2154,9 @@ function renderDrawingsOnCanvas(canvasId,chartId,preview){
   });
 }
 
+/* 파동 피보: C 전에는 A→B 되돌림, C를 찍으면 C에서 A→B 길이로 확장 (트레이딩뷰 추세 기반 피보 확장과 같음) */
+function dtWfLv(d){const A=d.p1&&d.p1.price,B=d.p2&&d.p2.price;if(A==null||B==null||A===B)return null;const L=B-A;
+  if(!d.p3||d.p3.price==null)return [0,.236,.382,.5,.618,.786,1].map(r=>[r,B-L*r]);const C=d.p3.price;return [0,.382,.618,1,1.272,1.618,2,2.618].map(r=>[r,C+L*r]);}
 function reRenderAll(){
   ['cL','cR','c3m','c15m','c1h','c4h','c1d'].forEach(id=>{
     renderDrawingsOnCanvas('canvas-'+id,id);
@@ -2171,7 +2192,7 @@ document.addEventListener('keydown',e=>{
   }
   // 단축키
   if(!e.ctrlKey&&!e.metaKey){
-    const map={'h':'hline','t':'trend','c':'channel','b':'rect','f':'fib','v':'none'};
+    const map={'h':'hline','t':'trend','c':'channel','b':'rect','f':'fib','w':'wfib','v':'none'};
     if(map[e.key]){
       const btn=document.querySelector(`.ltool[data-tool="${map[e.key]}"]`);
       if(btn)setDrawTool(map[e.key],btn);
@@ -2198,15 +2219,7 @@ function startIndResize(e,wrapId){
   document.addEventListener('mouseup',onUp);
 }
 
-function setDrawTool(tool,btn){
-  drawState.tool=tool;
-  document.querySelectorAll('.draw-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('.draw-canvas').forEach(cv=>{
-    cv.classList.toggle('active',tool!=='none');
-    cv.style.cursor=tool==='none'?'default':'crosshair';
-  });
-}
+/* 예전 setDrawTool(drawState 없음)이 위의 정상 함수를 덮어써 그리기 도구가 안 되던 것 제거 */
 
 
 // ── 바이낸스 REST ──
