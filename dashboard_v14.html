@@ -1536,7 +1536,7 @@ async function changeTFDual(tf,chartId,btn,side){
   if(dirEl&&S.lastDir){setDirBadge('dir'+side,S.lastDir);}
 }
 
-// ── 듀얼 차트 지표 그리기 (EMA 7,15,50,100,200,400 + 볼린저 + VWMA100 + VWAP) ──
+// ── 듀얼 차트 지표 그리기 (EMA 5,20,50,120,200 + 볼린저 + VWMA100 + VWAP) ──
 function drawDualIndicators(chartId,data){
   if(!data||data.length<20)return;
   const chart=S.charts[chartId];if(!chart)return;
@@ -1560,12 +1560,12 @@ function drawDualIndicators(chartId,data){
     return out;
   };
   // EMA 7,15,50,100,200,400
-  add(mkEMA(7,times,closes),'rgba(150,150,150,0.7)',1);       // 7 - 회색 얇게
-  add(mkEMA(15,times,closes),'rgba(100,100,100,0.7)',1);      // 15 - 진회색 얇게
-  add(mkEMA(50,times,closes),'rgba(200,120,0,1.0)',2.5);      // 50 - 주황 굵게 ★
-  add(mkEMA(100,times,closes),'rgba(30,100,220,0.85)',1.5);   // 100 - 파랑
-  if(closes.length>=200)add(mkEMA(200,times,closes),'rgba(200,0,120,1.0)',2.5); // 200 - 진분홍 굵게 ★
-  if(closes.length>=400)add(mkEMA(400,times,closes),'rgba(120,0,200,0.7)',1.5); // 400 - 보라
+  /* 이평선: 50 녹색·200 빨강 굵게(중요), 5 검정·20 파랑·120 진파랑 얇게 */
+  add(mkEMA(5,times,closes),'rgba(20,20,20,0.75)',1);         // 5 - 검정 얇게
+  add(mkEMA(20,times,closes),'rgba(66,133,244,0.9)',1);       // 20 - 파랑 얇게
+  add(mkEMA(50,times,closes),'rgba(22,150,60,1.0)',2.5);      // 50 - 녹색 굵게 ★
+  if(closes.length>=120)add(mkEMA(120,times,closes),'rgba(20,60,170,0.9)',1); // 120 - 진파랑 얇게
+  if(closes.length>=200)add(mkEMA(200,times,closes),'rgba(220,30,30,1.0)',2.5); // 200 - 빨강 굵게 ★
 
   // 볼린저 밴드 (20, 2)
   const period=20,mul=2;
@@ -1593,7 +1593,7 @@ function drawDualIndicators(chartId,data){
       const den=sl.reduce((s,c)=>s+(c.volume||0),0);
       if(den>0)vwma100.push({time:data[i].time,value:num/den});
     }
-    add(vwma100,'rgba(255,200,0,1.0)',2.5); // 노랑/금색 굵게 ★
+    add(vwma100,'rgba(0,0,0,0.9)',1.5); // VWMA - 검정
   }
 
   // VWAP (당일 세션)
@@ -1618,6 +1618,10 @@ function drawDualIndicators(chartId,data){
       }
     }
   }catch(e){}
+  /* 캔들 맨 앞으로: 선들 위에 같은 캔들을 한 번 더 그림 */
+  try{S.dualTop=S.dualTop||{};if(S.dualTop[chartId])try{chart.removeSeries(S.dualTop[chartId]);}catch(e){}
+   const top=chart.addCandlestickSeries({upColor:'#0a7a6a',downColor:'#c0392b',borderUpColor:'#0a7a6a',borderDownColor:'#c0392b',wickUpColor:'#0a7a6a',wickDownColor:'#c0392b',priceLineVisible:false,lastValueVisible:false});
+   top.setData(data.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));S.dualTop[chartId]=top;}catch(e){}
 }
 
 // ── 듀얼 RSI + Stochastic 그리기 ──
@@ -4345,7 +4349,7 @@ async function dtDualLive(){if(document.hidden)return;const code=S.coin&&S.coin.
  for(const [side,id] of [['L','cL'],['R','cR']]){try{const key='dual_'+side,d=S.candles[key],ser=S.series[id];if(!d||!d.length||!ser)continue;
   const tf=(S.dualTF||{})[side]||(side==='L'?'3m':'1h');const nw=await fetchCandles(S.coin.usdt,tf,3);if(!nw.length||S.coin.code!==code||S.candles[key]!==d)continue;
   let added=false;nw.forEach(c=>{const L=d[d.length-1];if(c.time===L.time)d[d.length-1]=c;else if(c.time>L.time){d.push(c);added=true;}else return;
-   ser.update(c);const v=S.series[id+'_vol'];if(v)v.update({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(10,122,106,0.2)':'rgba(192,57,43,0.2)'});});
+   ser.update(c);try{const tp=S.dualTop&&S.dualTop[id];if(tp)tp.update({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close});}catch(e){}const v=S.series[id+'_vol'];if(v)v.update({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(10,122,106,0.2)':'rgba(192,57,43,0.2)'});});
   const df=calcDailyFib(d),o=S.dfLast||(S.dfLast={}),sig=df?df.lo+'|'+df.hi+'|'+df.open:'x';if(o[id]!==sig){o[id]=sig;drawDailyFib(id,df);}
   if(added){try{drawDualIndicators(id,d);drawDualRSI(id,d);}catch(e){}}}catch(e){}}}
 setInterval(dtDualLive,15000);
