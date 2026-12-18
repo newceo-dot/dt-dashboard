@@ -671,6 +671,17 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 }
 /* 진입 근거 패널 */
 #wf-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#5a3fc0;border:1px solid #b9a8f0;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
+#lay-btn{display:inline-flex;align-items:center;background:#fff;color:#093687;border:1px solid #b9c7e6;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
+@media (min-width:901px){body[data-lay="v"] #view-dual{flex-direction:column!important}body[data-lay="v"] #view-dual>div{min-height:0}}
+.tk-sep{font-size:9px;font-weight:800;color:#b06000;align-self:center;margin:0 2px 0 6px;padding-left:6px;border-left:1px solid #ddd}
+.tf-btn.tk{color:#b06000}
+#ip-rv{padding:8px;font-size:11px}#ip-rv h4{margin:10px 0 5px;font-size:11px;color:#093687}#ip-rv .rv-dir{display:flex;gap:4px;margin:6px 0}#ip-rv .rv-dir button{flex:1;padding:6px;border:1px solid #ccc;border-radius:5px;background:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+#ip-rv .rv-dir button.on.L{background:#0a7a5a;color:#fff;border-color:#0a7a5a}#ip-rv .rv-dir button.on.S{background:#c0392b;color:#fff;border-color:#c0392b}
+#rv-calc{background:#f4f7fc;border:1px solid #dbe3f1;border-radius:6px;padding:7px;line-height:1.7;margin:6px 0}#rv-calc b{font-variant-numeric:tabular-nums}#rv-calc .warn{color:#c0392b;font-weight:700}
+#ip-rv .ck{display:flex;gap:6px;align-items:flex-start;margin:3px 0;line-height:1.35;cursor:pointer}#ip-rv .ck input{margin-top:2px}#ip-rv .ck small{display:block;color:#888;font-size:9.5px}
+#ip-rv textarea,#ip-rv select{width:100%;box-sizing:border-box;border:1px solid #d5d9e0;border-radius:5px;padding:6px;font-size:11px;font-family:inherit}
+#rv-verdict{margin:8px 0;padding:7px;border-radius:6px;font-weight:800;text-align:center}#rv-verdict.ok{background:#e6f4ee;color:#0a6a4a}#rv-verdict.no{background:#fdecea;color:#b03a2e}
+.rv-it{border:1px solid #e3e6ec;border-radius:6px;padding:6px;margin:5px 0;background:#fff}.rv-it .h{display:flex;justify-content:space-between;font-weight:800}.rv-it .r button{font-size:10px;padding:3px 6px;margin:3px 2px 0 0;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;font-family:inherit}.rv-it .r button.on{background:#093687;color:#fff;border-color:#093687}
 #tr-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#0a6a4a;border:1px solid #9fd4bf;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
 #tr-btn.on{background:#0a7a5a;color:#fff;border-color:#0a7a5a}
 #wf-btn.on{background:#6a4fd8;color:#fff;border-color:#6a4fd8}
@@ -788,6 +799,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
       <button id="tab-info" onclick="switchChartView('info')" style="background:transparent;color:var(--tx2);border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">정보</button>
     </div>
     <button id="eb-open" onclick="dtEbToggle()" title="진입 근거 · 코인 순위 · 체크리스트">🎯 근거 <span id="eb-bd"></span></button>
+    <button id="lay-btn" onclick="dtLayToggle()" title="차트 배열: 가로형(나란히) / 세로형(위아래)">▥ 가로형</button>
     <button id="tr-btn" onclick="dtTrToggle()" title="자동 추세선 — 장기 상승 지지(빨강)+평행 채널(파랑), 하락 저항(분홍), 단기(초록 점선), 추세 피보(노랑 F)">╱ 추세선</button>
     <button id="wf-btn" onclick="dtWfToggle()" title="파동 피보나치 — 주식 대시보드와 같은 분석 (켜기/끄기)">〽 파동피보</button>
     <!-- 구분선 -->
@@ -873,6 +885,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
       <button class="tf-btn" onclick="changeTFDual('1d','cL',this,'L')">일</button>
       <button class="tf-btn" onclick="changeTFDual('1w','cL',this,'L')">주</button>
       <button class="tf-btn" onclick="changeTFDual('1M','cL',this,'L')">월</button>
+      <span class="tk-sep">틱</span><button class="tf-btn tk" onclick="changeTFDual('t150','cL',this,'L')">150</button><button class="tf-btn tk" onclick="changeTFDual('t300','cL',this,'L')">300</button><button class="tf-btn tk" onclick="changeTFDual('t500','cL',this,'L')">500</button><button class="tf-btn tk" onclick="changeTFDual('t720','cL',this,'L')">720</button><button class="tf-btn tk" onclick="changeTFDual('t900','cL',this,'L')">900</button><button class="tf-btn tk" onclick="changeTFDual('t1200','cL',this,'L')">1200</button>
       <div class="ch-ohlc" id="ohlcL" style="margin-left:auto;"></div>
       <span class="dir-badge neut-b" id="dirL">--</span>
     </div>
@@ -922,6 +935,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
       <button class="tf-btn" onclick="changeTFDual('1d','cR',this,'R')">일</button>
       <button class="tf-btn" onclick="changeTFDual('1w','cR',this,'R')">주</button>
       <button class="tf-btn" onclick="changeTFDual('1M','cR',this,'R')">월</button>
+      <span class="tk-sep">틱</span><button class="tf-btn tk" onclick="changeTFDual('t150','cR',this,'R')">150</button><button class="tf-btn tk" onclick="changeTFDual('t300','cR',this,'R')">300</button><button class="tf-btn tk" onclick="changeTFDual('t500','cR',this,'R')">500</button><button class="tf-btn tk" onclick="changeTFDual('t720','cR',this,'R')">720</button><button class="tf-btn tk" onclick="changeTFDual('t900','cR',this,'R')">900</button><button class="tf-btn tk" onclick="changeTFDual('t1200','cR',this,'R')">1200</button>
       <div class="ch-ohlc" id="ohlcR" style="margin-left:auto;"></div>
       <span class="dir-badge neut-b" id="dirR">--</span>
     </div>
@@ -1174,7 +1188,23 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 
 <!-- INFO PANEL -->
 <div id="ip">
-<div id="ip-tabs"><button data-t="ana" onclick="dtIpTab('ana')">분석</button><button data-t="fib" onclick="dtIpTab('fib')">피보 계산</button><button onclick="dtEbToggle()">근거 ▸</button></div>
+<div id="ip-tabs"><button data-t="ana" onclick="dtIpTab('ana')">분석</button><button data-t="fib" onclick="dtIpTab('fib')">피보 계산</button><button data-t="rv" onclick="dtIpTab('rv')">복기노트</button><button onclick="dtEbToggle()">근거 ▸</button></div>
+<div id="ip-rv" class="ip-hide">
+  <div class="fc-note">진입 <b>전에</b> 적고, 끝나면 결과를 남겨요. 수익계산기 복기노트·매매 공부의 원칙 그대로. 이 기기 브라우저에만 저장돼요.</div>
+  <div class="rv-dir"><button class="L" onclick="dtRvDir('L')">▲ 롱</button><button class="S" onclick="dtRvDir('S')">▼ 숏</button></div>
+  <div class="fc-form"><label>진입가<input id="rv-E" inputmode="decimal" oninput="dtRvCalc()"></label><label>손절가<input id="rv-L" inputmode="decimal" oninput="dtRvCalc()"></label><label>목표가<input id="rv-G" inputmode="decimal" oninput="dtRvCalc()"></label>
+   <label>1R (한 번에 잃을 돈 $)<input id="rv-R" inputmode="decimal" oninput="dtRvCalc()"></label><label>레버리지<input id="rv-X" inputmode="decimal" placeholder="예: 5" oninput="dtRvCalc()"></label><label>수수료 % (편도)<input id="rv-F" inputmode="decimal" value="0.05" oninput="dtRvCalc()"></label></div>
+  <div class="fc-btns"><button onclick="dtRvFill()">지금 가격·근거 불러오기</button></div>
+  <div id="rv-calc">진입가·손절가·1R을 넣으면 수량과 비중을 계산해요.</div>
+  <h4>📐 진입 전 체크</h4><div id="rv-ck"></div>
+  <h4>📝 진입 근거 · 감정</h4>
+  <textarea id="rv-why" rows="3" placeholder="예: 1시간 상승 채널 하단 + 50선 + RSI 다이버전스, 5분봉 아래꼬리 확인"></textarea>
+  <select id="rv-emo" style="margin-top:4px"><option>차분함</option><option>조급함(FOMO)</option><option>복수심</option><option>자만</option><option>피곤함</option></select>
+  <div id="rv-verdict"></div>
+  <div class="fc-btns"><button onclick="dtRvSave()">복기노트 저장</button><button onclick="dtRvReset()">새로 쓰기</button></div>
+  <h4>📓 지난 기록 <span id="rv-stat" style="color:#777;font-weight:600"></span></h4><div id="rv-list"></div>
+  <div class="fc-note" style="margin-top:6px">참고용, 매매 권유 아님.</div>
+</div>
 <div id="ip-fib" class="ip-hide">
   <div class="fc-note">A→B 파동의 되돌림·확장. C를 넣으면 C에서 A→B 길이를 투영. 하락 파동이면 A가 고점, B가 저점.</div>
   <div class="fc-form"><label>A (파동 시작)<input id="fc-A" inputmode="decimal" oninput="dtFc()"></label><label>B (파동 끝)<input id="fc-B" inputmode="decimal" oninput="dtFc()"></label><label>C (선택, 되돌림 끝)<input id="fc-C" inputmode="decimal" placeholder="비우면 A 기준" oninput="dtFc()"></label><label>현재가<input id="fc-P" inputmode="decimal" oninput="dtFc()"></label></div>
@@ -1339,7 +1369,7 @@ const DTKO={'TH':'오늘 고가','TL':'오늘 저가','TO':'오늘 시가','T1':
  '🟢 LONG':'🟢 매수 전환선','🔴 SHORT':'🔴 매도 전환선','🎯 LONG':'🎯 매수 진입','🎯 SHORT':'🎯 매도 진입','Y2':'어제 23.6%','Y3':'어제 38.2%','Y5':'어제 중간','Y6':'어제 61.8%','Y7':'어제 78.6%'};
 /* 분봉인지: 분봉이 아니면(시간·일·주·월) 주요 지지·저항만 */
 function dtTfOf(id){if(id==='cL')return (S.dualTF||{}).L||'3m';if(id==='cR')return (S.dualTF||{}).R||'1h';return {c3m:'3m',c15m:'15m',c1h:'1h',c4h:'4h',c1d:'1d'}[id];}
-function dtMinTF(id){const tf=dtTfOf(id);return !tf||/m$/.test(tf);}
+function dtMinTF(id){const tf=dtTfOf(id);return !tf||/m$|^t\d/.test(tf);}
 function dtIdOf(d){const m={'3m':'c3m','15m':'c15m','1h':'c1h','4h':'c4h','1d':'c1d',dual_L:'cL',dual_R:'cR'};for(const k in m)if(S.candles&&S.candles[k]===d)return m[k];return null;}
 const dtCreateChart=(function(){const LC=window.LightweightCharts;
   const RO=24,short=t=>String(t).replace(/\s*\$[\d,]+(\.\d+)?/g,'').trim();
@@ -1580,8 +1610,12 @@ async function changeTFDual(tf,chartId,btn,side){
   btn.classList.add('active');
   S.dualTF=S.dualTF||{};
   S.dualTF[side]=tf;
+  const isT=/^t/.test(tf),oh=document.getElementById('ohlc'+side);if(isT&&oh)oh.textContent='틱 데이터 불러오는 중…';
   const data=await fetchCandles(S.coin.usdt,tf,1000);
-  if(!data.length)return;
+  if(S.dualTF[side]!==tf)return;
+  if(!data.length){if(isT&&oh)oh.textContent=/^HL:/.test(S.coin.usdt)?'이 종목은 틱 데이터가 없어요':'틱 데이터를 못 불러왔어요';return;}
+  if(isT&&oh)oh.textContent='';
+  if(S.charts[chartId])S.charts[chartId].applyOptions({timeScale:{secondsVisible:isT}});
   S.candles['dual_'+side]=data;
   const cs=S.series[chartId];
   const vol=S.series[chartId+'_vol'];
@@ -2236,6 +2270,7 @@ async function dtFetchAlt(usdt,interval,limit=300,endMs){try{
   const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:usdt.slice(3),interval:iv,startTime:start,endTime:end}})});const d=await r.json();if(!Array.isArray(d))return[];
   return d.map(k=>({time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v}));}catch(e){return[];}}
 async function fetchCandles(usdt,interval,limit=300){
+  if(/^t\d+$/.test(interval))return dtTickCandles(usdt,interval,limit);
   if(/^(F|HL):/.test(usdt))return dtFetchAlt(usdt,interval,limit);
   try{
     const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${usdt}&interval=${interval}&limit=${limit}`);
@@ -4014,7 +4049,7 @@ function dtWfDraw(id,d){S.wfSer=S.wfSer||{};const ch=S.charts[id];if(!ch)return;
   const A=P[K-1][1],B=P[K][1];[[.382,'#1a5fb4'],[.5,'#777'],[.618,'#c8860a'],[.786,'#c0392b']].forEach(([r,c])=>{S.wfLn[id].push(ser.createPriceLine({price:B-(B-A)*r,color:c,lineWidth:1,lineStyle:LightweightCharts.LineStyle.Solid,axisLabelVisible:true,title:'W'+(r>=.6?'★':'')+String(r).replace(/^0/,'')}));});}
 /* 트레이딩뷰처럼: 왼쪽으로 넘기면 과거 봉 더 불러오기 */
 const DTH={};
-async function dtMoreHist(side,id){if(DTH[side])return;const d=S.candles['dual_'+side];if(!d||!d.length||d.__end)return;DTH[side]=1;
+async function dtMoreHist(side,id){if(/^t\d/.test((S.dualTF||{})[side]||''))return;if(DTH[side])return;const d=S.candles['dual_'+side];if(!d||!d.length||d.__end)return;DTH[side]=1;
   try{const tf=(S.dualTF||{})[side]||(side==='L'?'3m':'1h'),code=S.coin.code;
     let old;if(/^(F|HL):/.test(S.coin.usdt)){old=(await dtFetchAlt(S.coin.usdt,tf,1000,d[0].time*1000-1)).filter(x=>x.time<d[0].time);}
     else{const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${S.coin.usdt}&interval=${tf}&endTime=${d[0].time*1000-1}&limit=1000`);const a=await r.json();old=Array.isArray(a)?a.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})).filter(x=>x.time<d[0].time):[];}
@@ -4481,14 +4516,14 @@ async function init(){
   },60000);
 }
 /* 듀얼 차트 실시간: 15초마다 최근 봉 받아 캔들·당일 기준선(TO·T1~T8·TH) 갱신 */
-async function dtDualLive(){if(document.hidden)return;const code=S.coin&&S.coin.code;
+async function dtDualLive(ot){if(document.hidden)return;const code=S.coin&&S.coin.code;
  for(const [side,id] of [['L','cL'],['R','cR']]){try{const key='dual_'+side,d=S.candles[key],ser=S.series[id];if(!d||!d.length||!ser)continue;
-  const tf=(S.dualTF||{})[side]||(side==='L'?'3m':'1h');const nw=await fetchCandles(S.coin.usdt,tf,3);if(!nw.length||S.coin.code!==code||S.candles[key]!==d)continue;
+  const tf=(S.dualTF||{})[side]||(side==='L'?'3m':'1h');const tk=/^t\d/.test(tf);if(ot&&!tk)continue;const nw=await fetchCandles(S.coin.usdt,tf,tk?60:3);if(!nw.length||S.coin.code!==code||S.candles[key]!==d)continue;
   let added=false;nw.forEach(c=>{const L=d[d.length-1];if(c.time===L.time)d[d.length-1]=c;else if(c.time>L.time){d.push(c);added=true;}else return;
    ser.update(c);try{const tp=S.dualTop&&S.dualTop[id];if(tp)tp.update({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close});}catch(e){}const v=S.series[id+'_vol'];if(v)v.update({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(10,122,106,0.2)':'rgba(192,57,43,0.2)'});});
   const df=calcDailyFib(d),o=S.dfLast||(S.dfLast={}),sig=df?df.lo+'|'+df.hi+'|'+df.open:'x';if(o[id]!==sig){o[id]=sig;drawDailyFib(id,df);}
   if(added){try{drawDualIndicators(id,d);drawDualRSI(id,d);}catch(e){}}}catch(e){}}}
-setInterval(dtDualLive,15000);
+setInterval(dtDualLive,15000);setInterval(()=>{const T=S.dualTF||{};if(/^t\d/.test(T.L||'')||/^t\d/.test(T.R||''))dtDualLive(1);},4000);
 ['drawFibLines','drawPivotLines','drawYesterdayFib','drawEntryLines','drawDailyFib'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(id,...a){if(n==='drawDailyFib'&&!dtMinTF(id))return f.call(this,id,null);const r=f.call(this,id,...a);if(!dtMinTF(id)){const st={drawFibLines:S.fibLines,drawPivotLines:S.pivotLines,drawYesterdayFib:S.yFibLines,drawEntryLines:S.entryLines}[n];const ser=S.series[id];if(st&&st[id]&&ser){st[id].forEach(l=>{try{ser.removePriceLine(l);}catch(e){}});st[id]=[];}}return r;};});
 const DT_MK={nq:['M-NQ','HL','xyz:XYZ100','gm-nq-price'],gold:['M-GOLD','F','XAUUSDT','gm-gold-price'],oil:['M-OIL','F','CLUSDT','gm-oil-price'],silver:['M-SILVER','F','XAGUSDT',null],kospi:['M-K200','HL','xyz:KR200','gm-kospi-price']};
 async function dtMktPoll(){if(document.hidden)return;let hl=null;
@@ -4509,9 +4544,80 @@ function dtTvOpen(sym,title){let m=document.getElementById('tv-modal');if(!m){m=
   m.style.display='flex';document.getElementById('tv-ttl').textContent=title;const box=document.getElementById('tv-box');box.innerHTML='<div id="tv-w" style="height:100%"></div>';
   const go=()=>{try{new TradingView.widget({container_id:'tv-w',symbol:sym,interval:'60',timezone:'Asia/Seoul',theme:'light',style:'1',locale:'kr',autosize:true,hide_side_toolbar:false,allow_symbol_change:true});}catch(e){box.textContent='차트를 불러오지 못했어요';}};
   if(window.TradingView)go();else{const sc=document.createElement('script');sc.src='https://s3.tradingview.com/tv.js';sc.onload=go;document.head.appendChild(sc);}}
+/* ── 틱봉: 바이낸스 체결(aggTrades)을 N틱씩 묶어 봉 만들기 ── */
+const DTK={};
+function dtTickURL(u){if(u.startsWith('F:'))return 'https://fapi.binance.com/fapi/v1/aggTrades?symbol='+u.slice(2);if(u.startsWith('HL:'))return null;return 'https://api.binance.com/api/v3/aggTrades?symbol='+u;}
+async function dtTickGet(url,q){try{const r=await fetch(url+q);const a=await r.json();return Array.isArray(a)?a:[];}catch(e){return[];}}
+function dtTickAdd(st,ag){for(const t of ag){if(t.a<=st.lastA)continue;st.lastA=t.a;const b=Math.floor(t.f/st.N),p=+t.p,q=+t.q,ts=Math.floor(t.T/1000);let L=st.bars[st.bars.length-1];
+  if(!L||b>L._b){L={_b:b,time:L?Math.max(ts,L.time+1):ts,open:p,high:p,low:p,close:p,volume:0};st.bars.push(L);}
+  if(p>L.high)L.high=p;if(p<L.low)L.low=p;L.close=p;L.volume+=q;}
+ if(st.bars.length>3000)st.bars.splice(0,st.bars.length-3000);}
+async function dtTickCandles(usdt,tf,limit){const N=+tf.slice(1),url=dtTickURL(usdt);if(!url||!N)return[];const key=usdt+'|'+N;let st=DTK[key];
+ if(!st||Date.now()-st.at>6e5){const last=await dtTickGet(url,'&limit=1000');if(!last.length)return[];
+   const avg=Math.max(1,(last[last.length-1].l-last[0].f+1)/last.length),pages=Math.max(1,Math.min(usdt.startsWith('F:')?25:70,Math.ceil(N*Math.min(limit,300)/avg/1000)));
+   const ids=[];for(let i=1;i<pages;i++){const id=last[0].a-i*1000;if(id>=0)ids.push(id);}const all=[last];
+   for(let i=0;i<ids.length;i+=8)all.push(...await Promise.all(ids.slice(i,i+8).map(id=>dtTickGet(url,'&limit=1000&fromId='+id))));
+   const m=new Map();all.flat().forEach(t=>m.set(t.a,t));st={N,bars:[],lastA:-1,at:Date.now()};dtTickAdd(st,[...m.values()].sort((x,y)=>x.a-y.a));st.bars.shift();DTK[key]=st;}
+ else{for(let k=0;k<5;k++){const a=await dtTickGet(url,'&limit=1000&fromId='+(st.lastA+1));dtTickAdd(st,a);if(a.length<1000)break;}st.at=Date.now();}
+ return st.bars.slice(-limit).map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,volume:b.volume}));}
+/* ── 차트 배열: 가로형 / 세로형 ── */
+function dtLay(){return localStorage.getItem('dt-lay')==='v'?'v':'h';}
+function dtLayApply(){document.body.dataset.lay=dtLay();const b=document.getElementById('lay-btn');if(b)b.textContent=dtLay()==='v'?'▤ 세로형':'▥ 가로형';}
+function dtLayToggle(){localStorage.setItem('dt-lay',dtLay()==='v'?'h':'v');dtLayApply();}
+setTimeout(dtLayApply,300);
+/* ── 복기노트 (수익계산기 복기노트·매매 공부 기준) ── */
+const DT_RVCK=[['진입 전',[['큰 그림 확인','50/200선 정배열·역배열, 추세장(채널)인지 횡보장(박스)인지'],['근거 2개 이상 겹침','매물대·VWMA·채널/박스 끝·추세선·피보·RSI 다이버전스 중 2개 이상'],['작은 봉 반응 확인','5분·1분봉(틱봉)에서 반전 캔들과 거래량을 보고 분할 진입'],['손절·1R·비중 먼저 계산','손절이 멀면 비중을 줄이고 익절가도 미리'],['매매 시간축 고정','진입한 봉에 맞춰 보유 기간을 정함. 숏은 짧게']]],
+ ['진입 금지 아님',[['방향이 있는 자리','1시간·4시간 이평선이 꼬여 있지 않음'],['손익비 괜찮은 자리','박스 한가운데·이평선에서 멀어진 추격 자리가 아님'],['강한 추세를 거스르지 않음','RSI 숫자만 보고 역방향 몰빵 아님']]],
+ ['멘탈·한도',[['온전히 집중 가능','술·밤샘·이동 중·조급함·복수심·자만 아님'],['손실 한도 안','하루·한 달 한도 안, 3연속 손절 아님']]]];
+const DTRV={dir:'L',ck:{}};
+function dtRvN(id){const v=parseFloat(String((document.getElementById(id)||{}).value||'').replace(/,/g,''));return isFinite(v)?v:null;}
+function dtRvEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function dtRvFmt(v){if(v==null||!isFinite(v))return '-';const a=Math.abs(v);return a>=1000?v.toLocaleString('en',{maximumFractionDigits:0}):a>=1?v.toFixed(2):v.toPrecision(4);}
+function dtRvDir(d){DTRV.dir=d;document.querySelectorAll('#ip-rv .rv-dir button').forEach(b=>b.classList.toggle('on',b.classList.contains(d)));dtRvCalc();}
+function dtRvInit(){const box=document.getElementById('rv-ck');if(box&&!box.dataset.ok){box.dataset.ok=1;let i=0;
+  box.innerHTML=DT_RVCK.map(([g,L])=>`<div style="font-size:10px;font-weight:800;color:#666;margin-top:5px">${g}</div>`+L.map(([t,w])=>`<label class="ck"><input type="checkbox" data-i="${i++}" onchange="dtRvCalc()"><span>${t}<small>${w}</small></span></label>`).join('')).join('');
+  const R=localStorage.getItem('dt-rv-R');if(R)document.getElementById('rv-R').value=R;const X=localStorage.getItem('dt-rv-X');if(X)document.getElementById('rv-X').value=X;dtRvDir(DTRV.dir);}
+ if(!document.getElementById('rv-E').value)dtRvFill(1);dtRvCalc();dtRvList();}
+function dtRvFill(quiet){const pr=S.prices[S.coin.code]?.price||(S.candles.dual_L||S.candles.dual_R||[]).slice(-1)[0]?.close;if(pr)document.getElementById('rv-E').value=+(+pr).toPrecision(6);
+  if(quiet)return dtRvCalc();const why=[];['L','R'].forEach(sd=>{const tf=(S.dualTF||{})[sd]||'',b=document.getElementById('dir'+sd),se=S.series['c'+sd];const mk=se&&se.markers?se.markers().slice(-3).map(m=>m.text).filter(Boolean):[];why.push(`${tf.replace(/^t/,'')}${/^t/.test(tf)?'틱':''} ${b?b.textContent:''}${mk.length?' · '+mk.join(', '):''}`);});
+  const w=document.getElementById('rv-why');w.value=(w.value?w.value+'\n':'')+'[차트] '+why.join(' / ');dtRvCalc();}
+function dtRvCalc(){const E=dtRvN('rv-E'),L=dtRvN('rv-L'),G=dtRvN('rv-G'),R=dtRvN('rv-R'),X=dtRvN('rv-X'),F=(dtRvN('rv-F')??0.05)/100,el=document.getElementById('rv-calc');if(!el)return;
+  if(R!=null)localStorage.setItem('dt-rv-R',R);if(X!=null)localStorage.setItem('dt-rv-X',X);
+  const out=[],w=[];let rr=null;
+  if(E&&L){const bad=DTRV.dir==='L'?L>=E:L<=E;if(bad)w.push(DTRV.dir==='L'?'롱인데 손절가가 진입가보다 위예요':'숏인데 손절가가 진입가보다 아래예요');
+    const dist=Math.abs(E-L),pct=dist/E*100;out.push(`손절폭 <b>${pct.toFixed(2)}%</b> (${dtRvFmt(dist)})`);
+    if(R){const q=R/(dist+E*F*2),sz=q*E;out.push(`수량 <b>${dtRvFmt(q)}</b> · 포지션 <b>$${dtRvFmt(sz)}</b>`);if(X)out.push(`필요 증거금 <b>$${dtRvFmt(sz/X)}</b> (${X}배)`);
+      if(X&&pct*X>=80)w.push('손절 전에 청산될 수 있어요 — 레버리지를 낮추세요');
+      if(G){const gain=Math.abs(G-E)*q-sz*F*2;out.push(`목표 도달 시 <b>+$${dtRvFmt(gain)}</b> (수수료 뺀 값)`);}}
+    if(G){rr=Math.abs(G-E)/dist;const wrong=DTRV.dir==='L'?G<=E:G>=E;if(wrong)w.push('목표가 방향이 반대예요');out.unshift(`손익비 <b>1 : ${rr.toFixed(2)}</b>`);if(rr<1.5)w.push('손익비 1.5 미만 — 자리가 나빠요');}}
+  else{w.push('손절가를 먼저 정하세요');}
+  el.innerHTML=(out.join('<br>')||'진입가·손절가·1R을 넣으면 수량과 비중을 계산해요.')+(w.length?'<br>'+w.map(x=>`<span class="warn">⚠ ${x}</span>`).join('<br>'):'');
+  const cks=[...document.querySelectorAll('#rv-ck input')],n=cks.filter(c=>c.checked).length,T=cks.length,hardMiss=cks.slice(5).some(c=>!c.checked);
+  const emo=(document.getElementById('rv-emo')||{}).value||'차분함';const v=document.getElementById('rv-verdict');
+  const ok=T&&n===T&&emo==='차분함'&&!w.length;v.className=ok?'ok':'no';
+  v.textContent=!T?'':ok?`체크 ${n}/${T} — 계획대로 진입 가능`:hardMiss||emo!=='차분함'?`체크 ${n}/${T} — 관망 (금지·멘탈 항목 미통과)`:`체크 ${n}/${T} — 아직 준비 안 됨`;
+  DTRV.rr=rr;DTRV.n=n;DTRV.T=T;}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rv-emo')dtRvCalc();});
+function dtRvAll(){try{return JSON.parse(localStorage.getItem('dt-rv')||'[]');}catch(e){return[];}}
+function dtRvPut(a){localStorage.setItem('dt-rv',JSON.stringify(a.slice(0,300)));}
+function dtRvSave(){dtRvCalc();const E=dtRvN('rv-E'),L=dtRvN('rv-L');if(!E||!L){alert('진입가와 손절가는 꼭 넣어 주세요');return;}
+  const a=dtRvAll();a.unshift({id:Date.now(),at:new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),sym:S.coin.code,tf:[(S.dualTF||{}).L,(S.dualTF||{}).R].join('/'),dir:DTRV.dir,E,L,G:dtRvN('rv-G'),R:dtRvN('rv-R'),rr:DTRV.rr,n:DTRV.n,T:DTRV.T,emo:document.getElementById('rv-emo').value,why:document.getElementById('rv-why').value.trim(),res:'',memo:''});
+  dtRvPut(a);dtRvList();}
+function dtRvReset(){['rv-L','rv-G','rv-why'].forEach(i=>document.getElementById(i).value='');document.querySelectorAll('#rv-ck input').forEach(c=>c.checked=false);document.getElementById('rv-emo').value='차분함';dtRvFill(1);}
+function dtRvRes(id,r){const a=dtRvAll(),x=a.find(o=>o.id===id);if(!x)return;x.res=x.res===r?'':r;if(x.res&&x.res!=='skip'){const m=prompt('배운 점·감정 (선택)',x.memo||'');if(m!=null)x.memo=m;}dtRvPut(a);dtRvList();}
+function dtRvDel(id){if(!confirm('이 기록을 지울까요?'))return;dtRvPut(dtRvAll().filter(o=>o.id!==id));dtRvList();}
+function dtRvList(){const el=document.getElementById('rv-list');if(!el)return;const a=dtRvAll(),done=a.filter(o=>o.res==='win'||o.res==='loss'||o.res==='be'),win=done.filter(o=>o.res==='win').length;
+  const full=done.filter(o=>o.T&&o.n===o.T),fw=full.filter(o=>o.res==='win').length;
+  document.getElementById('rv-stat').textContent=a.length?`${a.length}개 · 승률 ${done.length?Math.round(win/done.length*100):0}%${full.length?` · 체크 다 채운 매매 ${Math.round(fw/full.length*100)}%`:''}`:'';
+  const RS={win:'익절',loss:'손절',be:'본절',skip:'안 들어감'};
+  el.innerHTML=a.length?a.slice(0,30).map(o=>`<div class="rv-it"><div class="h"><span style="color:${o.dir==='L'?'#0a7a5a':'#c0392b'}">${o.dir==='L'?'▲롱':'▼숏'} ${dtRvEsc(o.sym)}</span><span style="color:#888;font-weight:600">${dtRvEsc(o.at)}</span></div>
+   <div>진입 ${dtRvFmt(o.E)} · 손절 ${dtRvFmt(o.L)}${o.G?' · 목표 '+dtRvFmt(o.G):''}${o.rr?` · 1:${o.rr.toFixed(1)}`:''}</div><div style="color:#777">체크 ${o.n}/${o.T} · ${dtRvEsc(o.emo)} · ${dtRvEsc(o.tf)}</div>
+   ${o.why?`<div style="color:#444;white-space:pre-wrap">${dtRvEsc(o.why)}</div>`:''}${o.memo?`<div style="color:#093687">💡 ${dtRvEsc(o.memo)}</div>`:''}
+   <div class="r">${Object.entries(RS).map(([k,t])=>`<button class="${o.res===k?'on':''}" onclick="dtRvRes(${o.id},'${k}')">${t}</button>`).join('')}<button onclick="dtRvDel(${o.id})" style="color:#c0392b">지우기</button></div></div>`).join(''):'<div class="fc-note">아직 기록이 없어요.</div>';}
 function dtIpTab(t){localStorage.setItem('dt-ip-tab',t);const ip=document.getElementById('ip');if(!ip)return;
   document.querySelectorAll('#ip-tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  [...ip.children].forEach(ch=>{if(ch.id==='ip-tabs')return;ch.classList.toggle('ip-hide',(t==='fib')!==(ch.id==='ip-fib'));});
+  [...ip.children].forEach(ch=>{if(ch.id==='ip-tabs')return;const own=ch.id==='ip-fib'?'fib':ch.id==='ip-rv'?'rv':'ana';ch.classList.toggle('ip-hide',own!==t);});
+  if(t==='rv')dtRvInit();
   if(t==='fib'){const P=document.getElementById('fc-P');const pr=S.prices[S.coin.code]?.price||(S.candles.dual_R||[]).slice(-1)[0]?.close;if(P&&!P.value&&pr)P.value=+pr.toPrecision(6);if(!document.getElementById('fc-A').value)dtFcAuto();else dtFc();}}
 function dtFcV(id){const v=parseFloat(String(document.getElementById(id).value).replace(/,/g,''));return isFinite(v)?v:null;}
 function dtFcLv(){const A=dtFcV('fc-A'),B=dtFcV('fc-B'),C=dtFcV('fc-C');if(A==null||B==null||A===B)return null;const L=B-A,base=C!=null?C:A,out=[];
