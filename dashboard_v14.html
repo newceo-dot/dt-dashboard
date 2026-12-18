@@ -788,7 +788,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
       <button id="tab-info" onclick="switchChartView('info')" style="background:transparent;color:var(--tx2);border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">정보</button>
     </div>
     <button id="eb-open" onclick="dtEbToggle()" title="진입 근거 · 코인 순위 · 체크리스트">🎯 근거 <span id="eb-bd"></span></button>
-    <button id="tr-btn" onclick="dtTrToggle()" title="자동 추세선 (최근 고점 2개 · 저점 2개 연결)">╱ 추세선</button>
+    <button id="tr-btn" onclick="dtTrToggle()" title="자동 추세선 — 장기 상승 지지(빨강)+평행 채널(파랑), 하락 저항(분홍), 단기(초록 점선), 추세 피보(노랑 F)">╱ 추세선</button>
     <button id="wf-btn" onclick="dtWfToggle()" title="파동 피보나치 — 주식 대시보드와 같은 분석 (켜기/끄기)">〽 파동피보</button>
     <!-- 구분선 -->
     <div style="width:1px;height:18px;background:var(--bd);margin:0 3px;"></div>
@@ -1795,8 +1795,8 @@ function toggleHLineMode(){
 // 드로잉 시스템 v2 (저장/삭제/이동 완전 지원)
 // ════════════════════════════════════════════
 const DRAW_STORAGE_KEY='dt_drawings_v2';
-const FIB_RATIOS=[0,0.236,0.382,0.5,0.618,0.786,1,1.272,1.618];
-const FIB_COLORS=['#555','#333','#333','#666','#111','#000','#555','#333','#333'];
+const FIB_RATIOS=[0,0.236,0.382,0.5,0.618,0.786,1,1.272,1.618,2,2.382,2.5,2.618,2.7,3,3.5,3.618,3.7,4];
+const FIB_COLORS=['#555','#333','#333','#666','#111','#000','#555','#333','#b08900','#9a7b00','#9a7b00','#9a7b00','#b08900','#9a7b00','#9a7b00','#9a7b00','#b08900','#9a7b00','#9a7b00'];
 
 const DS={
   tool:'none',
@@ -2128,7 +2128,7 @@ function renderDrawingsOnCanvas(canvasId,chartId,preview){
         ctx.beginPath();ctx.moveTo(c1.x,c1.y);ctx.lineTo(c2.x,c2.y);if(c3)ctx.lineTo(c3.x,c3.y);ctx.stroke();
         ctx.font='bold 10px sans-serif';ctx.fillStyle=BLU;[['A',c1],['B',c2]].concat(c3?[['C',c3]]:[]).forEach(([t,c])=>{ctx.beginPath();ctx.arc(c.x,c.y,3,0,Math.PI*2);ctx.fill();ctx.fillText(t,c.x+5,c.y-5);});
         const x0=Math.max(0,Math.min(c1.x,c2.x,c3?c3.x:1e9)),LV=dtWfLv(d)||[];
-        LV.forEach(([r,pr])=>{const fy=ser.priceToCoordinate(pr);if(fy==null||fy<-50||fy>H+50)return;const key=[.618,1,1.618].includes(r);
+        LV.forEach(([r,pr])=>{const fy=ser.priceToCoordinate(pr);if(fy==null||fy<-50||fy>H+50)return;const key=[.618,1,1.618,2.618,3.618].includes(r);
           ctx.strokeStyle=r===1?'#d32f2f':key?'#e08a00':'rgba(41,98,255,.55)';ctx.lineWidth=key?1.6:1;ctx.beginPath();ctx.moveTo(x0,fy);ctx.lineTo(W,fy);ctx.stroke();
           ctx.font=(key?'bold ':'')+'10px monospace';ctx.fillStyle=ctx.strokeStyle;const t=`${r} (${pr>=1000?Math.round(pr).toLocaleString('en'):pr.toFixed(pr<1?4:2)})`;ctx.fillText(t,x0+4,fy-3);});
         if(!d.p3&&DS.pendW===d.id){ctx.font='bold 11px sans-serif';ctx.fillStyle=BLU;ctx.fillText('C (되돌림 끝) 자리를 클릭하세요',c2.x+8,c2.y+16);}
@@ -2161,7 +2161,7 @@ function renderDrawingsOnCanvas(canvasId,chartId,preview){
 
 /* 파동 피보: C 전에는 A→B 되돌림, C를 찍으면 C에서 A→B 길이로 확장 (트레이딩뷰 추세 기반 피보 확장과 같음) */
 function dtWfLv(d){const A=d.p1&&d.p1.price,B=d.p2&&d.p2.price;if(A==null||B==null||A===B)return null;const L=B-A;
-  if(!d.p3||d.p3.price==null)return [0,.236,.382,.5,.618,.786,1].map(r=>[r,B-L*r]);const C=d.p3.price;return [0,.382,.618,1,1.272,1.618,2,2.618].map(r=>[r,C+L*r]);}
+  if(!d.p3||d.p3.price==null)return [0,.236,.382,.5,.618,.786,1].map(r=>[r,B-L*r]);const C=d.p3.price;return [0,.382,.618,1,1.272,1.618,2,2.382,2.5,2.618,2.7,3,3.5,3.618,3.7,4].map(r=>[r,C+L*r]);}
 function reRenderAll(){
   ['cL','cR','c3m','c15m','c1h','c4h','c1d'].forEach(id=>{
     renderDrawingsOnCanvas('canvas-'+id,id);
@@ -3964,15 +3964,32 @@ function dtTrOn(){return localStorage.getItem('dt-tr')!=='0';}
 function dtTrToggle(){localStorage.setItem('dt-tr',dtTrOn()?'0':'1');dtTrBtn();try{recompute();}catch(e){}}
 function dtTrBtn(){const b=document.getElementById('tr-btn');if(b){b.classList.toggle('on',dtTrOn());b.setAttribute('aria-pressed',dtTrOn());}}
 /* 자동 추세선: 최근 150봉에서 낮아지는 고점 2개를 이은 하락 저항선(주황), 높아지는 저점 2개를 이은 상승 지지선(청록)을 현재 봉까지 연장. 종가가 선을 많이 넘은 선은 버림 */
-function dtTrDraw(id,d){S.trSer=S.trSer||{};const ch=S.charts[id];if(!ch||!d||d.length<40)return;let o=S.trSer[id];
-  if(!o){o={s:ch.addLineSeries({color:'#00a99d',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}),r:ch.addLineSeries({color:'#ff6d00',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false})};S.trSer[id]=o;}
-  o.s.setData([]);o.r.setData([]);if(!dtTrOn())return;
-  const n=d.length,k=Math.max(3,Math.min(8,Math.round(n/60))),st=Math.max(k,n-150),H=[],L=[];
-  for(let i=st;i<n-k;i++){let h=true,l=true;for(let j=i-k;j<=i+k;j++){if(j===i)continue;if(d[j].high>d[i].high)h=false;if(d[j].low<d[i].low)l=false;}if(h)H.push(i);if(l)L.push(i);}
-  const pr=d[n-1].close;const line=(ser,P,key,ok,dirOk)=>{for(let a=P.length-1;a>=1;a--){for(let b=a-1;b>=0&&b>=a-4;b--){const i1=P[b],i2=P[a];if(i2-i1<k*2)continue;const p1=d[i1][key],p2=d[i2][key],sl=(p2-p1)/(i2-i1);if(!dirOk(p1,p2))continue;
-      let bad=0;for(let j=i1+1;j<n;j++){const v=p1+sl*(j-i1);if(!ok(d[j],v))bad++;}if(bad>Math.max(2,(n-i1)*.04))continue;
-      const pts=[{time:d[i1].time,value:p1},{time:d[i2].time,value:p2}];const ve=p1+sl*(n-1-i1);if(Math.abs(ve/pr-1)>.06)continue;if(n-1>i2&&ve>0)pts.push({time:d[n-1].time,value:ve});ser.setData(pts);return;}}};
-  line(o.s,L,'low',(c,v)=>c.close>=v*0.998,(a,b)=>b>a);line(o.r,H,'high',(c,v)=>c.close<=v*1.002,(a,b)=>b<a);}
+function dtTrDraw(id,d){S.trSer=S.trSer||{};S.trLn=S.trLn||{};const ch=S.charts[id];if(!ch||!d||d.length<40)return;let o=S.trSer[id];
+  const LS=(c,w,st)=>ch.addLineSeries({color:c,lineWidth:w,lineStyle:st||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+  if(!o){o={s:LS('#2e9e44',1,2),r:LS('#2e9e44',1,2),ms:LS('#e53935',2),mr:LS('#e91e63',2),g:[1,2,3,4].map(()=>LS('rgba(30,110,230,.45)',1))};S.trSer[id]=o;}
+  [o.s,o.r,o.ms,o.mr,...o.g].forEach(x=>x.setData([]));
+  const ser=S.series[id];if(ser){(S.trLn[id]||[]).forEach(l=>{try{ser.removePriceLine(l);}catch(e){}});}S.trLn[id]=[];
+  if(!dtTrOn())return;
+  const n=d.length,pr=d[n-1].close;
+  const piv=(k,st)=>{const H=[],L=[];for(let i=Math.max(k,st);i<n-k;i++){let h=true,l=true;for(let j=i-k;j<=i+k;j++){if(j===i)continue;if(d[j].high>d[i].high)h=false;if(d[j].low<d[i].low)l=false;}if(h)H.push(i);if(l)L.push(i);}return{H,L};};
+  /* 두 꼭지(또는 바닥)를 이어, 이후 종가가 거의 깨지 않은 선을 최근 것부터 찾음 */
+  const find=(P,key,ok,dirOk,k,near,tol)=>{for(let a=P.length-1;a>=1;a--){for(let b=a-1;b>=0&&b>=a-5;b--){const i1=P[b],i2=P[a];if(i2-i1<k*2)continue;const p1=d[i1][key],p2=d[i2][key],sl=(p2-p1)/(i2-i1);if(!dirOk(p1,p2))continue;
+      let bad=0;for(let j=i1+1;j<n;j++){if(!ok(d[j],p1+sl*(j-i1)))bad++;}if(bad>Math.max(2,(n-i1)*tol))continue;const ve=p1+sl*(n-1-i1);if(ve<=0||Math.abs(ve/pr-1)>near)continue;return{i1,i2,p1,sl};}}return null;};
+  const put=(se,t,off)=>{off=off||0;const v=j=>t.p1+t.sl*(j-t.i1)+off;const pts=[{time:d[t.i1].time,value:v(t.i1)}];if(t.i2<n-1)pts.push({time:d[t.i2].time,value:v(t.i2)});pts.push({time:d[n-1].time,value:v(n-1)});se.setData(pts.filter((x,i,A)=>!i||x.time>A[i-1].time));};
+  const up=(a,b)=>b>a,dn=(a,b)=>b<a,above=(c,v)=>c.close>=v*0.998,below=(c,v)=>c.close<=v*1.002;
+  /* 단기(최근 150봉): 초록 점선 */
+  const k1=Math.max(3,Math.min(8,Math.round(n/60))),q=piv(k1,n-150);
+  const ss=find(q.L,'low',above,up,k1,.06,.04),sr=find(q.H,'high',below,dn,k1,.06,.04);if(ss)put(o.s,ss);if(sr)put(o.r,sr);
+  /* 장기(불러온 전체): 상승 지지 빨강 + 같은 기울기 평행 채널(파랑 가는 선), 하락 저항 분홍 */
+  const k2=Math.max(5,Math.min(20,Math.round(n/40))),Q=piv(k2,0);
+  const ms=find(Q.L,'low',above,up,k2,.25,.03),mr=find(Q.H,'high',below,dn,k2,.25,.03);
+  if(ms){put(o.ms,ms);let top=0;for(let j=ms.i1;j<n;j++)top=Math.max(top,d[j].high-(ms.p1+ms.sl*(j-ms.i1)));if(top>0)o.g.forEach((g,i)=>put(g,ms,top*(i+1)/4));}
+  if(mr)put(o.mr,mr);
+  /* 추세선 기준 피보: 하락 저항선이 시작된 큰 고점 → 그 뒤 최저점 (노랑 계열) */
+  if(mr&&ser){const A=d[mr.i1].high;let B=Infinity;for(let j=mr.i1;j<n;j++)B=Math.min(B,d[j].low);const R=A-B;
+    if(R>0)[[0,'0'],[.236,'23.6'],[.382,'38.2'],[.5,'50'],[.618,'61.8'],[.786,'78.6'],[1,'100']].forEach(([r,t])=>{const key=r===.618||r===.5;
+      S.trLn[id].push(ser.createPriceLine({price:B+R*r,color:key?'#b08900':'rgba(176,137,0,.6)',lineWidth:key?2:1,lineStyle:0,axisLabelVisible:key,title:'F'+t}));});}
+}
 function dtWfToggle(){localStorage.setItem('dt-wf',dtWfOn()?'0':'1');dtWfBtn();try{recompute();}catch(e){}}
 function dtWfBtn(){const b=document.getElementById('wf-btn');if(b){b.classList.toggle('on',dtWfOn());b.setAttribute('aria-pressed',dtWfOn());}}
 const DTWF_C=new WeakMap();
