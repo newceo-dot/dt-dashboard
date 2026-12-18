@@ -671,6 +671,8 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 }
 /* 진입 근거 패널 */
 #wf-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#5a3fc0;border:1px solid #b9a8f0;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
+#tr-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#0a6a4a;border:1px solid #9fd4bf;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
+#tr-btn.on{background:#0a7a5a;color:#fff;border-color:#0a7a5a}
 #wf-btn.on{background:#6a4fd8;color:#fff;border-color:#6a4fd8}
 #ip-tabs{display:flex;position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
 #ip-tabs button{flex:1;border:none;background:none;padding:7px 0;font-size:11px;font-weight:800;color:#777;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit}
@@ -786,6 +788,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
       <button id="tab-info" onclick="switchChartView('info')" style="background:transparent;color:var(--tx2);border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">정보</button>
     </div>
     <button id="eb-open" onclick="dtEbToggle()" title="진입 근거 · 코인 순위 · 체크리스트">🎯 근거 <span id="eb-bd"></span></button>
+    <button id="tr-btn" onclick="dtTrToggle()" title="자동 추세선 (최근 고점 2개 · 저점 2개 연결)">╱ 추세선</button>
     <button id="wf-btn" onclick="dtWfToggle()" title="파동 피보나치 — 주식 대시보드와 같은 분석 (켜기/끄기)">〽 파동피보</button>
     <!-- 구분선 -->
     <div style="width:1px;height:18px;background:var(--bd);margin:0 3px;"></div>
@@ -3939,6 +3942,19 @@ function dtEbZoneH(d){const z=dtEbZones(d);if(!z||(!z.L.length&&!z.S.length))ret
   const row=(q,sd)=>`<div class="eb-it ${sd==='L'?'l':'s'}"><b>${sd==='L'?'▲ 롱':'▼ 숏'} 대기 ${fu(q.p)} 근처 · ${q.cats.join('·')}</b><span>${q.it.map(y=>y.nm).join(', ')} — 오면 작은 봉 반응 확인</span></div>`;
   return `<div class="eb-sub">미리 보는 근거 자리 (2종 이상 겹치는 가격 · 차트 점선)</div>`+z.L.map(q=>row(q,'L')).join('')+z.S.map(q=>row(q,'S')).join('');}
 function dtWfOn(){return localStorage.getItem('dt-wf')==='1';}
+function dtTrOn(){return localStorage.getItem('dt-tr')!=='0';}
+function dtTrToggle(){localStorage.setItem('dt-tr',dtTrOn()?'0':'1');dtTrBtn();try{recompute();}catch(e){}}
+function dtTrBtn(){const b=document.getElementById('tr-btn');if(b){b.classList.toggle('on',dtTrOn());b.setAttribute('aria-pressed',dtTrOn());}}
+/* 자동 추세선: 최근 150봉에서 낮아지는 고점 2개를 이은 하락 저항선(주황), 높아지는 저점 2개를 이은 상승 지지선(청록)을 현재 봉까지 연장. 종가가 선을 많이 넘은 선은 버림 */
+function dtTrDraw(id,d){S.trSer=S.trSer||{};const ch=S.charts[id];if(!ch||!d||d.length<40)return;let o=S.trSer[id];
+  if(!o){o={s:ch.addLineSeries({color:'#00a99d',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}),r:ch.addLineSeries({color:'#ff6d00',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false})};S.trSer[id]=o;}
+  o.s.setData([]);o.r.setData([]);if(!dtTrOn())return;
+  const n=d.length,k=Math.max(3,Math.min(8,Math.round(n/60))),st=Math.max(k,n-150),H=[],L=[];
+  for(let i=st;i<n-k;i++){let h=true,l=true;for(let j=i-k;j<=i+k;j++){if(j===i)continue;if(d[j].high>d[i].high)h=false;if(d[j].low<d[i].low)l=false;}if(h)H.push(i);if(l)L.push(i);}
+  const pr=d[n-1].close;const line=(ser,P,key,ok,dirOk)=>{for(let a=P.length-1;a>=1;a--){for(let b=a-1;b>=0&&b>=a-4;b--){const i1=P[b],i2=P[a];if(i2-i1<k*2)continue;const p1=d[i1][key],p2=d[i2][key],sl=(p2-p1)/(i2-i1);if(!dirOk(p1,p2))continue;
+      let bad=0;for(let j=i1+1;j<n;j++){const v=p1+sl*(j-i1);if(!ok(d[j],v))bad++;}if(bad>Math.max(2,(n-i1)*.04))continue;
+      const pts=[{time:d[i1].time,value:p1},{time:d[i2].time,value:p2}];const ve=p1+sl*(n-1-i1);if(Math.abs(ve/pr-1)>.06)continue;if(n-1>i2&&ve>0)pts.push({time:d[n-1].time,value:ve});ser.setData(pts);return;}}};
+  line(o.s,L,'low',(c,v)=>c.close>=v*0.998,(a,b)=>b>a);line(o.r,H,'high',(c,v)=>c.close<=v*1.002,(a,b)=>b<a);}
 function dtWfToggle(){localStorage.setItem('dt-wf',dtWfOn()?'0':'1');dtWfBtn();try{recompute();}catch(e){}}
 function dtWfBtn(){const b=document.getElementById('wf-btn');if(b){b.classList.toggle('on',dtWfOn());b.setAttribute('aria-pressed',dtWfOn());}}
 const DTWF_C=new WeakMap();
@@ -3955,7 +3971,8 @@ function dtWfMarks(d){if(!dtWfOn())return[];const P=dtWfZig(d),out=[],FN=[.382,.
   return out;}
 function dtWfDraw(id,d){S.wfSer=S.wfSer||{};const ch=S.charts[id];if(!ch)return;let se=S.wfSer[id];
   if(!se){se=ch.addLineSeries({color:'rgba(112,72,232,.75)',lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});S.wfSer[id]=se;}
-  const P=dtWfOn()?dtWfZig(d):[];se.setData(P.map(p=>({time:d[p[0]].time,value:p[1]})));
+  const P=dtWfOn()?dtWfZig(d):[];se.setData([]); /* 보라색 지그재그 선은 그리지 않음 (★비율·W선만) */
+  try{dtTrDraw(id,d);}catch(e){}
   S.wfLn=S.wfLn||{};const ser=S.series[id];if(!ser)return;(S.wfLn[id]||[]).forEach(l=>{try{ser.removePriceLine(l);}catch(e){}});S.wfLn[id]=[];
   if(P.length<2)return;const w=d.slice(-150);const rg=Math.max(...w.map(c=>c.high))-Math.min(...w.map(c=>c.low));let K=-1,big=-1,bs=0;
   for(let k=P.length-1;k>=Math.max(1,P.length-4);k--){const sz=Math.abs(P[k][1]-P[k-1][1]);if(K<0&&sz>=rg*.3)K=k;if(sz>bs){bs=sz;big=k;}}if(K<0)K=big;if(K<1)return;
@@ -4449,7 +4466,7 @@ async function dtMktPoll(){if(document.hidden)return;let hl=null;
     if(key==='nq'){const te=document.getElementById('gm-nq-trend');if(te){const g=rate*100;te.textContent=g>=1?'▲▲':g>=0?'▲':g>=-1?'▼':'▼▼';te.style.color=g>=0?'#0a7a6a':'#c0392b';}}
     if(S.coin&&S.coin.code===code){const hp=document.getElementById('hprice');if(hp)hp.textContent='$'+fu(price);}
   }catch(e){}}));try{renderCoinList();}catch(e){}}
-setInterval(dtMktPoll,10000);setTimeout(dtMktPoll,1500);setTimeout(dtWfBtn,500);
+setInterval(dtMktPoll,10000);setTimeout(dtMktPoll,1500);setTimeout(()=>{dtWfBtn();dtTrBtn();},500);
 /* 항셍: 브라우저에서 받을 수 있는 실시간 자료가 없어 트레이딩뷰 공식 차트 창으로 */
 function dtTvOpen(sym,title){let m=document.getElementById('tv-modal');if(!m){m=document.createElement('div');m.id='tv-modal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
   m.innerHTML='<div style="background:#fff;border-radius:8px;width:min(960px,96vw);height:min(640px,88vh);display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid #ddd"><b id="tv-ttl" style="font-size:13px"></b><button onclick="document.getElementById(\'tv-modal\').style.display=\'none\'" style="border:none;background:#eee;border-radius:4px;padding:3px 10px;cursor:pointer">닫기</button></div><div id="tv-box" style="flex:1"></div></div>';
