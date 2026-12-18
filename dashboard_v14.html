@@ -671,6 +671,10 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 }
 /* 진입 근거 패널 */
 #wf-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#5a3fc0;border:1px solid #b9a8f0;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
+.dt-pane{height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column}
+.dt-ph{height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700}.dt-ph .dt-hint{font-size:8px;color:#999;margin-left:auto;font-weight:400}
+@media (max-width:900px){.dt-pane{height:55px!important}}
+@media (min-width:901px){body[data-lay="v"] #view-dual{overflow-y:auto!important}body[data-lay="v"] #view-dual>div{flex:none!important;height:calc(100% - 4px)!important;min-height:680px}}
 #lay-btn{display:inline-flex;align-items:center;background:#fff;color:#093687;border:1px solid #b9c7e6;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px}
 @media (min-width:901px){body[data-lay="v"] #view-dual{flex-direction:column!important}body[data-lay="v"] #view-dual>div{min-height:0}}
 .tk-sep{font-size:9px;font-weight:800;color:#b06000;align-self:center;margin:0 2px 0 6px;padding-left:6px;border-left:1px solid #ddd}
@@ -910,12 +914,20 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <!-- Stochastic -->
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;" id="cL-stoch-wrap">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#5c7a29">STOCH(14,3)</span>
+        <span style="font-size:9px;font-weight:700;color:#5c7a29">Stoch(10,5,5)</span>
         <span id="stochL-v" style="font-size:9px;font-weight:700;color:#5c7a29">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">20↓ 80↑</span>
       </div>
       <div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-stoch"></div></div>
     </div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-macd-wrap')"></div>
+    <div class="dt-pane" id="cL-macd-wrap"><div class="dt-ph"><span style="color:#555">MACD(12,26,9)</span><span id="macdL-v" style="color:#555">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-macd"></div></div></div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-adx-wrap')"></div>
+    <div class="dt-pane" id="cL-adx-wrap"><div class="dt-ph"><span style="color:#e91e63">ADX(14)</span><span id="adxL-v" style="color:#e91e63">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-adx"></div></div></div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-st2-wrap')"></div>
+    <div class="dt-pane" id="cL-st2-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(20,10,10)</span><span id="st2L-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-st2"></div></div></div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-st3-wrap')"></div>
+    <div class="dt-pane" id="cL-st3-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(60,20,20)</span><span id="st3L-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-st3"></div></div></div>
   </div>
 
   <!-- 오른쪽: 중장기 (1H~월봉) -->
@@ -956,12 +968,20 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <!-- Stochastic -->
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;" id="cR-stoch-wrap">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#5c7a29">STOCH(14,3)</span>
+        <span style="font-size:9px;font-weight:700;color:#5c7a29">Stoch(10,5,5)</span>
         <span id="stochR-v" style="font-size:9px;font-weight:700;color:#5c7a29">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">20↓ 80↑</span>
       </div>
       <div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-stoch"></div></div>
     </div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-macd-wrap')"></div>
+    <div class="dt-pane" id="cR-macd-wrap"><div class="dt-ph"><span style="color:#555">MACD(12,26,9)</span><span id="macdR-v" style="color:#555">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-macd"></div></div></div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-adx-wrap')"></div>
+    <div class="dt-pane" id="cR-adx-wrap"><div class="dt-ph"><span style="color:#e91e63">ADX(14)</span><span id="adxR-v" style="color:#e91e63">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-adx"></div></div></div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-st2-wrap')"></div>
+    <div class="dt-pane" id="cR-st2-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(20,10,10)</span><span id="st2R-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-st2"></div></div></div>
+    <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-st3-wrap')"></div>
+    <div class="dt-pane" id="cR-st3-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(60,20,20)</span><span id="st3R-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-st3"></div></div></div>
   </div>
 
 </div>
@@ -1549,8 +1569,8 @@ function initCharts(){
   ['cL-stoch','cR-stoch'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     const c=dtCreateChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});
-    const sk=c.addLineSeries({color:'#1a5fb4',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
-    const sd=c.addLineSeries({color:'#c0392b',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+    const sk=c.addLineSeries({color:'#26a69a',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
+    const sd=c.addLineSeries({color:'#e53935',lineWidth:1.2,priceLineVisible:false,lastValueVisible:false});
     const hi=c.addLineSeries({color:'rgba(192,57,43,0.35)',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
     const lo=c.addLineSeries({color:'rgba(10,122,106,0.35)',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
     S.charts[id]=c;
@@ -1559,8 +1579,44 @@ function initCharts(){
     new ResizeObserver(en=>{for(let e of en)c.resize(e.contentRect.width,e.contentRect.height);}).observe(el);
   });
 
+  /* 보조지표 추가 (MT 화면과 같은 구성): MACD·ADX·스토캐스틱 2개 + 모든 칸 시간 맞춤 */
+  ['L','R'].forEach(sd=>{
+    const mk=(k,fn)=>{const el=document.getElementById('c'+sd+'-'+k);if(!el)return;const c=dtCreateChart(el,{...IND_OPT,width:el.offsetWidth,height:el.offsetHeight});S.charts['c'+sd+'-'+k]=c;fn(c,'c'+sd+'-'+k);new ResizeObserver(en=>{for(let e of en)c.resize(e.contentRect.width,e.contentRect.height);}).observe(el);};
+    const L=(c,col,w,st)=>c.addLineSeries({color:col,lineWidth:w||1,lineStyle:st||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+    mk('macd',(c,id)=>{S.indSeries[id+'_h']=c.addHistogramSeries({color:'rgba(120,120,120,.55)',priceLineVisible:false,lastValueVisible:false});S.indSeries[id+'_s']=L(c,'#e53935',1.3);S.indSeries[id+'_z']=L(c,'rgba(0,0,0,.25)',1,2);});
+    mk('adx',(c,id)=>{S.indSeries[id+'_a']=L(c,'#e91e63',2);S.indSeries[id+'_p']=L(c,'#2962ff',1.2);S.indSeries[id+'_m']=L(c,'#ff5722',1.2);});
+    ['st2','st3'].forEach(k=>mk(k,(c,id)=>{S.indSeries[id+'_k']=L(c,'#26a69a',1.5);S.indSeries[id+'_d']=L(c,'#e53935',1.2);S.indSeries[id+'_hi']=L(c,'rgba(0,0,0,.25)',1,2);S.indSeries[id+'_lo']=L(c,'rgba(0,0,0,.25)',1,2);}));
+    ['rsi','stoch','macd','adx','st2','st3'].forEach(k=>{const c=S.charts['c'+sd+'-'+k];if(c)S.indSeries['c'+sd+'-'+k+'_ws']=c.addLineSeries({color:'rgba(0,0,0,0)',lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});});
+  });
+  setTimeout(()=>['L','R'].forEach(dtIndSyncInit),500);
   S.dualTF={L:'3m',R:'1h'};
 }
+const DT_PANES=['rsi','stoch','macd','adx','st2','st3'];
+/* 메인 차트를 움직이면 아래 보조지표 칸도 같은 봉 범위·같은 가격축 너비로 */
+function dtIndSync(sd){const m=S.charts['c'+sd];if(!m)return;const r=m.timeScale().getVisibleLogicalRange();let w=70;try{w=Math.max(60,m.priceScale('right').width());}catch(e){}
+  DT_PANES.forEach(k=>{const c=S.charts['c'+sd+'-'+k];if(!c)return;try{c.applyOptions({rightPriceScale:{minimumWidth:w},timeScale:{rightOffset:m.timeScale().options().rightOffset}});if(r)c.timeScale().setVisibleLogicalRange(r);}catch(e){}});}
+function dtIndSyncInit(sd){const m=S.charts['c'+sd];if(!m)return;m.timeScale().subscribeVisibleLogicalRangeChange(()=>dtIndSync(sd));
+  m.subscribeCrosshairMove(p=>{DT_PANES.forEach(k=>{const c=S.charts['c'+sd+'-'+k];if(!c||!c.setCrosshairPosition)return;try{if(p&&p.time!=null){const ws=S.indSeries['c'+sd+'-'+k+'_ws'];c.setCrosshairPosition(0,p.time,ws);}else c.clearCrosshairPosition();}catch(e){}});});dtIndSync(sd);}
+function dtEmaA(a,n){const k=2/(n+1),o=[];let e=a[0];a.forEach((v,i)=>{e=i?v*k+e*(1-k):v;o.push(e);});return o;}
+function dtIndExtra(chartId,data){if(!data||data.length<30)return;const sd=chartId==='cL'?'L':'R',T=data.map(c=>c.time),pre='c'+sd+'-',set=(k,v)=>{const el=document.getElementById(k+sd+'-v');if(el)el.textContent=v;};
+  DT_PANES.forEach(k=>{const ws=S.indSeries[pre+k+'_ws'];if(ws)ws.setData(T.map(t=>({time:t})));});
+  const P=(arr,from)=>arr.map((v,i)=>i>=from&&isFinite(v)?{time:T[i],value:v}:null).filter(Boolean);
+  /* MACD (MT 방식: 막대 = EMA12-EMA26, 선 = 그 9봉 단순평균) */
+  try{const C=data.map(c=>c.close),e1=dtEmaA(C,12),e2=dtEmaA(C,26),M=C.map((_,i)=>e1[i]-e2[i]),Sg=M.map((_,i)=>i<8?NaN:M.slice(i-8,i+1).reduce((a,b)=>a+b,0)/9);
+    S.indSeries[pre+'macd_h'].setData(P(M,26).map(o=>({...o,color:o.value>=0?'rgba(10,122,106,.5)':'rgba(192,57,43,.5)'})));S.indSeries[pre+'macd_s'].setData(P(Sg,34));S.indSeries[pre+'macd_z'].setData([{time:T[26],value:0},{time:T[T.length-1],value:0}]);
+    const n=M.length-1,fd=v=>Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=1?v.toFixed(3):v.toPrecision(3);set('macd',fd(M[n])+' '+fd(Sg[n]));}catch(e){}
+  /* ADX(14) 메타트레이더 방식: 봉마다 +DI·-DI를 구해 지수평균, ADX = DX의 지수평균 */
+  try{const n=14,N=data.length,P0=[0],M0=[0];for(let i=1;i<N;i++){const h=data[i].high,l=data[i].low,pc=data[i-1].close;let up=h-data[i-1].high,dn=data[i-1].low-l;if(up<0)up=0;if(dn<0)dn=0;if(up>dn)dn=0;else if(dn>up)up=0;else{up=0;dn=0;}
+      const tr=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc));P0.push(tr?100*up/tr:0);M0.push(tr?100*dn/tr:0);}
+    const PI=dtEmaA(P0,n),MI=dtEmaA(M0,n),DX=PI.map((p,i)=>p+MI[i]?100*Math.abs(p-MI[i])/(p+MI[i]):0),AD=dtEmaA(DX,n);
+    S.indSeries[pre+'adx_a'].setData(P(AD,n*2));S.indSeries[pre+'adx_p'].setData(P(PI,n));S.indSeries[pre+'adx_m'].setData(P(MI,n));
+    set('adx',[AD[N-1],PI[N-1],MI[N-1]].map(v=>isFinite(v)?v.toFixed(1):'-').join(' '));}catch(e){}
+  /* 스토캐스틱 (20,10,10) · (60,20,20) */
+  [['st2',20,10],['st3',60,20]].forEach(([k,kp,sm])=>{try{const r=stochCalc(data,kp,sm);if(!r||!r.k.length)return;const oK=data.length-r.k.length,oD=data.length-r.d.length;
+    S.indSeries[pre+k+'_k'].setData(r.k.map((v,i)=>({time:T[i+oK],value:v})));S.indSeries[pre+k+'_d'].setData(r.d.map((v,i)=>({time:T[i+oD],value:v})));
+    S.indSeries[pre+k+'_hi'].setData([{time:T[oK],value:80},{time:T[T.length-1],value:80}]);S.indSeries[pre+k+'_lo'].setData([{time:T[oK],value:20},{time:T[T.length-1],value:20}]);
+    set(k,r.k[r.k.length-1].toFixed(1)+' '+r.d[r.d.length-1].toFixed(1));}catch(e){}});
+  setTimeout(()=>dtIndSync(sd),50);}
 
 // ── 듀얼 차트 뷰 전환 ──
 function switchChartView(view){
@@ -1727,6 +1783,7 @@ function drawDualIndicators(chartId,data){
 
 // ── 듀얼 RSI + Stochastic 그리기 ──
 function drawDualRSI(chartId,data){
+  try{dtIndExtra(chartId,data);}catch(e){}
   const rsiChartId=chartId+'-rsi';
   const rsiSer=S.indSeries[rsiChartId];
   if(!rsiSer||!data)return;
@@ -1751,7 +1808,7 @@ function drawDualRSI(chartId,data){
     const sk=S.indSeries[stochId+'_k'];
     const sd=S.indSeries[stochId+'_d'];
     if(!sk||!sd)return;
-    const st=stochCalc(data,14,3);
+    const st=stochCalc(data,10,5);
     if(!st||!st.k.length)return;
     const offSt=data.length-st.k.length;
     sk.setData(st.k.map((v,i)=>({time:data[i+offSt].time,value:v})));
