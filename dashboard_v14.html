@@ -3906,7 +3906,7 @@ function dtHistHook(){['L','R'].forEach(side=>{const id='c'+side,ch=S.charts[id]
   ch.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(r&&r.from<20&&Date.now()-(DTH['u'+side]||0)<5000)dtMoreHist(side,id);});});}
 function dtEbOn(){return localStorage.getItem('dt-eb-mk')!=='0';}
 const DT_IMP=new Set(['과매도+이평','과매수+저항','다이버','하락다이버','골든','데드']);
-function dtEbMarks(d){if(!dtEbOn())return[];const r=dtEbScan(d);if(!r)return[];let mk=r.mk;if(!dtMinTF(dtIdOf(d)))mk=mk.filter(m=>DT_IMP.has(m[2])).slice(-3);const L=mk.length;
+function dtEbMarks(d){if(!dtEbOn())return[];const r=dtEbScan(d);if(!r)return[];let mk=r.mk;if(!dtMinTF(dtIdOf(d)))mk=mk.filter(m=>DT_IMP.has(m[2])).slice(-3);else mk=mk.slice(-4);const L=mk.length;
   return mk.map(([i,dir,t],j)=>({time:d[i].time,position:dir>0?'belowBar':'aboveBar',color:dir>0?'#0a9a6a':'#d63a4a',shape:dir>0?'arrowUp':'arrowDown',text:j>=L-4?t:'',size:j>=L-4?1:.6}));}
 function dtEbVerdict(r,side){const c=side==='L'?r.lc:r.sc,fl=side==='L'?r.fL:r.fS;if(fl.length)return['bad','관망'];return c.length>=2?['ok',`${c.length}종`]:c.length===1?['mid','1종']:['na','—'];}
 /* 패널 */
