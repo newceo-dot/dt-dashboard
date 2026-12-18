@@ -1294,7 +1294,7 @@ const dtCreateChart=(function(){const LC=window.LightweightCharts;
     if(opt.timeScale&&opt.timeScale.visible!==false)opt.timeScale={...opt.timeScale,rightOffset:Math.max(RO,opt.timeScale.rightOffset||0)};
     const c=LC.createChart(el,opt);
     const clean=()=>localStorage.getItem('dt-clean')!=='0';
-    const wrapS=se=>{if(se&&se.createPriceLine){const cp=se.createPriceLine.bind(se);se.createPriceLine=o=>{if(!o||!o.title)return cp(o);const t=short(o.title);if(clean()&&/^Y\d+$/.test(t))return cp({...o,title:'',axisLabelVisible:false,lineWidth:1});return cp({...o,title:DTKO[t]||t});};}return se;};
+    const wrapS=se=>{if(se&&se.createPriceLine){const cp=se.createPriceLine.bind(se);se.createPriceLine=o=>{if(!o||!o.title)return cp(o);const t=short(o.title);if(clean()&&/^Y\d+$/.test(t))return cp({...o,title:'',axisLabelVisible:false,lineWidth:1});return cp({...o,title:t});};}return se;};
     ['addCandlestickSeries','addBarSeries','addHistogramSeries','addBaselineSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(...a)=>{if(m==='addCandlestickSeries'||m==='addBarSeries')c.__hasC=1;return wrapS(om(...a));};}});
     /* 가격축은 캔들만 기준: 멀리 있는 이평선이 캔들을 눌러 찌그러뜨리지 않게 */
     ['addLineSeries','addAreaSeries'].forEach(m=>{if(typeof c[m]==='function'){const om=c[m].bind(c);c[m]=(o,...a)=>wrapS(om(c.__hasC&&clean()&&!(o&&o.autoscaleInfoProvider)?{...(o||{}),autoscaleInfoProvider:()=>null}:o,...a));}});
@@ -3865,7 +3865,7 @@ function dtEbZones(d){const r=dtEbScan(d);if(!r)return null;if(r.zn)return r.zn;
   r.zn={L:mk('L'),S:mk('S')};return r.zn;}
 function dtEbZoneDraw(id,d){S.ebZn=S.ebZn||{};const ser=S.series[id];if(!ser)return;(S.ebZn[id]||[]).forEach(x=>{try{ser.removePriceLine(x);}catch(e){}});S.ebZn[id]=[];
   if(!dtEbOn())return;const z=dtEbZones(d);if(!z)return;
-  [['L',z.L,'#0a9a6a'],['S',z.S,'#d63a4a']].forEach(([sd,a,col])=>a.forEach(q=>{S.ebZn[id].push(ser.createPriceLine({price:q.p,color:col,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:(sd==='L'?'▲지지 ':'▼저항 ')+q.cats.join('·')}));}));}
+  [['L',z.L,'#0a9a6a'],['S',z.S,'#d63a4a']].forEach(([sd,a,col])=>a.forEach(q=>{S.ebZn[id].push(ser.createPriceLine({price:q.p,color:col,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:(sd==='L'?'▲':'▼')+q.cats.join('·')}));}));}
 function dtEbZoneH(d){const z=dtEbZones(d);if(!z||(!z.L.length&&!z.S.length))return '';
   const row=(q,sd)=>`<div class="eb-it ${sd==='L'?'l':'s'}"><b>${sd==='L'?'▲ 롱':'▼ 숏'} 대기 ${fu(q.p)} 근처 · ${q.cats.join('·')}</b><span>${q.it.map(y=>y.nm).join(', ')} — 오면 작은 봉 반응 확인</span></div>`;
   return `<div class="eb-sub">미리 보는 근거 자리 (2종 이상 겹치는 가격 · 차트 점선)</div>`+z.L.map(q=>row(q,'L')).join('')+z.S.map(q=>row(q,'S')).join('');}
