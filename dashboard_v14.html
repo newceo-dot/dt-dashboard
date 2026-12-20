@@ -903,7 +903,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <!-- RSI -->
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;" id="cL-rsi-wrap">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
+        <span class="ipl" data-k="rsi" style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
         <span id="rsiL-v" style="font-size:9px;font-weight:700;color:#7048e8">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">30↓ 70↑</span>
       </div>
@@ -914,20 +914,20 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <!-- Stochastic -->
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;" id="cL-stoch-wrap">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#5c7a29">Stoch(10,5,5)</span>
+        <span class="ipl" data-k="stoch" style="font-size:9px;font-weight:700;color:#5c7a29">Stoch(10,5,5)</span>
         <span id="stochL-v" style="font-size:9px;font-weight:700;color:#5c7a29">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">20↓ 80↑</span>
       </div>
       <div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-stoch"></div></div>
     </div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-macd-wrap')"></div>
-    <div class="dt-pane" id="cL-macd-wrap"><div class="dt-ph"><span style="color:#555">MACD(12,26,9)</span><span id="macdL-v" style="color:#555">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-macd"></div></div></div>
+    <div class="dt-pane" id="cL-macd-wrap"><div class="dt-ph"><span class="ipl" data-k="macd" style="color:#555">MACD(12,26,9)</span><span id="macdL-v" style="color:#555">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-macd"></div></div></div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-adx-wrap')"></div>
-    <div class="dt-pane" id="cL-adx-wrap"><div class="dt-ph"><span style="color:#333">ADX(14)</span><span style="color:#e53935">+DI 매수</span><span style="color:#2962ff">−DI 매도</span><span id="adxL-v" style="color:#333">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-adx"></div></div></div>
+    <div class="dt-pane" id="cL-adx-wrap"><div class="dt-ph"><span class="ipl" data-k="adx" style="color:#333">ADX(14)</span><span style="color:#e53935">+DI 매수</span><span style="color:#2962ff">−DI 매도</span><span id="adxL-v" style="color:#333">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-adx"></div></div></div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-st2-wrap')"></div>
-    <div class="dt-pane" id="cL-st2-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(20,10,10)</span><span id="st2L-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-st2"></div></div></div>
+    <div class="dt-pane" id="cL-st2-wrap"><div class="dt-ph"><span class="ipl" data-k="st2" style="color:#26a69a">Stoch(20,10,10)</span><span id="st2L-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-st2"></div></div></div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cL-st3-wrap')"></div>
-    <div class="dt-pane" id="cL-st3-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(60,20,20)</span><span id="st3L-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-st3"></div></div></div>
+    <div class="dt-pane" id="cL-st3-wrap"><div class="dt-ph"><span class="ipl" data-k="st3" style="color:#26a69a">Stoch(60,20,20)</span><span id="st3L-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cL-st3"></div></div></div>
   </div>
 
   <!-- 오른쪽: 중장기 (1H~월봉) -->
@@ -958,7 +958,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-rsi-wrap')"></div>
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;" id="cR-rsi-wrap">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
+        <span class="ipl" data-k="rsi" style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
         <span id="rsiR-v" style="font-size:9px;font-weight:700;color:#7048e8">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">30↓ 70↑</span>
       </div>
@@ -968,20 +968,20 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <!-- Stochastic -->
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;" id="cR-stoch-wrap">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#5c7a29">Stoch(10,5,5)</span>
+        <span class="ipl" data-k="stoch" style="font-size:9px;font-weight:700;color:#5c7a29">Stoch(10,5,5)</span>
         <span id="stochR-v" style="font-size:9px;font-weight:700;color:#5c7a29">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">20↓ 80↑</span>
       </div>
       <div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-stoch"></div></div>
     </div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-macd-wrap')"></div>
-    <div class="dt-pane" id="cR-macd-wrap"><div class="dt-ph"><span style="color:#555">MACD(12,26,9)</span><span id="macdR-v" style="color:#555">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-macd"></div></div></div>
+    <div class="dt-pane" id="cR-macd-wrap"><div class="dt-ph"><span class="ipl" data-k="macd" style="color:#555">MACD(12,26,9)</span><span id="macdR-v" style="color:#555">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-macd"></div></div></div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-adx-wrap')"></div>
-    <div class="dt-pane" id="cR-adx-wrap"><div class="dt-ph"><span style="color:#333">ADX(14)</span><span style="color:#e53935">+DI 매수</span><span style="color:#2962ff">−DI 매도</span><span id="adxR-v" style="color:#333">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-adx"></div></div></div>
+    <div class="dt-pane" id="cR-adx-wrap"><div class="dt-ph"><span class="ipl" data-k="adx" style="color:#333">ADX(14)</span><span style="color:#e53935">+DI 매수</span><span style="color:#2962ff">−DI 매도</span><span id="adxR-v" style="color:#333">--</span><span class="dt-hint"></span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-adx"></div></div></div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-st2-wrap')"></div>
-    <div class="dt-pane" id="cR-st2-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(20,10,10)</span><span id="st2R-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-st2"></div></div></div>
+    <div class="dt-pane" id="cR-st2-wrap"><div class="dt-ph"><span class="ipl" data-k="st2" style="color:#26a69a">Stoch(20,10,10)</span><span id="st2R-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-st2"></div></div></div>
     <div class="ind-resize-handle" onmousedown="startIndResize(event,'cR-st3-wrap')"></div>
-    <div class="dt-pane" id="cR-st3-wrap"><div class="dt-ph"><span style="color:#26a69a">Stoch(60,20,20)</span><span id="st3R-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-st3"></div></div></div>
+    <div class="dt-pane" id="cR-st3-wrap"><div class="dt-ph"><span class="ipl" data-k="st3" style="color:#26a69a">Stoch(60,20,20)</span><span id="st3R-v" style="color:#26a69a">--</span><span class="dt-hint">20↓ 80↑</span></div><div style="flex:1;position:relative;overflow:hidden;"><div style="position:absolute;inset:0;" id="cR-st3"></div></div></div>
   </div>
 
 </div>
@@ -1007,7 +1007,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     </div>
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
+        <span class="ipl" data-k="rsi" style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
         <span id="rsi3m-v" style="font-size:9px;font-weight:700;color:#7048e8">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">30↓ 70↑</span>
       </div>
@@ -1029,7 +1029,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     </div>
     <div style="height:50px;flex-shrink:0;background:#fff;border:1px solid #e0e0e0;border-radius:4px;display:flex;flex-direction:column;">
       <div style="height:16px;flex-shrink:0;background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:1px 8px;display:flex;align-items:center;gap:5px;">
-        <span style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
+        <span class="ipl" data-k="rsi" style="font-size:9px;font-weight:700;color:#7048e8">RSI(14)</span>
         <span id="rsi15m-v" style="font-size:9px;font-weight:700;color:#7048e8">--</span>
         <span style="font-size:8px;color:#999;margin-left:auto">30↓ 70↑</span>
       </div>
@@ -1598,23 +1598,23 @@ function dtIndSync(sd){const m=S.charts['c'+sd];if(!m)return;const r=m.timeScale
 function dtIndSyncInit(sd){const m=S.charts['c'+sd];if(!m)return;m.timeScale().subscribeVisibleLogicalRangeChange(()=>dtIndSync(sd));
   m.subscribeCrosshairMove(p=>{DT_PANES.forEach(k=>{const c=S.charts['c'+sd+'-'+k];if(!c||!c.setCrosshairPosition)return;try{if(p&&p.time!=null){const ws=S.indSeries['c'+sd+'-'+k+'_ws'];c.setCrosshairPosition(0,p.time,ws);}else c.clearCrosshairPosition();}catch(e){}});});dtIndSync(sd);}
 function dtEmaA(a,n){const k=2/(n+1),o=[];let e=a[0];a.forEach((v,i)=>{e=i?v*k+e*(1-k):v;o.push(e);});return o;}
-function dtIndExtra(chartId,data){if(!data||data.length<30)return;const sd=chartId==='cL'?'L':'R',T=data.map(c=>c.time),pre='c'+sd+'-',set=(k,v)=>{const el=document.getElementById(k+sd+'-v');if(el)el.textContent=v;};
+function dtIndExtra(chartId,data){if(!data||data.length<30)return;const IP=(window.dtIP?window.dtIP():{rsi:14,rsiHi:70,rsiLo:30,stK:10,stS:5,stHi:80,stLo:20,mF:12,mS:26,mG:9,adx:14,s2K:20,s2S:10,s3K:60,s3S:20,bbP:20,bbM:2,ichT:9,ichK:26,ichB:52});const sd=chartId==='cL'?'L':'R',T=data.map(c=>c.time),pre='c'+sd+'-',set=(k,v)=>{const el=document.getElementById(k+sd+'-v');if(el)el.textContent=v;};
   DT_PANES.forEach(k=>{const ws=S.indSeries[pre+k+'_ws'];if(ws)ws.setData(T.map(t=>({time:t})));});
   const P=(arr,from)=>arr.map((v,i)=>i>=from&&isFinite(v)?{time:T[i],value:v}:null).filter(Boolean);
   /* MACD (MT 방식: 막대 = EMA12-EMA26, 선 = 그 9봉 단순평균) */
-  try{const C=data.map(c=>c.close),e1=dtEmaA(C,12),e2=dtEmaA(C,26),M=C.map((_,i)=>e1[i]-e2[i]),Sg=M.map((_,i)=>i<8?NaN:M.slice(i-8,i+1).reduce((a,b)=>a+b,0)/9);
-    S.indSeries[pre+'macd_h'].setData(P(M,26).map(o=>({...o,color:o.value>=0?'rgba(10,122,106,.5)':'rgba(192,57,43,.5)'})));S.indSeries[pre+'macd_s'].setData(P(Sg,34));S.indSeries[pre+'macd_z'].setData([{time:T[26],value:0},{time:T[T.length-1],value:0}]);
+  try{const C=data.map(c=>c.close),e1=dtEmaA(C,IP.mF),e2=dtEmaA(C,IP.mS),M=C.map((_,i)=>e1[i]-e2[i]),g=IP.mG,Sg=M.map((_,i)=>i<g-1?NaN:M.slice(i-g+1,i+1).reduce((a,b)=>a+b,0)/g);
+    S.indSeries[pre+'macd_h'].setData(P(M,IP.mS).map(o=>({...o,color:o.value>=0?'rgba(10,122,106,.5)':'rgba(192,57,43,.5)'})));S.indSeries[pre+'macd_s'].setData(P(Sg,IP.mS+g-1));S.indSeries[pre+'macd_z'].setData([{time:T[Math.min(IP.mS,T.length-1)],value:0},{time:T[T.length-1],value:0}]);
     const n=M.length-1,fd=v=>Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=1?v.toFixed(3):v.toPrecision(3);set('macd',fd(M[n])+' '+fd(Sg[n]));}catch(e){}
   /* ADX(14) 메타트레이더 방식: 봉마다 +DI·-DI를 구해 지수평균, ADX = DX의 지수평균 */
-  try{const n=14,N=data.length,P0=[0],M0=[0];for(let i=1;i<N;i++){const h=data[i].high,l=data[i].low,pc=data[i-1].close;let up=h-data[i-1].high,dn=data[i-1].low-l;if(up<0)up=0;if(dn<0)dn=0;if(up>dn)dn=0;else if(dn>up)up=0;else{up=0;dn=0;}
+  try{const n=IP.adx,N=data.length,P0=[0],M0=[0];for(let i=1;i<N;i++){const h=data[i].high,l=data[i].low,pc=data[i-1].close;let up=h-data[i-1].high,dn=data[i-1].low-l;if(up<0)up=0;if(dn<0)dn=0;if(up>dn)dn=0;else if(dn>up)up=0;else{up=0;dn=0;}
       const tr=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc));P0.push(tr?100*up/tr:0);M0.push(tr?100*dn/tr:0);}
     const PI=dtEmaA(P0,n),MI=dtEmaA(M0,n),DX=PI.map((p,i)=>p+MI[i]?100*Math.abs(p-MI[i])/(p+MI[i]):0),AD=dtEmaA(DX,n);
     S.indSeries[pre+'adx_a'].setData(P(AD,n*2));S.indSeries[pre+'adx_p'].setData(P(PI,n));S.indSeries[pre+'adx_m'].setData(P(MI,n));
     set('adx',[AD[N-1],PI[N-1],MI[N-1]].map(v=>isFinite(v)?v.toFixed(1):'-').join(' '));}catch(e){}
   /* 스토캐스틱 (20,10,10) · (60,20,20) */
-  [['st2',20,10],['st3',60,20]].forEach(([k,kp,sm])=>{try{const r=stochCalc(data,kp,sm);if(!r||!r.k.length)return;const oK=data.length-r.k.length,oD=data.length-r.d.length;
+  [['st2',IP.s2K,IP.s2S],['st3',IP.s3K,IP.s3S]].forEach(([k,kp,sm])=>{try{const r=stochCalc(data,kp,sm);if(!r||!r.k.length)return;const oK=data.length-r.k.length,oD=data.length-r.d.length;
     S.indSeries[pre+k+'_k'].setData(r.k.map((v,i)=>({time:T[i+oK],value:v})));S.indSeries[pre+k+'_d'].setData(r.d.map((v,i)=>({time:T[i+oD],value:v})));
-    S.indSeries[pre+k+'_hi'].setData([{time:T[oK],value:80},{time:T[T.length-1],value:80}]);S.indSeries[pre+k+'_lo'].setData([{time:T[oK],value:20},{time:T[T.length-1],value:20}]);
+    S.indSeries[pre+k+'_hi'].setData([{time:T[oK],value:IP.stHi},{time:T[T.length-1],value:IP.stHi}]);S.indSeries[pre+k+'_lo'].setData([{time:T[oK],value:IP.stLo},{time:T[T.length-1],value:IP.stLo}]);
     set(k,r.k[r.k.length-1].toFixed(1)+' '+r.d[r.d.length-1].toFixed(1));}catch(e){}});
   setTimeout(()=>dtIndSync(sd),50);}
 
@@ -1729,7 +1729,7 @@ function drawDualIndicators(chartId,data){
     if(CVM.s10&&CVM.s10.on)add(smaP(10),CVM.s10.c,CVM.s10.w);if(CVM.s60&&CVM.s60.on&&closes.length>=60)add(smaP(60),CVM.s60.c,CVM.s60.w);}
 
   // 볼린저 밴드 (20, 2)
-  const period=20,mul=2;
+  const IPB=(window.dtIP?window.dtIP():{rsi:14,rsiHi:70,rsiLo:30,stK:10,stS:5,stHi:80,stLo:20,mF:12,mS:26,mG:9,adx:14,s2K:20,s2S:10,s3K:60,s3S:20,bbP:20,bbM:2,ichT:9,ichK:26,ichB:52}),period=IPB.bbP,mul=IPB.bbM;
   if(closes.length>=period&&dtMinTF(chartId)&&EXG.bb!==0){
     const upper=[],middle=[],lower=[];
     for(let i=period-1;i<closes.length;i++){
@@ -1793,19 +1793,20 @@ function drawDualRSI(chartId,data){
   const rsiSer=S.indSeries[rsiChartId];
   if(!rsiSer||!data)return;
   const closes=data.map(c=>c.close);
-  const r=rsiCalc(closes,14);
+  const IP=(window.dtIP?window.dtIP():{rsi:14,rsiHi:70,rsiLo:30,stK:10,stS:5,stHi:80,stLo:20,mF:12,mS:26,mG:9,adx:14,s2K:20,s2S:10,s3K:60,s3S:20,bbP:20,bbM:2,ichT:9,ichK:26,ichB:52});
+  const r=rsiCalc(closes,IP.rsi);
   if(!r.length)return;
   const off=data.length-r.length;
   rsiSer.setData(r.map((v,i)=>({time:data[i+off].time,value:v})));
   if(data.length){
     const t0=data[off].time,tN=data[data.length-1].time;
-    S.indSeries[rsiChartId+'_hi'].setData([{time:t0,value:70},{time:tN,value:70}]);
-    S.indSeries[rsiChartId+'_lo'].setData([{time:t0,value:30},{time:tN,value:30}]);
+    S.indSeries[rsiChartId+'_hi'].setData([{time:t0,value:IP.rsiHi},{time:tN,value:IP.rsiHi}]);
+    S.indSeries[rsiChartId+'_lo'].setData([{time:t0,value:IP.rsiLo},{time:tN,value:IP.rsiLo}]);
   }
   const last=r[r.length-1];
   const side=chartId==='cL'?'L':'R';
   const el=document.getElementById('rsi'+side+'-v');
-  if(el){el.textContent=last.toFixed(1);el.style.color=last>70?'#c0392b':last<30?'#0a7a6a':'#7048e8';}
+  if(el){el.textContent=last.toFixed(1);el.style.color=last>IP.rsiHi?'#c0392b':last<IP.rsiLo?'#0a7a6a':'#7048e8';}
 
   // Stochastic (14,3,3)
   try{
@@ -1813,7 +1814,7 @@ function drawDualRSI(chartId,data){
     const sk=S.indSeries[stochId+'_k'];
     const sd=S.indSeries[stochId+'_d'];
     if(!sk||!sd)return;
-    const st=stochCalc(data,10,5);
+    const st=stochCalc(data,IP.stK,IP.stS);
     if(!st||!st.k.length)return;
     const offSt=data.length-st.k.length;
     sk.setData(st.k.map((v,i)=>({time:data[i+offSt].time,value:v})));
@@ -1821,8 +1822,8 @@ function drawDualRSI(chartId,data){
     sd.setData(st.d.map((v,i)=>({time:data[i+offD].time,value:v})));
     if(st.k.length){
       const t0=data[offSt].time,tN=data[data.length-1].time;
-      S.indSeries[stochId+'_hi'].setData([{time:t0,value:80},{time:tN,value:80}]);
-      S.indSeries[stochId+'_lo'].setData([{time:t0,value:20},{time:tN,value:20}]);
+      S.indSeries[stochId+'_hi'].setData([{time:t0,value:IP.stHi},{time:tN,value:IP.stHi}]);
+      S.indSeries[stochId+'_lo'].setData([{time:t0,value:IP.stLo},{time:tN,value:IP.stLo}]);
     }
     const lastK=st.k[st.k.length-1];
     const lastD=st.d[st.d.length-1];
@@ -5016,12 +5017,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 /* ===== 주식 대시보드 차트 기능 추가 (v14 add-on) — 기존 설정은 그대로, 아래 항목만 더함 ===== */
 (function(){
 const LC=window.LightweightCharts;
-const CVK='dt-cv';
+const CVK='dt-cv';const IPD={rsi:14,rsiHi:70,rsiLo:30,stK:10,stS:5,stHi:80,stLo:20,mF:12,mS:26,mG:9,adx:14,s2K:20,s2S:10,s3K:60,s3S:20,bbP:20,bbM:2,ichT:9,ichK:26,ichB:52};
 const CVD={obos:1,rbz:1,dv:1,bx:1,cf:1,hl:1,ich:0,env:0,dc:0,psar:0,log:0,
   ma:{e5:{on:1,c:'#141414',w:1},e20:{on:1,c:'#4285f4',w:1},e50:{on:1,c:'#16963c',w:2.5},e120:{on:1,c:'#143caa',w:1},e200:{on:1,c:'#dc1e1e',w:2.5},s10:{on:0,c:'#1d4ed8',w:1.3},s60:{on:0,c:'#16a34a',w:2.6}}};
 const ld=()=>{try{const o=JSON.parse(localStorage.getItem(CVK)||'{}');const r={...CVD,...o};r.ma={};Object.keys(CVD.ma).forEach(k=>r.ma[k]={...CVD.ma[k],...((o.ma||{})[k]||{})});return r;}catch(e){return JSON.parse(JSON.stringify(CVD));}};
 let CV=ld();const sv=()=>{try{localStorage.setItem(CVK,JSON.stringify(CV));}catch(e){}};
-window.dtCvGet=()=>CV;
+window.dtCvGet=()=>CV;window.dtIP=()=>({...IPD,...(CV.ip||{})});
 const fu2=v=>{if(v==null||!isFinite(v))return'';const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('en'):a>=1?v.toFixed(2):v.toPrecision(4);};
 const isDual=id=>id==='cL'||id==='cR';
 /* ---- 계산 ---- */
@@ -5032,10 +5033,10 @@ const stoch=(c,h,l,k=10,s1=5)=>{const n=c.length,f=new Array(n).fill(null);for(l
 const macdH=c=>{const a=ema(c,12),b=ema(c,26),m=a.map((v,i)=>v-b[i]),s=ema(m,9);return m.map((v,i)=>v-s[i]);};
 const zig=d=>{try{return dtWfZig(d)||[];}catch(e){return[];}};
 const C=new WeakMap();
-const calc=d=>{if(C.has(d))return C.get(d);const n=d.length,c=d.map(x=>x.close),h=d.map(x=>x.high),l=d.map(x=>x.low),v=d.map(x=>x.volume||0);const R=rsi(c),K=stoch(c,h,l),M=macdH(c);
-  const r={n,c,h,l,v,R,K,M};C.set(d,r);return r;};
+const calc=d=>{const IP=window.dtIP(),key=JSON.stringify(IP);if(C.has(d)&&C.get(d).key===key)return C.get(d);const n=d.length,c=d.map(x=>x.close),h=d.map(x=>x.high),l=d.map(x=>x.low),v=d.map(x=>x.volume||0);const R=rsi(c,IP.rsi),K=stoch(c,h,l,IP.stK,IP.stS),M=(()=>{const a=ema(c,IP.mF),b=ema(c,IP.mS),m=a.map((v,i)=>v-b[i]),s=ema(m,IP.mG);return m.map((v,i)=>v-s[i]);})();
+  const r={n,c,h,l,v,R,K,M,key,IP};C.set(d,r);return r;};
 /* 과매수·과매도 겹침 */
-const obosRuns=X=>{const {n,R,K}=X,o=[];let cur=null;for(let i=0;i<n;i++){const t=R[i]!=null&&K[i]!=null?(R[i]<=30&&K[i]<=20?-1:R[i]>=70&&K[i]>=80?1:0):0;if(t&&(!cur||cur.t!==t)){cur={t,i0:i,i1:i};o.push(cur);}else if(t&&cur)cur.i1=i;else cur=null;}return o;};
+const obosRuns=X=>{const {n,R,K}=X,o=[];let cur=null;for(let i=0;i<n;i++){const P=X.IP,t=R[i]!=null&&K[i]!=null?(R[i]<=P.rsiLo&&K[i]<=P.stLo?-1:R[i]>=P.rsiHi&&K[i]>=P.stHi?1:0):0;if(t&&(!cur||cur.t!==t)){cur={t,i0:i,i1:i};o.push(cur);}else if(t&&cur)cur.i1=i;else cur=null;}return o;};
 /* 다이버전스 */
 const dvCalc=X=>{const {n,h,l,R,M}=X,KK=5,out=[];if(n<40)return out;
   const isL=i=>{for(let j=i-KK;j<=i+KK;j++)if(j!==i&&j>=0&&j<n&&l[j]<l[i])return false;return true;},isH=i=>{for(let j=i-KK;j<=i+KK;j++)if(j!==i&&j>=0&&j<n&&h[j]>h[i])return false;return true;};
@@ -5111,20 +5112,29 @@ function draw(id,d){if(!isDual(id)||!d||d.length<40)return;const s=st(id),cs=S.s
     const MK=[{time:T(hi),position:'aboveBar',color:'#e0262f',shape:'arrowDown',size:.6,text:`최고 ${fu2(X.h[hi])} (${((last/X.h[hi]-1)*100).toFixed(1)}%)`},{time:T(lo),position:'belowBar',color:'#2563eb',shape:'arrowUp',size:.6,text:`최저 ${fu2(X.l[lo])} (+${((last/X.l[lo]-1)*100).toFixed(1)}%)`}].filter(m=>{const q=dvAt[m.time===T(hi)?hi:lo];if(!q||!q.lab)return true;q.a.setMarkers([{time:T(q.z.i1),position:'inBar',color:q.col,shape:'circle',size:.5},{time:T(q.z.i2),position:q.z.bull?'belowBar':'aboveBar',color:q.col,shape:'circle',size:.6,text:(q.z.bull?'▲진입 상승다이버':'▼청산 하락다이버')+(q.strong?' 강':'')+' · '+m.text}]);return false;}).sort((p,q)=>p.time-q.time);a.setMarkers(MK);}}
   /* 7. 일목·엔벨로프·돈치안·SAR */
   const line=(key,arr,col,w,stl)=>{const a=ser(id,id,key,c=>c.addLineSeries(LSo(col,w,stl)));if(a)a.setData(arr.map((v,i)=>v!=null&&isFinite(v)?{time:T(i),value:v}:{time:T(i)}));};
-  if(CV.ich){const mid=(k,i)=>{if(i<k-1)return null;let H=-Infinity,L=Infinity;for(let j=i-k+1;j<=i;j++){H=Math.max(H,X.h[j]);L=Math.min(L,X.l[j]);}return(H+L)/2;};
-   const tk=d.map((_,i)=>mid(9,i)),kj=d.map((_,i)=>mid(26,i)),A=d.map((_,i)=>i>=26&&tk[i-26]!=null&&kj[i-26]!=null?(tk[i-26]+kj[i-26])/2:null),B2=d.map((_,i)=>i>=26?mid(52,i-26):null);
-   line('ichT',tk,'#e0262f',1);line('ichK',kj,'#1d4ed8',1);line('ichA',A,'rgba(22,163,74,.7)',1);line('ichB',B2,'rgba(220,38,38,.6)',1);}
+  s.ich=null;if(CV.ich){const IP=X.IP,a1=IP.ichT,a2=IP.ichK,a3=IP.ichB,mid=(k,i)=>{if(i<k-1||i>=n)return null;let H=-Infinity,L=Infinity;for(let j=i-k+1;j<=i;j++){H=Math.max(H,X.h[j]);L=Math.min(L,X.l[j]);}return(H+L)/2;};
+   const tk=d.map((_,i)=>mid(a1,i)),kj=d.map((_,i)=>mid(a2,i));line('ichT',tk,'#2962ff',1.2);line('ichK',kj,'#b71c1c',1.2);
+   /* 후행스팬: 종가를 기준선 기간-1만큼 뒤로 */
+   const lag=a2-1,ch=ser(id,id,'ichC',c=>c.addLineSeries(LSo('#43a047',1.2)));if(ch)ch.setData(d.map((x,i)=>i+lag<n?{time:x.time,value:X.c[i+lag]}:{time:x.time}));
+   /* 선행스팬 A·B: 기준선 기간-1만큼 앞으로 (미래 칸까지) */
+   const st=n>1?d[n-1].time-d[n-2].time:60,tm=j=>j<n?d[j].time:d[n-1].time+st*(j-n+1),TA=[],VA=[],VB=[];for(let i=0;i<n;i++){const A=tk[i]!=null&&kj[i]!=null?(tk[i]+kj[i])/2:null,B=mid(a3,i);if(A==null||B==null)continue;TA.push(tm(i+lag));VA.push(A);VB.push(B);}
+   const sa=ser(id,id,'ichA',c=>c.addLineSeries(LSo('rgba(67,160,71,.9)',1))),sb=ser(id,id,'ichB',c=>c.addLineSeries(LSo('rgba(244,67,54,.9)',1)));if(sa)sa.setData(TA.map((t,k)=>({time:t,value:VA[k]})));if(sb)sb.setData(TA.map((t,k)=>({time:t,value:VB[k]})));
+   s.ich={T:TA,A:VA,B:VB};}
   if(CV.env){const m=sma(X.c,20);line('envU',m.map(x=>x&&x*1.06),'#0f766e',1,2);line('envL',m.map(x=>x&&x*.94),'#0f766e',1,2);}
   if(CV.dc){const U=[],L=[];for(let i=0;i<n;i++){if(i<19){U.push(null);L.push(null);continue;}let H=-Infinity,Lo=Infinity;for(let j=i-19;j<=i;j++){H=Math.max(H,X.h[j]);Lo=Math.min(Lo,X.l[j]);}U.push(H);L.push(Lo);}line('dcU',U,'#7b3fe4',1);line('dcL',L,'#7b3fe4',1);}
   if(CV.psar){const o=[];let up=true,af=.02,ep=X.h[0],sar=X.l[0];for(let i=0;i<n;i++){if(i){sar=sar+af*(ep-sar);if(up){if(X.l[i]<sar){up=false;sar=ep;ep=X.l[i];af=.02;}else if(X.h[i]>ep){ep=X.h[i];af=Math.min(.2,af+.02);}}else{if(X.h[i]>sar){up=true;sar=ep;ep=X.h[i];af=.02;}else if(X.l[i]<ep){ep=X.l[i];af=Math.min(.2,af+.02);}}}o.push(sar);}
    const a=ser(id,id,'psar',c=>c.addLineSeries(LSo('#e0262f',1,0,{lineVisible:false,pointMarkersVisible:true,pointMarkersRadius:1.6})));if(a)a.setData(o.map((v,i)=>({time:T(i),value:v})));}
+  ovR(id);
   /* 쓰지 않은 시리즈 비우기 */
   Object.keys(s.pool).forEach(k=>{if(!s.used[k]){try{s.pool[k].setData([]);s.pool[k].setMarkers&&s.pool[k].setMarkers([]);}catch(e){}}});}
 /* 반등 가능 가격: 형광 노랑 반투명 띠 (저점 봉부터 오른쪽 끝까지) */
 function ovC(id){let c=document.getElementById('cvov-'+id);if(c)return c;const wr=document.getElementById(id)?.parentElement;if(!wr)return null;c=document.createElement('canvas');c.id='cvov-'+id;c.style.cssText='position:absolute;inset:0;z-index:4;pointer-events:none';
   const dc=wr.querySelector('canvas[id^="canvas-"]');dc?wr.insertBefore(c,dc):wr.appendChild(c);const rs=()=>{c.width=wr.offsetWidth;c.height=wr.offsetHeight;ovR(id);};new ResizeObserver(rs).observe(wr);rs();
   const ch=S.charts[id];if(ch){ch.timeScale().subscribeVisibleLogicalRangeChange(()=>ovR(id));ch.subscribeCrosshairMove(()=>ovR(id));}return c;}
-function ovR(id){const s=ST[id];const c=ovC(id);if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!s||!s.rz||!CV.rbz)return;const ch=S.charts[id],se=S.series[id];if(!ch||!se)return;
+function ovR(id){const s=ST[id];const c=ovC(id);if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!s)return;const ch=S.charts[id],se=S.series[id];if(!ch||!se)return;
+  if(s.ich&&CV.ich){const I=s.ich,ts=ch.timeScale();for(let k=1;k<I.T.length;k++){const xa=ts.timeToCoordinate(I.T[k-1]),xb=ts.timeToCoordinate(I.T[k]);if(xa==null||xb==null)continue;const a0=se.priceToCoordinate(I.A[k-1]),a1=se.priceToCoordinate(I.A[k]),b0=se.priceToCoordinate(I.B[k-1]),b1=se.priceToCoordinate(I.B[k]);if([a0,a1,b0,b1].some(v=>v==null))continue;
+    x.fillStyle=(I.A[k]+I.A[k-1])>=(I.B[k]+I.B[k-1])?'rgba(67,160,71,.16)':'rgba(244,67,54,.16)';x.beginPath();x.moveTo(xa,a0);x.lineTo(xb,a1);x.lineTo(xb,b1);x.lineTo(xa,b0);x.closePath();x.fill();}}
+  if(!s.rz||!CV.rbz)return;
   const pw=ch.timeScale().width();s.rz.forEach(z=>{let x0=ch.timeScale().timeToCoordinate(z.t);if(x0==null)x0=0;const y1=se.priceToCoordinate(z.top),y2=se.priceToCoordinate(z.p);if(y1==null||y2==null)return;const yt=Math.min(y1,y2),h=Math.max(3,Math.abs(y2-y1));
    x.fillStyle=z.strong?'rgba(255,238,0,.38)':'rgba(255,238,0,.16)';x.fillRect(Math.max(0,x0),yt,pw-Math.max(0,x0),h);x.strokeStyle=z.strong?'rgba(200,170,0,.9)':'rgba(200,170,0,.7)';x.lineWidth=1;x.setLineDash(z.strong?[]:[5,4]);x.strokeRect(Math.max(0,x0)+.5,yt+.5,pw-Math.max(0,x0)-1,h-1);x.setLineDash([]);
    const t=(z.strong?'강세 ':'약세 ')+z.s+'/5'+(z.cf?' +겹침'+z.cf:'');x.font='bold 11px -apple-system,sans-serif';const w=x.measureText(t).width+8,lx=Math.min(Math.max(x0+2,2),pw-w-2),ly=h>=17?yt+1:yt-16;
@@ -5213,10 +5223,16 @@ window.dtCvToggle=function(){pan0();const p=document.getElementById('cv-pan');if
   f1.innerHTML=`<legend>원래 있던 가격 위 지표 <small>끄면 차트에서 빠짐</small></legend>${EXI.map(([k,t])=>`<label class="cv-ck"><input type="checkbox" data-ex="${k}" ${CV.ex[k]?'checked':''}> ${t}</label>`).join('')}${LSK.map(([k,ls,t,f])=>`<label class="cv-ck"><input type="checkbox" data-ls="${ls}" data-v1="${k==='wf'?'1':'1'}" ${f(localStorage.getItem(ls))?'checked':''}> ${t} <small style="color:#999">(위쪽 버튼과 같음)</small></label>`).join('')}`;
   const f2=document.createElement('fieldset');f2.innerHTML=`<legend>보조지표 창 <small>켠 창만 차트 아래에 나오고 한 화면에 맞춰짐</small></legend>${PNS.map(([k,t])=>`<label class="cv-ck"><input type="checkbox" data-pn="${k}" ${PN()[k]?'checked':''}> ${t}</label>`).join('')}<div class="cv-ma" style="margin-top:6px"><label>차트 높이 비율</label><select data-hr>${HR.map(x=>`<option value="${x}" ${Math.abs(x-CV.hr)<.01?'selected':''}>차트 ${Math.round(x*100)}% · 보조지표 ${Math.round((1-x)*100)}%</option>`).join('')}</select></div>`;
   const f3=document.createElement('fieldset');f3.innerHTML=`<legend>겹치는 지표 정리</legend><label class="cv-ck"><input type="checkbox" data-dveb ${CV.dvEb?'checked':''}> 새 다이버전스 선을 켜면 근거 화살표의 '다이버' 표시는 숨기기 (같은 계산이 두 번 보이지 않게)</label><p class="cv-nt" style="margin-top:4px">비슷한 피보 선이 여러 벌 있어요: 1시간 파동 피보(★.618·★.786) · 파동피보 W · 추세 피보 F · 당일 T · 어제 Y · 겹침(겹2·겹3). 많아 보이면 위에서 필요한 것만 남기세요. 피봇·진입 타점·근거 자리는 모두 '들어갈 자리' 표시라 하나만 켜도 충분해요.</p>`;
-  bd.insertBefore(f3,nt);bd.insertBefore(f2,f3);bd.insertBefore(f1,f2);};
+  const IP=window.dtIP(),IPF=[['RSI',[['rsi','기간',2,100],['rsiHi','과매수',50,95],['rsiLo','과매도',5,50]]],['스토캐스틱',[['stK','%K 기간',2,100],['stS','스무딩',1,30],['stHi','과매수',50,95],['stLo','과매도',5,50]]],['MACD',[['mF','빠른 선',2,100],['mS','느린 선',3,200],['mG','시그널',1,50]]],['ADX',[['adx','기간',2,100]]],['스토캐스틱 2',[['s2K','%K 기간',2,200],['s2S','스무딩',1,60]]],['스토캐스틱 3',[['s3K','%K 기간',2,300],['s3S','스무딩',1,100]]],['볼린저 밴드',[['bbP','기간',2,200],['bbM','배수',.5,5,.1]]],['일목균형표',[['ichT','전환선',2,100],['ichK','기준선',2,200],['ichB','선행스팬 B',2,300]]]];
+  const f4=document.createElement('fieldset');f4.innerHTML=`<legend>보조지표 수치 <small>바꾸면 바로 다시 계산 · 과매수·과매도 배경과 다이버전스도 같은 수치를 씀</small></legend>${IPF.map(([g,L])=>`<div class="cv-ip"><b>${g}</b>${L.map(([k,t,mn,mx,st])=>`<label>${t}<input type="number" data-ip="${k}" value="${IP[k]}" min="${mn}" max="${mx}" step="${st||1}" inputmode="decimal"></label>`).join('')}</div>`).join('')}<button type="button" class="cv-b" data-iprst>수치 처음 값으로</button>`;
+  bd.insertBefore(f4,nt);bd.insertBefore(f3,f4);bd.insertBefore(f2,f3);bd.insertBefore(f1,f2);};
+const IPL=()=>{const P=window.dtIP(),L={rsi:`RSI(${P.rsi})`,stoch:`Stoch(${P.stK},${P.stS},${P.stS})`,macd:`MACD(${P.mF},${P.mS},${P.mG})`,adx:`ADX(${P.adx})`,st2:`Stoch(${P.s2K},${P.s2S},${P.s2S})`,st3:`Stoch(${P.s3K},${P.s3S},${P.s3S})`};document.querySelectorAll('.ipl').forEach(e=>{if(L[e.dataset.k])e.textContent=L[e.dataset.k];});};
+const ipRedraw=()=>{IPL();['L','R'].forEach(sd=>{const d=S.candles&&S.candles['dual_'+sd];if(!d)return;const id='c'+sd;try{drawDualIndicators(id,d);}catch(e){}try{drawDualRSI(id,d);}catch(e){}try{dtWfDraw(id,d);}catch(e){}});};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#cv-pan [data-iprst]')){CV.ip={};sv();document.querySelectorAll('#cv-pan [data-ip]').forEach(i=>i.value=window.dtIP()[i.dataset.ip]);ipRedraw();}});
+setTimeout(IPL,300);
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#cv-pan'))return;let re=0,ft=0;
   if(t.dataset.ex){CV.ex[t.dataset.ex]=t.checked?1:0;re=1;}else if(t.dataset.ls){localStorage.setItem(t.dataset.ls,t.checked?'1':'0');try{dtTrBtn();dtWfBtn();}catch(_){}re=2;}
-  else if(t.dataset.pn){PN()[t.dataset.pn]=t.checked?1:0;ft=1;}else if(t.dataset.hr!=null){CV.hr=+t.value;ft=1;document.querySelectorAll('.dt-hbtn').forEach(x=>x.textContent='↕ 높이 '+Math.round(CV.hr*100)+'%');}else if(t.dataset.dveb!=null){CV.dvEb=t.checked?1:0;re=2;}else return;
+  else if(t.dataset.pn){PN()[t.dataset.pn]=t.checked?1:0;ft=1;}else if(t.dataset.hr!=null){CV.hr=+t.value;ft=1;document.querySelectorAll('.dt-hbtn').forEach(x=>x.textContent='↕ 높이 '+Math.round(CV.hr*100)+'%');}else if(t.dataset.dveb!=null){CV.dvEb=t.checked?1:0;re=2;}else if(t.dataset.ip){const v=+t.value,mn=+t.min,mx=+t.max;if(!isFinite(v))return;CV.ip=CV.ip||{};CV.ip[t.dataset.ip]=Math.min(mx,Math.max(mn,v));t.value=CV.ip[t.dataset.ip];sv();ipRedraw();return;}else return;
   sv();if(ft)fit();if(re){try{dtDualReload();}catch(_){try{recompute();}catch(__){}}}},true);
 const css=document.createElement('style');css.textContent=`#dt-rail{display:flex;flex-direction:column;gap:3px;padding:4px 3px;background:#fff;border:1px solid #e0e0e0;border-radius:4px;flex:none;width:36px;align-items:center;overflow-y:auto}
 #dt-rail .dtool{width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:0}#dt-rail .dt-rsep{display:block;width:22px;height:1px;background:#ddd;margin:3px 0}
@@ -5382,7 +5398,8 @@ function rail(){const r=document.getElementById('dt-rail');if(!r)return;r.innerH
   mk('그린 것 모두 지우기',I('<path d="M7 9h14l-1 14H8zM5 9h18M11 9V5h6v4M12 13v6M16 13v6"/>'),()=>{if(confirm('이 차트들에 그린 것을 모두 지울까요?')){clearAllDrawings();sbar();}});}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(DS.tmp){DS.tmp=null;DS.step=0;}DS.selected=null;DS.measure=null;setDrawTool('none',document.querySelector('#dt-rail [data-tool="none"]'));reRenderAll();}if(e.key==='Delete'||e.key==='Backspace'){if(DS.selected&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){DS.drawings=DS.drawings.filter(x=>x.id!==DS.selected);DS.selected=null;saveDrawings();reRenderAll();sbar();}}setTimeout(sbar,0);});
 addEventListener('scroll',()=>{if(DS.selected)sbar();},{passive:true});addEventListener('resize',()=>{if(DS.selected)sbar();});
-const css=document.createElement('style');css.textContent=`#dt-rail .tvt{width:32px;height:32px;padding:0;border:0;background:transparent;color:#131722;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+const css=document.createElement('style');css.textContent=`#cv-pan .cv-ip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0;padding:4px 0;border-bottom:1px dashed #eee}#cv-pan .cv-ip b{width:100%;font-size:12px}#cv-pan .cv-ip label{display:flex;align-items:center;gap:4px;font-size:12px}#cv-pan .cv-ip input{width:58px;font:inherit;font-size:12px;padding:2px 4px;border:1px solid #ccd;border-radius:4px}
+#dt-rail .tvt{width:32px;height:32px;padding:0;border:0;background:transparent;color:#131722;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #dt-rail .tvt:hover{background:#f0f3fa}#dt-rail .tvt.active{background:#e3effd;color:#2962ff}#dt-rail .tvt.keep{box-shadow:inset 0 0 0 1.5px #2962ff}
 #tv-sbar{position:absolute;z-index:9998;display:none;flex-wrap:wrap;align-items:center;gap:3px;padding:4px 6px;background:#fff;border:1px solid #e0e3eb;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:11px}
 #tv-sbar button{border:1px solid transparent;cursor:pointer;font:inherit}#tv-sbar button[data-a=c]{width:18px;height:18px;border-radius:50%;padding:0}#tv-sbar button[data-a=c].on{outline:2px solid #2962ff;outline-offset:1px}
