@@ -5176,14 +5176,14 @@ if(typeof dtWfDraw==='function'){const f=dtWfDraw;dtWfDraw=function(id,d){const 
 /* 4) 보조지표 창 켜고 끄기 + 한 화면 맞춤 */
 const PNS=[['rsi','RSI 14'],['stoch','스토캐스틱 10,5,5'],['macd','MACD 12,26,9'],['adx','ADX 14'],['st2','스토캐스틱 20,10,10'],['st3','스토캐스틱 60,20,20']];
 const mob=()=>innerWidth<=900;
-function fit(){const rl=document.getElementById('dt-rail');if(rl)rl.style.marginBottom=(!mob()&&document.body.dataset.lay==='v')?(-(rl.offsetHeight+2))+'px':'';['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w)return;const col=w.parentElement,tb=col.firstElementChild;
+function fit(){['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w)return;const col=w.parentElement,tb=col.firstElementChild;
   const P=PN(),on=PNS.filter(([k])=>P[k]);PNS.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(!p)return;const h=p.previousElementSibling&&p.previousElementSibling.classList.contains('ind-resize-handle')?p.previousElementSibling:null;
     const v=!!P[k];p.style.setProperty('display',v?'flex':'none','important');if(h)h.style.display=v?'':'none';});
-  const tbH=tb&&tb!==w?tb.offsetHeight+2:0,N=on.length,H=mob()?(isV()?Math.max(300,Math.floor((innerHeight-(document.getElementById('dt-rail')?.offsetHeight||0)-14)/2)):Math.max(420,innerHeight-(document.getElementById('dt-rail')?.offsetHeight||0)-12)):col.clientHeight,av=H-tbH-N*7;
+  const tbH=tb&&tb!==w?tb.offsetHeight+2:0,N=on.length,H=mob()?Math.max(380,innerHeight-12):col.clientHeight,av=H-tbH-N*7;
   const R=N?CV.hr:1,mainH=Math.round(av*R),ph=N?Math.max(isV()?20:30,Math.floor(av*(1-R)/N)):0;
-  if(mob()){w.style.setProperty('height',mainH+'px','important');w.style.setProperty('min-height','0','important');}else{w.style.removeProperty('height');w.style.removeProperty('min-height');}
+  if(w.offsetParent===null)return;if(mob()){w.style.setProperty('height',mainH+'px','important');w.style.setProperty('min-height','0','important');}else{w.style.removeProperty('height');w.style.removeProperty('min-height');}
   on.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(p)p.style.setProperty('height',ph+'px','important');});});
-  setTimeout(()=>{Object.keys(S.charts).forEach(k=>{const el=document.getElementById(k);const c=S.charts[k];if(el&&c&&el.offsetWidth>0&&el.offsetHeight>0)try{c.resize(el.offsetWidth,el.offsetHeight);}catch(e){}});['L','R'].forEach(sd=>{try{dtIndSync(sd);}catch(e){}});},30);}
+  setTimeout(()=>{Object.keys(S.charts).forEach(k=>{const el=document.getElementById(k);const c=S.charts[k];if(el&&c&&el.offsetWidth>0&&el.offsetHeight>0)try{c.resize(el.offsetWidth,el.offsetHeight);}catch(e){}});['L','R'].forEach(sd=>{const id='c'+sd,el=document.getElementById(id),c=S.charts[id];if(el&&c&&el.offsetWidth>0){const w=el.offsetWidth,pw=fit.w[id]||0;if(!pw||Math.abs(w-pw)/pw>.25){fit.w[id]=w;try{c.timeScale().applyOptions({barSpacing:Math.max(2,Math.min(8,w/70))});c.timeScale().scrollToRealTime();}catch(e){}}}try{dtIndSync(sd);}catch(e){}});},30);}fit.w={};
 window.dtCvFit=fit;addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150);});
 /* 높이 버튼 (공동 대시보드처럼): 차트 : 보조지표 비율 바꾸기 */
 const HR=[.5,.6,.7,.8];
@@ -5212,7 +5212,11 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
 const css=document.createElement('style');css.textContent=`#dt-rail{display:flex;flex-direction:column;gap:3px;padding:4px 3px;background:#fff;border:1px solid #e0e0e0;border-radius:4px;flex:none;width:36px;align-items:center;overflow-y:auto}
 #dt-rail .dtool{width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:0}#dt-rail .dt-rsep{display:block;width:22px;height:1px;background:#ddd;margin:3px 0}
 .dt-hbtn{position:absolute;right:66px;bottom:26px;z-index:12;font:inherit;font-size:10px;font-weight:700;padding:2px 8px;border:1px solid #cfd6e4;border-radius:10px;background:rgba(255,255,255,.92);color:#333;cursor:pointer}
-@media (min-width:901px){body[data-lay="v"] #view-dual{padding-left:42px!important}body[data-lay="v"] #dt-rail{position:sticky;top:2px;margin-left:-40px;z-index:15;align-self:flex-start}body[data-lay="v"] #view-dual{overflow-y:hidden!important}body[data-lay="v"] #view-dual>div{height:calc(50% - 3px)!important;min-height:0!important;flex:none!important}}
+/* 세로형 = 왼쪽·오른쪽 차트 2개 나란히 한 화면 · 가로형 = 차트 하나만 크게 (PC·폰 모두) */
+body[data-lay] #view-dual{flex-direction:row!important;overflow:hidden!important}
+body[data-lay] #view-dual>div{flex:1 1 0!important;min-width:0!important;height:auto!important;min-height:0!important}
+body[data-lay="h"] #view-dual>div:nth-of-type(2){display:none!important}
+@media (max-width:900px){body[data-lay] #view-dual{height:auto!important}body[data-lay] #dt-rail{flex-direction:column!important;width:34px!important;position:static!important;overflow-y:auto;overflow-x:hidden;justify-content:flex-start}body[data-lay] #dt-rail .dtool{width:28px;height:28px}body[data-lay] #dt-rail .dt-rsep{width:20px!important;height:1px!important;margin:3px 0!important}}
 @media (max-width:900px){#dt-rail{flex-direction:row;width:auto;position:sticky;top:0;z-index:20;overflow-x:auto;justify-content:flex-start}#dt-rail .dt-rsep{width:1px;height:22px;margin:0 3px}}`;document.head.appendChild(css);
 /* 분봉 바꾸면 새 데이터로 파동·추세선·추가 표시를 다시 그림 (예전 분봉 선이 남아 캔들이 사라지던 문제) */
 if(typeof changeTFDual==='function'){const f=changeTFDual;changeTFDual=async function(tf,id,btn,side){const r=await f.apply(this,arguments);try{const d=S.candles['dual_'+side];if(d&&(S.dualTF||{})[side]===tf){dtWfDraw(id,d);try{dtEbZoneDraw&&dtEbZoneDraw(id,d);}catch(_){}S.charts[id]&&S.charts[id].timeScale().scrollToRealTime();}}catch(e){console.warn(e);}return r;};}
