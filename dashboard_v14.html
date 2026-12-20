@@ -5190,7 +5190,7 @@ if(typeof dtEbMarks==='function'){const f=dtEbMarks;dtEbMarks=function(d){const 
 const ZM={cL:1,cR:1};const zp=id=>o=>{const r=o();if(!r||!r.priceRange||(ZM[id]||1)===1)return r;const a=r.priceRange.minValue,b=r.priceRange.maxValue,m=(a+b)/2,h=(b-a)/2/ZM[id];return{...r,priceRange:{minValue:m-h,maxValue:m+h}};};
 const zApply=id=>{try{S.series[id]&&S.series[id].applyOptions({autoscaleInfoProvider:zp(id)});S.dualTop&&S.dualTop[id]&&S.dualTop[id].applyOptions({autoscaleInfoProvider:zp(id)});}catch(e){}};
 const zSet=(id,f)=>{ZM[id]=Math.min(8,Math.max(.25,f));zApply(id);try{S.charts[id].priceScale('right').applyOptions({autoScale:true});}catch(e){}};
-window.dtCandleAuto=id=>{ZM[id]=1;zApply(id);const c=S.charts[id];if(!c)return;try{c.priceScale('right').applyOptions({autoScale:true});const el=document.getElementById(id);c.timeScale().applyOptions({barSpacing:Math.max(2,Math.min(8,(el?el.offsetWidth:600)/70))});c.timeScale().scrollToRealTime();}catch(e){}fit();};
+window.dtCandleAuto=id=>{ZM[id]=1;CV.pw={};sv();zApply(id);const c=S.charts[id];if(!c)return;try{c.priceScale('right').applyOptions({autoScale:true});const el=document.getElementById(id);c.timeScale().applyOptions({barSpacing:Math.max(2,Math.min(8,(el?el.offsetWidth:600)/70))});c.timeScale().scrollToRealTime();}catch(e){}fit();};
 /* 3) 캔들을 모든 선 앞으로: 덧그리기가 끝난 뒤 캔들을 한 번 더 맨 위에 */
 const top=(id,d)=>{const ch=S.charts[id];if(!ch||!d||!d.length)return;S.dualTop=S.dualTop||{};if(S.dualTop[id])try{ch.removeSeries(S.dualTop[id]);}catch(e){}
   const t=ch.addCandlestickSeries({upColor:'#0a7a6a',downColor:'#c0392b',borderUpColor:'#0a7a6a',borderDownColor:'#c0392b',wickUpColor:'#0a7a6a',wickDownColor:'#c0392b',priceLineVisible:false,lastValueVisible:false});
@@ -5204,11 +5204,21 @@ function fit(){['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-w
   const P=PN(),on=PNS.filter(([k])=>P[k]);PNS.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(!p)return;const h=p.previousElementSibling&&p.previousElementSibling.classList.contains('ind-resize-handle')?p.previousElementSibling:null;
     const v=!!P[k];p.style.setProperty('display',v?'flex':'none','important');if(h)h.style.display=v?'':'none';});
   const tbH=tb&&tb!==w?tb.offsetHeight+2:0,N=on.length,H=mob()?Math.max(380,innerHeight-12):col.clientHeight,av=H-tbH-N*7;
-  const R=N?CV.hr:1,mainH=Math.round(av*R),ph=N?Math.max(isV()?20:30,Math.floor(av*(1-R)/N)):0;
+  const R=N?CV.hr:1,mainH=Math.round(av*R),PW=CV.pw||{},sw=on.reduce((t,[k])=>t+(PW[k]||1),0)||1,phOf=k=>Math.max(isV()?20:24,Math.floor(av*(1-R)*(PW[k]||1)/sw));
   if(w.offsetParent===null)return;if(mob()){w.style.setProperty('height',mainH+'px','important');w.style.setProperty('min-height','0','important');}else{w.style.removeProperty('height');w.style.removeProperty('min-height');}
-  on.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(p)p.style.setProperty('height',ph+'px','important');});});
+  on.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(p)p.style.setProperty('height',phOf(k)+'px','important');});});
   setTimeout(()=>{Object.keys(S.charts).forEach(k=>{const el=document.getElementById(k);const c=S.charts[k];if(el&&c&&el.offsetWidth>0&&el.offsetHeight>0)try{c.resize(el.offsetWidth,el.offsetHeight);}catch(e){}});['L','R'].forEach(sd=>{const id='c'+sd,el=document.getElementById(id),c=S.charts[id];if(el&&c&&el.offsetWidth>0){const w=el.offsetWidth,pw=fit.w[id]||0;if(!pw||Math.abs(w-pw)/pw>.25){fit.w[id]=w;try{c.timeScale().applyOptions({barSpacing:Math.max(2,Math.min(8,w/70))});c.timeScale().scrollToRealTime();}catch(e){}}}try{dtIndSync(sd);}catch(e){}});},30);}fit.w={};
-window.dtCvFit=fit;addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150);});
+window.dtCvFit=fit;
+/* 경계선 끌어서 높이 조절: 캔들 차트 ↔ 보조지표, 보조지표 ↔ 보조지표 (마우스·손가락) */
+const grips=()=>{['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w)return;[...w.parentElement.querySelectorAll('.ind-resize-handle')].forEach(h=>{if(h.dataset.g)return;h.dataset.g='1';h.removeAttribute('onmousedown');h.onmousedown=null;h.title='끌어서 높이 조절';
+  h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const nx=h.nextElementSibling,k=(nx&&nx.id||'').replace(/^c[LR]-|-wrap$/g,'');if(!PNS.some(p=>p[0]===k))return;
+    let pv=h.previousElementSibling;while(pv&&(pv.offsetParent===null||pv.classList.contains('ind-resize-handle')))pv=pv.previousElementSibling;const pk=pv&&pv.id===('c'+sd+'-wrap')?'main':(pv&&pv.id||'').replace(/^c[LR]-|-wrap$/g,'');
+    const y0=e.clientY,hr0=CV.hr,PW=CV.pw=CV.pw||{},a0=PW[pk]||1,b0=PW[k]||1,mh=w.offsetHeight+[...w.parentElement.querySelectorAll('.dt-pane')].filter(p=>p.offsetParent).reduce((t,p)=>t+p.offsetHeight,0),pa=pv?pv.offsetHeight:1,pb=nx.offsetHeight||1;
+    h.classList.add('drag');try{h.setPointerCapture(e.pointerId);}catch(_){}
+    const mv=ev=>{const dy=ev.clientY-y0;if(pk==='main'){CV.hr=Math.min(.9,Math.max(.25,hr0+dy/mh));document.querySelectorAll('.dt-hbtn').forEach(x=>x.textContent='↕ 높이 '+Math.round(CV.hr*100)+'%');}else{const na=Math.max(20,pa+dy),nb=Math.max(20,pb-dy),t=a0+b0;PW[pk]=t*na/(na+nb);PW[k]=t*nb/(na+nb);}fit();};
+    const up=()=>{h.classList.remove('drag');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);sv();};
+    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);});});});};
+setTimeout(grips,500);addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150);});
 /* 높이 버튼 (공동 대시보드처럼): 차트 : 보조지표 비율 바꾸기 */
 const HR=[.5,.6,.7,.8];
 ['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w||w.querySelector('.dt-cbtns'))return;const id='c'+sd,g=document.createElement('div');g.className='dt-cbtns';
@@ -5244,6 +5254,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
   sv();if(ft)fit();if(re){try{dtDualReload();}catch(_){try{recompute();}catch(__){}}}},true);
 const css=document.createElement('style');css.textContent=`#dt-rail{display:flex;flex-direction:column;gap:3px;padding:4px 3px;background:#fff;border:1px solid #e0e0e0;border-radius:4px;flex:none;width:36px;align-items:center;overflow-y:auto}
 #dt-rail .dtool{width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:0}#dt-rail .dt-rsep{display:block;width:22px;height:1px;background:#ddd;margin:3px 0}
+.ind-resize-handle{height:9px!important;touch-action:none;position:relative}.ind-resize-handle::after{content:'';width:44px;height:3px;border-radius:2px;background:#c5cbd8}.ind-resize-handle:hover::after,.ind-resize-handle.drag::after{background:#2962ff;width:70px}.ind-resize-handle.drag{background:rgba(41,98,255,.08)}
 .dt-cbtns{position:absolute;right:64px;bottom:26px;z-index:12;display:flex;gap:3px}.dt-cbtns button{font:inherit;font-size:10px;font-weight:700;padding:2px 7px;border:1px solid #cfd6e4;border-radius:10px;background:rgba(255,255,255,.92);color:#333;cursor:pointer;white-space:nowrap}.dt-cbtns button:active{background:#e3effd}@media (max-width:900px){.dt-cbtns{flex-wrap:wrap;justify-content:flex-end;max-width:150px}}
 /* 세로형 = 왼쪽·오른쪽 차트 2개 나란히 한 화면 · 가로형 = 차트 하나만 크게 (PC·폰 모두) */
 body[data-lay] #view-dual{flex-direction:row!important;overflow:hidden!important}
