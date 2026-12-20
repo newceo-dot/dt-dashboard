@@ -1718,7 +1718,7 @@ function drawDualIndicators(chartId,data){
   // EMA 7,15,50,100,200,400
   /* 이평선: 50 녹색·200 빨강 굵게(중요), 5 검정·20 파랑·120 진파랑 얇게 */
   /* 이평선: 50 녹색·200 빨강 굵게(중요), 5 검정·20 파랑·120 진파랑 얇게 — ⚙ 지표에서 색·굵기·켜기 바꿀 수 있음(안 바꾸면 그대로) */
-  const CVM=(window.dtCvGet&&window.dtCvGet().ma)||null;
+  const CVM=(window.dtCvGet&&window.dtCvGet().ma)||null,EXG=(window.dtCvGet&&window.dtCvGet().ex)||{};
   const maA=(k,pts,col,w)=>{const m=CVM&&CVM[k];if(m&&!m.on)return;add(pts,m&&m.cc?m.c:col,m?m.w:w);};
   maA('e5',mkEMA(5,times,closes),'rgba(20,20,20,0.75)',1);         // 5 - 검정 얇게
   maA('e20',mkEMA(20,times,closes),'rgba(66,133,244,0.9)',1);       // 20 - 파랑 얇게
@@ -1730,7 +1730,7 @@ function drawDualIndicators(chartId,data){
 
   // 볼린저 밴드 (20, 2)
   const period=20,mul=2;
-  if(closes.length>=period&&dtMinTF(chartId)){
+  if(closes.length>=period&&dtMinTF(chartId)&&EXG.bb!==0){
     const upper=[],middle=[],lower=[];
     for(let i=period-1;i<closes.length;i++){
       const sl=closes.slice(i-period+1,i+1);
@@ -1746,7 +1746,7 @@ function drawDualIndicators(chartId,data){
   }
 
   // VWMA 100 (거래량 가중 이동평균)
-  if(data.length>=100){
+  if(data.length>=100&&EXG.vwma!==0){
     const vwma100=[];
     for(let i=99;i<data.length;i++){
       const sl=data.slice(i-99,i+1);
@@ -1759,7 +1759,7 @@ function drawDualIndicators(chartId,data){
 
   // VWAP (당일 세션)
   try{
-    const vw=(vwapSession&&dtMinTF(chartId))?vwapSession(data):null;
+    const vw=(vwapSession&&dtMinTF(chartId)&&EXG.vwap!==0)?vwapSession(data):null;
     if(vw&&vw.series.length){
       add(vw.series.map(d=>({time:d.time,value:d.vwap})),'rgba(15,90,200,0.9)',2);
       add(vw.series.map(d=>({time:d.time,value:d.u1})),'rgba(15,90,200,0.35)',1,LightweightCharts.LineStyle.Dashed);
@@ -1769,8 +1769,8 @@ function drawDualIndicators(chartId,data){
 
   // VP POC 수평선
   try{
-    if(!dtMinTF(chartId)&&S.dualPOC&&S.dualPOC[chartId]){try{S.series[chartId].removePriceLine(S.dualPOC[chartId]);}catch(e){}S.dualPOC[chartId]=null;}
-    const vp=dtMinTF(chartId)?calcVP(data,24):null;
+    if((!dtMinTF(chartId)||EXG.poc===0)&&S.dualPOC&&S.dualPOC[chartId]){try{S.series[chartId].removePriceLine(S.dualPOC[chartId]);}catch(e){}S.dualPOC[chartId]=null;}
+    const vp=dtMinTF(chartId)&&EXG.poc!==0?calcVP(data,24):null;
     if(vp){
       const ser=S.series[chartId];
       if(ser){
@@ -5147,8 +5147,72 @@ const css=document.createElement('style');css.textContent=`#cv-btn.on{background
 #cv-pan .cv-ma select{font:inherit;font-size:12px}#cv-pan .cv-ma i{display:inline-block;width:28px;border-radius:2px}
 #cv-pan .cv-ck{display:flex;gap:6px;align-items:flex-start;margin:5px 0;line-height:1.35}#cv-pan .cv-b{margin-top:6px;font:inherit;font-size:12px;padding:4px 10px;border:1px solid #ccd;border-radius:6px;background:#f6f7f9;cursor:pointer}
 #cv-pan .cv-nt{color:#888;font-size:11.5px;margin:4px 0 0}`;document.head.appendChild(css);
-const wf=document.getElementById('wf-btn');if(wf&&!document.getElementById('cv-btn')){const b=document.createElement('button');b.id='cv-btn';b.type='button';b.title='차트 지표 설정 — 이평선 색·굵기, 과매수·과매도 배경, 다이버전스, 반등 가격, 박스권, 겹침, 일목 등';b.textContent='⚙ 지표';b.className=wf.className.replace(/\bon\b/,'');b.setAttribute('style',wf.getAttribute('style')||'');b.onclick=()=>panel();wf.after(b);}
+const wf=document.getElementById('wf-btn');if(wf&&!document.getElementById('cv-btn')){const b=document.createElement('button');b.id='cv-btn';b.type='button';b.title='차트 지표 설정 — 이평선 색·굵기, 과매수·과매도 배경, 다이버전스, 반등 가격, 박스권, 겹침, 일목 등';b.textContent='⚙ 지표';b.className=wf.className.replace(/\bon\b/,'');b.setAttribute('style',wf.getAttribute('style')||'');b.onclick=()=>window.dtCvToggle();wf.after(b);}
 setTimeout(redraw,1500);
+})();
+
+</script>
+<script>
+/* ===== 추가 2: 기존 지표도 켜고 끄기 · 캔들 앞으로 · 보조지표 창 켜고 끄기 · 왼쪽 그리기 도구 · 한 화면 맞춤 ===== */
+(function(){
+const CV=window.dtCvGet&&window.dtCvGet();if(!CV)return;
+const sv=()=>{try{localStorage.setItem('dt-cv',JSON.stringify(CV));}catch(e){}};
+CV.ex=Object.assign({bb:1,vwma:1,vwap:1,poc:1,fib:1,piv:1,ent:1,tf:1,yf:1},CV.ex||{});
+CV.pn=Object.assign({rsi:1,stoch:1,macd:1,adx:1,st2:1,st3:1},CV.pn||{});
+if(CV.hr==null)CV.hr=.6;if(CV.dvEb==null)CV.dvEb=1;sv();
+/* 1) 기존 선 묶음 켜고 끄기: 그린 뒤 꺼져 있으면 바로 지움 */
+const off=(fn,key,store,extra)=>{const f=window[fn];if(typeof f!=='function')return;window[fn]=function(id){const r=f.apply(this,arguments);try{if(CV.ex[key]===0){const se=S.series[id];((S[store]||{})[id]||[]).forEach(l=>{try{se.removePriceLine(l);}catch(e){}});if(S[store])S[store][id]=[];extra&&extra(id);}}catch(e){}return r;};};
+off('drawFibLines','fib','fibLines');off('drawPivotLines','piv','pivotLines');off('drawEntryLines','ent','entryLines');off('drawYesterdayFib','yf','yFibLines');
+off('drawDailyFib','tf','dailyFibLines',id=>{const el=document.getElementById(id);if(el)el.querySelectorAll('.tbx0,.tbx1').forEach(x=>x.remove());if(S.tbx)delete S.tbx[id];});
+/* 2) 근거 화살표 중 다이버전스는 새 다이버전스 선과 겹치므로 숨김 (설정에서 되돌릴 수 있음) */
+if(typeof dtEbMarks==='function'){const f=dtEbMarks;dtEbMarks=function(d){const m=f.apply(this,arguments);return (CV.dv&&CV.dvEb)?m.filter(x=>!/다이버/.test(x.text||'')):m;};}
+/* 3) 캔들을 모든 선 앞으로: 덧그리기가 끝난 뒤 캔들을 한 번 더 맨 위에 */
+const top=id=>{const ch=S.charts[id],d=S.candles['dual_'+id.slice(1)];if(!ch||!d)return;S.dualTop=S.dualTop||{};if(S.dualTop[id])try{ch.removeSeries(S.dualTop[id]);}catch(e){}
+  const t=ch.addCandlestickSeries({upColor:'#0a7a6a',downColor:'#c0392b',borderUpColor:'#0a7a6a',borderDownColor:'#c0392b',wickUpColor:'#0a7a6a',wickDownColor:'#c0392b',priceLineVisible:false,lastValueVisible:false});
+  t.setData(d.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));S.dualTop[id]=t;};
+const dr=window.dtCvDraw;window.dtCvDraw=function(id,d){const r=dr.apply(this,arguments);try{if(id==='cL'||id==='cR')top(id);}catch(e){}return r;};
+if(typeof dtWfDraw==='function'){const f=dtWfDraw;dtWfDraw=function(id,d){const r=f.apply(this,arguments);try{if(id==='cL'||id==='cR')top(id);}catch(e){}return r;};}
+/* 4) 보조지표 창 켜고 끄기 + 한 화면 맞춤 */
+const PNS=[['rsi','RSI 14'],['stoch','스토캐스틱 10,5,5'],['macd','MACD 12,26,9'],['adx','ADX 14'],['st2','스토캐스틱 20,10,10'],['st3','스토캐스틱 60,20,20']];
+const mob=()=>innerWidth<=900;
+function fit(){['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w)return;const col=w.parentElement,tb=col.firstElementChild;
+  const on=PNS.filter(([k])=>CV.pn[k]);PNS.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(!p)return;const h=p.previousElementSibling&&p.previousElementSibling.classList.contains('ind-resize-handle')?p.previousElementSibling:null;
+    const v=!!CV.pn[k];p.style.setProperty('display',v?'flex':'none','important');if(h)h.style.display=v?'':'none';});
+  const tbH=tb&&tb!==w?tb.offsetHeight+2:0,N=on.length,H=mob()?Math.max(420,innerHeight-(document.getElementById('dt-rail')?.offsetHeight||0)-12):col.clientHeight,av=H-tbH-N*7;
+  const R=N?CV.hr:1,mainH=Math.round(av*R),ph=N?Math.max(30,Math.floor(av*(1-R)/N)):0;
+  if(mob()){w.style.setProperty('height',mainH+'px','important');w.style.setProperty('min-height','0','important');}else{w.style.removeProperty('height');w.style.removeProperty('min-height');}
+  on.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(p)p.style.setProperty('height',ph+'px','important');});});
+  setTimeout(()=>{Object.keys(S.charts).forEach(k=>{const el=document.getElementById(k);const c=S.charts[k];if(el&&c&&el.offsetWidth>0&&el.offsetHeight>0)try{c.resize(el.offsetWidth,el.offsetHeight);}catch(e){}});['L','R'].forEach(sd=>{try{dtIndSync(sd);}catch(e){}});},30);}
+window.dtCvFit=fit;addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150);});
+/* 높이 버튼 (공동 대시보드처럼): 차트 : 보조지표 비율 바꾸기 */
+const HR=[.5,.6,.7,.8];
+['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w||w.querySelector('.dt-hbtn'))return;const b=document.createElement('button');b.type='button';b.className='dt-hbtn';b.title='차트와 보조지표 높이 비율 바꾸기';
+  const lab=()=>b.textContent='↕ 높이 '+Math.round(CV.hr*100)+'%';lab();b.onclick=e=>{e.stopPropagation();const i=HR.findIndex(x=>Math.abs(x-CV.hr)<.01);CV.hr=HR[(i+1)%HR.length];sv();document.querySelectorAll('.dt-hbtn').forEach(x=>x.textContent='↕ 높이 '+Math.round(CV.hr*100)+'%');fit();};w.appendChild(b);});
+/* 5) 그리기 도구를 차트 왼쪽 세로 막대로 */
+(()=>{const vd=document.getElementById('view-dual');if(!vd||document.getElementById('dt-rail'))return;const tools=[...document.querySelectorAll('button.dtool')];if(!tools.length)return;
+  const rail=document.createElement('nav');rail.id='dt-rail';rail.setAttribute('aria-label','그리기 도구');const sep=tools[0].parentElement;
+  tools.forEach(t=>{if(t.classList.contains('dtool-danger')){const g=document.createElement('i');g.className='dt-rsep';if(!rail.querySelector('.dt-rsep'))rail.appendChild(g);}rail.appendChild(t);});
+  vd.insertBefore(rail,vd.firstChild);
+  [...sep.children].forEach(x=>{if(x.tagName==='DIV'&&!x.children.length&&/width:1px/.test(x.getAttribute('style')||'')&&!x.nextElementSibling)x.remove();});})();
+/* 6) 설정 창에 기존 지표·보조지표 칸 추가 */
+const EXI=[['bb','볼린저 밴드 20·2 (분봉)'],['vwma','VWMA 100 (검정)'],['vwap','VWAP · ±1σ (분봉, 당일)'],['poc','매물대 POC 선 (분봉, 주황)'],['fib','1시간 파동 피보 · TP3 · SL (.236 .382 ★.618 ★.786)'],['piv','피봇 LONG · SHORT 선'],['ent','진입 타점 · TP1 · TP2 · SL 선'],['tf','당일 파동 피보 T선 (TL~TH)'],['yf','어제 일봉 피보 Y선']];
+const LSK=[['eb','dt-eb-mk','근거 화살표 · 미리 보는 근거 자리(점선)',v=>v!=='0'],['wf','dt-wf','파동피보 W선 · ★비율',v=>v==='1'],['tr','dt-tr','자동 추세선 · 추세 피보 F',v=>v!=='0']];
+const pan0=window.dtCvToggle;
+window.dtCvToggle=function(){pan0();const p=document.getElementById('cv-pan');if(!p||!p.classList.contains('on'))return;const bd=p.querySelector('.cv-bd');if(!bd||bd.querySelector('[data-ex]'))return;
+  const nt=bd.querySelector('.cv-nt');const f1=document.createElement('fieldset');
+  f1.innerHTML=`<legend>원래 있던 가격 위 지표 <small>끄면 차트에서 빠짐</small></legend>${EXI.map(([k,t])=>`<label class="cv-ck"><input type="checkbox" data-ex="${k}" ${CV.ex[k]?'checked':''}> ${t}</label>`).join('')}${LSK.map(([k,ls,t,f])=>`<label class="cv-ck"><input type="checkbox" data-ls="${ls}" data-v1="${k==='wf'?'1':'1'}" ${f(localStorage.getItem(ls))?'checked':''}> ${t} <small style="color:#999">(위쪽 버튼과 같음)</small></label>`).join('')}`;
+  const f2=document.createElement('fieldset');f2.innerHTML=`<legend>보조지표 창 <small>켠 창만 차트 아래에 같이 나오고, 한 화면에 맞춰짐</small></legend>${PNS.map(([k,t])=>`<label class="cv-ck"><input type="checkbox" data-pn="${k}" ${CV.pn[k]?'checked':''}> ${t}</label>`).join('')}<div class="cv-ma" style="margin-top:6px"><label>차트 높이 비율</label><select data-hr>${HR.map(x=>`<option value="${x}" ${Math.abs(x-CV.hr)<.01?'selected':''}>차트 ${Math.round(x*100)}% · 보조지표 ${Math.round((1-x)*100)}%</option>`).join('')}</select></div>`;
+  const f3=document.createElement('fieldset');f3.innerHTML=`<legend>겹치는 지표 정리</legend><label class="cv-ck"><input type="checkbox" data-dveb ${CV.dvEb?'checked':''}> 새 다이버전스 선을 켜면 근거 화살표의 '다이버' 표시는 숨기기 (같은 계산이 두 번 보이지 않게)</label><p class="cv-nt" style="margin-top:4px">비슷한 피보 선이 여러 벌 있어요: 1시간 파동 피보(★.618·★.786) · 파동피보 W · 추세 피보 F · 당일 T · 어제 Y · 겹침(겹2·겹3). 많아 보이면 위에서 필요한 것만 남기세요. 피봇·진입 타점·근거 자리는 모두 '들어갈 자리' 표시라 하나만 켜도 충분해요.</p>`;
+  bd.insertBefore(f3,nt);bd.insertBefore(f2,f3);bd.insertBefore(f1,f2);};
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#cv-pan'))return;let re=0,ft=0;
+  if(t.dataset.ex){CV.ex[t.dataset.ex]=t.checked?1:0;re=1;}else if(t.dataset.ls){localStorage.setItem(t.dataset.ls,t.checked?'1':'0');try{dtTrBtn();dtWfBtn();}catch(_){}re=2;}
+  else if(t.dataset.pn){CV.pn[t.dataset.pn]=t.checked?1:0;ft=1;}else if(t.dataset.hr!=null){CV.hr=+t.value;ft=1;document.querySelectorAll('.dt-hbtn').forEach(x=>x.textContent='↕ 높이 '+Math.round(CV.hr*100)+'%');}else if(t.dataset.dveb!=null){CV.dvEb=t.checked?1:0;re=2;}else return;
+  sv();if(ft)fit();if(re){try{dtDualReload();}catch(_){try{recompute();}catch(__){}}}},true);
+const css=document.createElement('style');css.textContent=`#dt-rail{display:flex;flex-direction:column;gap:3px;padding:4px 3px;background:#fff;border:1px solid #e0e0e0;border-radius:4px;flex:none;width:36px;align-items:center;overflow-y:auto}
+#dt-rail .dtool{width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:0}#dt-rail .dt-rsep{display:block;width:22px;height:1px;background:#ddd;margin:3px 0}
+.dt-hbtn{position:absolute;right:66px;bottom:26px;z-index:12;font:inherit;font-size:10px;font-weight:700;padding:2px 8px;border:1px solid #cfd6e4;border-radius:10px;background:rgba(255,255,255,.92);color:#333;cursor:pointer}
+@media (max-width:900px){#dt-rail{flex-direction:row;width:auto;position:sticky;top:0;z-index:20;overflow-x:auto;justify-content:flex-start}#dt-rail .dt-rsep{width:1px;height:22px;margin:0 3px}}`;document.head.appendChild(css);
+setTimeout(()=>{fit();try{dtDualReload();}catch(e){}},800);
 })();
 
 </script>
