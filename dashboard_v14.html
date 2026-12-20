@@ -5099,7 +5099,7 @@ function draw(id,d){if(!isDual(id)||!d||d.length<40)return;const s=st(id),cs=S.s
    const ago=z=>n-1-z.i2,lu=lastU[lastU.length-1],ldn=lastD[lastD.length-1];
    if(lu&&ago(lu)<=40)PL({price:lu.p2,color:'#e0262f',lineStyle:2,title:lu.mc?'진입강':'진입'});if(ldn&&ago(ldn)<=40)PL({price:ldn.p2,color:'#2563eb',lineStyle:2,title:ldn.mc?'청산강':'청산'});}
   /* 3. 반등 가능 가격 */
-  if(CV.rbz){rzCalc(d,X).forEach(z=>{PL({price:z.p,color:'#d4b800',lineWidth:z.strong?2:1,lineStyle:z.strong?0:2,title:(z.strong?'반등강 ':'반등약 ')+z.s+'/5'+(z.cf.length?' +겹'+z.cf.length:'')});PL({price:z.top,color:'rgba(212,184,0,.6)',lineStyle:1,axisLabelVisible:false,title:''});});}
+  s.rz=[];if(CV.rbz){rzCalc(d,X).forEach(z=>{s.rz.push({t:T(z.i),p:z.p,top:z.top,strong:z.strong,s:z.s,cf:z.cf.length});PL({price:z.p,color:'#d4b800',lineWidth:z.strong?2:1,lineStyle:z.strong?0:2,title:(z.strong?'반등강 ':'반등약 ')+z.s+'/5'+(z.cf.length?' +겹'+z.cf.length:'')});});}ovR(id);
   /* 4. 박스권 */
   if(CV.bx){const b=bxCalc(d,X);if(b){const pts=y=>[{time:T(b.i0),value:y},{time:T(n-1),value:y}];const t=ser(id,id,'bxT',c=>c.addLineSeries(LSo('rgba(107,114,128,.85)',1.5))),u=ser(id,id,'bxB',c=>c.addLineSeries(LSo('rgba(107,114,128,.85)',1.5)));
    if(t)t.setData(pts(b.top));if(u)u.setData(pts(b.bot));const last=X.c[n-1];PL({price:b.top,color:'#8a8f98',lineStyle:2,title:'박상'+(last>b.top?' 돌파':'')});PL({price:b.bot,color:'#8a8f98',lineStyle:2,title:'박하'+(last<b.bot?' 이탈':'')});}}
@@ -5120,6 +5120,15 @@ function draw(id,d){if(!isDual(id)||!d||d.length<40)return;const s=st(id),cs=S.s
    const a=ser(id,id,'psar',c=>c.addLineSeries(LSo('#e0262f',1,0,{lineVisible:false,pointMarkersVisible:true,pointMarkersRadius:1.6})));if(a)a.setData(o.map((v,i)=>({time:T(i),value:v})));}
   /* 쓰지 않은 시리즈 비우기 */
   Object.keys(s.pool).forEach(k=>{if(!s.used[k]){try{s.pool[k].setData([]);s.pool[k].setMarkers&&s.pool[k].setMarkers([]);}catch(e){}}});}
+/* 반등 가능 가격: 형광 노랑 반투명 띠 (저점 봉부터 오른쪽 끝까지) */
+function ovC(id){let c=document.getElementById('cvov-'+id);if(c)return c;const wr=document.getElementById(id)?.parentElement;if(!wr)return null;c=document.createElement('canvas');c.id='cvov-'+id;c.style.cssText='position:absolute;inset:0;z-index:4;pointer-events:none';
+  const dc=wr.querySelector('canvas[id^="canvas-"]');dc?wr.insertBefore(c,dc):wr.appendChild(c);const rs=()=>{c.width=wr.offsetWidth;c.height=wr.offsetHeight;ovR(id);};new ResizeObserver(rs).observe(wr);rs();
+  const ch=S.charts[id];if(ch){ch.timeScale().subscribeVisibleLogicalRangeChange(()=>ovR(id));ch.subscribeCrosshairMove(()=>ovR(id));}return c;}
+function ovR(id){const s=ST[id];const c=ovC(id);if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!s||!s.rz||!CV.rbz)return;const ch=S.charts[id],se=S.series[id];if(!ch||!se)return;
+  const pw=ch.timeScale().width();s.rz.forEach(z=>{let x0=ch.timeScale().timeToCoordinate(z.t);if(x0==null)x0=0;const y1=se.priceToCoordinate(z.top),y2=se.priceToCoordinate(z.p);if(y1==null||y2==null)return;const yt=Math.min(y1,y2),h=Math.max(3,Math.abs(y2-y1));
+   x.fillStyle=z.strong?'rgba(255,238,0,.38)':'rgba(255,238,0,.16)';x.fillRect(Math.max(0,x0),yt,pw-Math.max(0,x0),h);x.strokeStyle=z.strong?'rgba(200,170,0,.9)':'rgba(200,170,0,.7)';x.lineWidth=1;x.setLineDash(z.strong?[]:[5,4]);x.strokeRect(Math.max(0,x0)+.5,yt+.5,pw-Math.max(0,x0)-1,h-1);x.setLineDash([]);
+   const t=(z.strong?'강세 ':'약세 ')+z.s+'/5'+(z.cf?' +겹침'+z.cf:'');x.font='bold 11px -apple-system,sans-serif';const w=x.measureText(t).width+8,lx=Math.min(Math.max(x0+2,2),pw-w-2),ly=h>=17?yt+1:yt-16;
+   x.fillStyle=z.strong?'#e6c800':'rgba(230,200,0,.85)';x.fillRect(lx,ly,w,15);x.fillStyle='#222';x.textBaseline='middle';x.fillText(t,lx+4,ly+7.5);x.textBaseline='alphabetic';});}
 window.dtCvDraw=draw;
 /* 기존 그리기 끝난 뒤 덧그리기 */
 if(typeof dtWfDraw==='function'){const _wf=dtWfDraw;dtWfDraw=function(id,d){const r=_wf.apply(this,arguments);try{draw(id,d);}catch(e){console.warn('차트 추가 기능',e);}return r;};}
