@@ -5167,15 +5167,15 @@ off('drawDailyFib','tf','dailyFibLines',id=>{const el=document.getElementById(id
 /* 2) 근거 화살표 중 다이버전스는 새 다이버전스 선과 겹치므로 숨김 (설정에서 되돌릴 수 있음) */
 if(typeof dtEbMarks==='function'){const f=dtEbMarks;dtEbMarks=function(d){const m=f.apply(this,arguments);return (CV.dv&&CV.dvEb)?m.filter(x=>!/다이버/.test(x.text||'')):m;};}
 /* 3) 캔들을 모든 선 앞으로: 덧그리기가 끝난 뒤 캔들을 한 번 더 맨 위에 */
-const top=id=>{const ch=S.charts[id],d=S.candles['dual_'+id.slice(1)];if(!ch||!d)return;S.dualTop=S.dualTop||{};if(S.dualTop[id])try{ch.removeSeries(S.dualTop[id]);}catch(e){}
+const top=(id,d)=>{const ch=S.charts[id];if(!ch||!d||!d.length)return;S.dualTop=S.dualTop||{};if(S.dualTop[id])try{ch.removeSeries(S.dualTop[id]);}catch(e){}
   const t=ch.addCandlestickSeries({upColor:'#0a7a6a',downColor:'#c0392b',borderUpColor:'#0a7a6a',borderDownColor:'#c0392b',wickUpColor:'#0a7a6a',wickDownColor:'#c0392b',priceLineVisible:false,lastValueVisible:false});
   t.setData(d.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));S.dualTop[id]=t;};
-const dr=window.dtCvDraw;window.dtCvDraw=function(id,d){const r=dr.apply(this,arguments);try{if(id==='cL'||id==='cR')top(id);}catch(e){}return r;};
-if(typeof dtWfDraw==='function'){const f=dtWfDraw;dtWfDraw=function(id,d){const r=f.apply(this,arguments);try{if(id==='cL'||id==='cR')top(id);}catch(e){}return r;};}
+const dr=window.dtCvDraw;window.dtCvDraw=function(id,d){const r=dr.apply(this,arguments);try{if(id==='cL'||id==='cR')top(id,d);}catch(e){}return r;};
+if(typeof dtWfDraw==='function'){const f=dtWfDraw;dtWfDraw=function(id,d){const r=f.apply(this,arguments);try{if(id==='cL'||id==='cR')top(id,d);}catch(e){}return r;};}
 /* 4) 보조지표 창 켜고 끄기 + 한 화면 맞춤 */
 const PNS=[['rsi','RSI 14'],['stoch','스토캐스틱 10,5,5'],['macd','MACD 12,26,9'],['adx','ADX 14'],['st2','스토캐스틱 20,10,10'],['st3','스토캐스틱 60,20,20']];
 const mob=()=>innerWidth<=900;
-function fit(){['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w)return;const col=w.parentElement,tb=col.firstElementChild;
+function fit(){const rl=document.getElementById('dt-rail');if(rl)rl.style.marginBottom=(!mob()&&document.body.dataset.lay==='v')?(-(rl.offsetHeight+2))+'px':'';['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w)return;const col=w.parentElement,tb=col.firstElementChild;
   const on=PNS.filter(([k])=>CV.pn[k]);PNS.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(!p)return;const h=p.previousElementSibling&&p.previousElementSibling.classList.contains('ind-resize-handle')?p.previousElementSibling:null;
     const v=!!CV.pn[k];p.style.setProperty('display',v?'flex':'none','important');if(h)h.style.display=v?'':'none';});
   const tbH=tb&&tb!==w?tb.offsetHeight+2:0,N=on.length,H=mob()?Math.max(420,innerHeight-(document.getElementById('dt-rail')?.offsetHeight||0)-12):col.clientHeight,av=H-tbH-N*7;
@@ -5211,7 +5211,12 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
 const css=document.createElement('style');css.textContent=`#dt-rail{display:flex;flex-direction:column;gap:3px;padding:4px 3px;background:#fff;border:1px solid #e0e0e0;border-radius:4px;flex:none;width:36px;align-items:center;overflow-y:auto}
 #dt-rail .dtool{width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:0}#dt-rail .dt-rsep{display:block;width:22px;height:1px;background:#ddd;margin:3px 0}
 .dt-hbtn{position:absolute;right:66px;bottom:26px;z-index:12;font:inherit;font-size:10px;font-weight:700;padding:2px 8px;border:1px solid #cfd6e4;border-radius:10px;background:rgba(255,255,255,.92);color:#333;cursor:pointer}
+@media (min-width:901px){body[data-lay="v"] #view-dual{padding-left:42px!important}body[data-lay="v"] #dt-rail{position:sticky;top:2px;margin-left:-40px;z-index:15;align-self:flex-start}}
 @media (max-width:900px){#dt-rail{flex-direction:row;width:auto;position:sticky;top:0;z-index:20;overflow-x:auto;justify-content:flex-start}#dt-rail .dt-rsep{width:1px;height:22px;margin:0 3px}}`;document.head.appendChild(css);
+/* 분봉 바꾸면 새 데이터로 파동·추세선·추가 표시를 다시 그림 (예전 분봉 선이 남아 캔들이 사라지던 문제) */
+if(typeof changeTFDual==='function'){const f=changeTFDual;changeTFDual=async function(tf,id,btn,side){const r=await f.apply(this,arguments);try{const d=S.candles['dual_'+side];if(d&&(S.dualTF||{})[side]===tf){dtWfDraw(id,d);try{dtEbZoneDraw&&dtEbZoneDraw(id,d);}catch(_){}S.charts[id]&&S.charts[id].timeScale().scrollToRealTime();}}catch(e){console.warn(e);}return r;};}
+/* 가로형·세로형 바꿀 때 크기 다시 맞춤 */
+if(typeof dtLayApply==='function'){const f=dtLayApply;dtLayApply=function(){const r=f.apply(this,arguments);setTimeout(fit,60);setTimeout(fit,400);return r;};}
 setTimeout(()=>{fit();try{dtDualReload();}catch(e){}},800);
 })();
 
