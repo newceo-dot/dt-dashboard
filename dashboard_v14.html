@@ -5159,7 +5159,7 @@ const CV=window.dtCvGet&&window.dtCvGet();if(!CV)return;
 const sv=()=>{try{localStorage.setItem('dt-cv',JSON.stringify(CV));}catch(e){}};
 CV.ex=Object.assign({bb:1,vwma:1,vwap:1,poc:1,fib:1,piv:1,ent:1,tf:1,yf:1},CV.ex||{});
 CV.pn=Object.assign({rsi:1,stoch:1,macd:1,adx:1,st2:1,st3:1},CV.pn||{});CV.pnV=Object.assign({rsi:1,stoch:1,macd:0,adx:0,st2:0,st3:0},CV.pnV||{});
-const isV=()=>innerWidth>900&&document.body.dataset.lay==='v',PN=()=>isV()?CV.pnV:CV.pn;
+const isV=()=>document.body.dataset.lay==='v',PN=()=>isV()?CV.pnV:CV.pn;
 if(CV.hr==null)CV.hr=.6;if(CV.dvEb==null)CV.dvEb=1;sv();
 /* 1) 기존 선 묶음 켜고 끄기: 그린 뒤 꺼져 있으면 바로 지움 */
 const off=(fn,key,store,extra)=>{const f=window[fn];if(typeof f!=='function')return;window[fn]=function(id){const r=f.apply(this,arguments);try{if(CV.ex[key]===0){const se=S.series[id];((S[store]||{})[id]||[]).forEach(l=>{try{se.removePriceLine(l);}catch(e){}});if(S[store])S[store][id]=[];extra&&extra(id);}}catch(e){}return r;};};
@@ -5179,8 +5179,8 @@ const mob=()=>innerWidth<=900;
 function fit(){const rl=document.getElementById('dt-rail');if(rl)rl.style.marginBottom=(!mob()&&document.body.dataset.lay==='v')?(-(rl.offsetHeight+2))+'px':'';['L','R'].forEach(sd=>{const w=document.getElementById('c'+sd+'-wrap');if(!w)return;const col=w.parentElement,tb=col.firstElementChild;
   const P=PN(),on=PNS.filter(([k])=>P[k]);PNS.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(!p)return;const h=p.previousElementSibling&&p.previousElementSibling.classList.contains('ind-resize-handle')?p.previousElementSibling:null;
     const v=!!P[k];p.style.setProperty('display',v?'flex':'none','important');if(h)h.style.display=v?'':'none';});
-  const tbH=tb&&tb!==w?tb.offsetHeight+2:0,N=on.length,H=mob()?Math.max(420,innerHeight-(document.getElementById('dt-rail')?.offsetHeight||0)-12):col.clientHeight,av=H-tbH-N*7;
-  const R=N?CV.hr:1,mainH=Math.round(av*R),ph=N?Math.max(!mob()&&document.body.dataset.lay==='v'?20:30,Math.floor(av*(1-R)/N)):0;
+  const tbH=tb&&tb!==w?tb.offsetHeight+2:0,N=on.length,H=mob()?(isV()?Math.max(300,Math.floor((innerHeight-(document.getElementById('dt-rail')?.offsetHeight||0)-14)/2)):Math.max(420,innerHeight-(document.getElementById('dt-rail')?.offsetHeight||0)-12)):col.clientHeight,av=H-tbH-N*7;
+  const R=N?CV.hr:1,mainH=Math.round(av*R),ph=N?Math.max(isV()?20:30,Math.floor(av*(1-R)/N)):0;
   if(mob()){w.style.setProperty('height',mainH+'px','important');w.style.setProperty('min-height','0','important');}else{w.style.removeProperty('height');w.style.removeProperty('min-height');}
   on.forEach(([k])=>{const p=document.getElementById('c'+sd+'-'+k+'-wrap');if(p)p.style.setProperty('height',ph+'px','important');});});
   setTimeout(()=>{Object.keys(S.charts).forEach(k=>{const el=document.getElementById(k);const c=S.charts[k];if(el&&c&&el.offsetWidth>0&&el.offsetHeight>0)try{c.resize(el.offsetWidth,el.offsetHeight);}catch(e){}});['L','R'].forEach(sd=>{try{dtIndSync(sd);}catch(e){}});},30);}
