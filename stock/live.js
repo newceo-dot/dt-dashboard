@@ -168,6 +168,7 @@ function badge() {
   if (!b) {
     const css = document.createElement('style');
     css.textContent = `#lvB{position:fixed;left:10px;bottom:10px;z-index:900;display:flex;gap:6px;align-items:center;padding:7px 11px;border-radius:999px;background:#10223a;color:#fff;font:600 12px/1.2 system-ui,sans-serif;border:0;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media(max-width:760px){#lvB{left:auto;right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:5px 9px;font-size:11px;opacity:.92}#lvB .lvD{display:none}}
 #lvB i{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block}#lvB i.w{background:#ffb020}#lvB i.x{background:#ff5252}
 .lv b{transition:color .3s}
 #lvP{position:fixed;left:10px;bottom:52px;z-index:901;width:min(420px,calc(100vw - 20px));max-height:75vh;overflow:auto;background:var(--bg,#fff);color:var(--ink,#14110f);border:1px solid #c9d3e3;border-radius:12px;padding:14px;font:14px/1.55 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)}
@@ -180,7 +181,7 @@ function badge() {
   }
   const fast = ST.kr === 'worker' || ST.kr === 'naver' || ST.kr === 'kiwoom', krOk = fast || ST.kr === 'github', fresh = ST.krT && Date.now() - ST.krT < (fast ? 30e3 : 15 * 60e3);
   const cls = fast && fresh ? '' : krOk ? 'w' : 'x';
-  b.innerHTML = `<i class="${cls}"></i>실시간 · 국내 ${ST.kr === 'kiwoom' ? '키움 2초' : ST.kr === 'naver' ? '5초' : ST.kr === 'worker' ? '3초' : ST.kr === 'github' ? '5분' : '연결 전'}${ST.krT ? ' (' + ago(ST.krT) + ')' : ''} · 미국 ${ST.us ? '5초' : '—'}`;
+  b.innerHTML = `<i class="${cls}"></i>실시간<span class="lvD"> · 국내 ${ST.kr === 'kiwoom' ? '키움 2초' : ST.kr === 'naver' ? '5초' : ST.kr === 'worker' ? '3초' : ST.kr === 'github' ? '5분' : '연결 전'}${ST.krT ? ' (' + ago(ST.krT) + ')' : ''} · 미국 ${ST.us ? '5초' : '—'}</span>`;
 }
 async function panel() {
   let p = document.getElementById('lvP'); if (p) { p.remove(); return; }
