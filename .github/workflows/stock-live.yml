@@ -5,6 +5,9 @@ on:
     - cron: '*/5 23 * * 0-4'
     - cron: '*/5 0-10 * * 1-5'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stock-live.yml', 'stock/live/**']
 permissions:
   contents: write
 concurrency:
