@@ -774,6 +774,8 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
 .ig-hd{display:flex;flex-direction:column}
 .ig-hd button{font:inherit;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}
 .ig-hd button:last-child{border-bottom:0}
+.ext-r{font:inherit;display:grid;grid-template-columns:minmax(0,1.3fr) auto 4.8em;grid-template-areas:"n p c" "s h h";gap:2px 10px;align-items:center;width:100%;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
+.ext-r>b{grid-area:n}.ext-r>small.mut{grid-area:s;font-size:12px}.ext-r>span{grid-area:p;font-weight:700;text-align:right}.ext-r>em{grid-area:c;font-style:normal;font-weight:700;text-align:right}.ext-r>small:not(.mut){grid-area:h;text-align:right;font-size:12px}
 .lvdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#3ddc84;vertical-align:middle;margin-left:2px}
 .ig-hd .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ig-hd .nm small{font-size:11.5px;color:var(--mut)}
 .ig-hd .br{position:relative;height:10px;background:var(--soft);border-radius:5px}.ig-hd .br::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)}
@@ -1863,12 +1865,12 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
 
  try{window.cvFAV=new Set(JSON.parse(localStorage.getItem('etfdash-fav')||'[]'));}catch(e){window.cvFAV=new Set();}
  try{const h=JSON.parse(localStorage.getItem('etfdash-hold')||'{}');window.cvHOLD=h&&typeof h==='object'&&!Array.isArray(h)?h:{};}catch(e){window.cvHOLD={};}
- window.cvHoldSave=()=>{try{localStorage.setItem('etfdash-hold',JSON.stringify(window.cvHOLD));}catch(e){}if(window.cvInfo)window.cvInfo();if(window.cvHoldPush)window.cvHoldPush();};
+ window.cvHoldSave=()=>{try{localStorage.setItem('etfdash-hold',JSON.stringify(window.cvHOLD));}catch(e){}if(window.cvListR)window.cvListR();if(window.cvInfo)window.cvInfo();if(window.cvHoldPush)window.cvHoldPush();};
  const PRE=[['all','전체',()=>true],['fav','관심 ★',x=>window.cvFAV.has(x.c)],['hold','보유 💼',x=>!!window.cvHOLD[x.c]],['ma','이평선 근접 (±1.5%)',x=>x.maD!=null],['bz','거래량 폭발 후 눌림',x=>x.bz&&x.bz.pull],['bot','바닥 신호 1.2점↑',x=>!x.cash&&x.bt.sum>=1.2],['rbs','바닥 반등 추천',x=>x.rbs.ok]];
  const pass=x=>inMk(x)&&(fs==='all'||x.s===fs)&&(fa==='all'||x.e===1)&&PRE.find(z=>z[0]===fp)[2](x);
  const drawChips=()=>{
   const b0=S.filter(x=>inMk(x)&&(fs==='all'||x.s===fs)&&(fa==='all'||x.e===1));
-  $('fPre').innerHTML=PRE.map(([k,t,f])=>`<button type="button" data-p="${k}" aria-pressed="${fp===k}">${t}<span class="n">${b0.filter(f).length}</span></button>`).join('');
+  $('fPre').innerHTML=PRE.map(([k,t,f])=>`<button type="button" data-p="${k}" aria-pressed="${fp===k}">${t}<span class="n">${k==='fav'?window.cvFAV.size:k==='hold'?Object.keys(window.cvHOLD||{}).length:b0.filter(f).length}</span></button>`).join('');
   const base=S.filter(x=>inMk(x)&&(fa==='all'||x.e===1));
   $('fSec').innerHTML=[['all','전체',base.length]].concat(SS.map(x=>[x.s,x.s,base.filter(y=>y.s===x.s).length])).map(([k,t,n])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${fs===k}">${esc(t)}<span class="n">${n}</span></button>`).join('');
   const b2=S.filter(pass);
@@ -1884,11 +1886,19 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
 
  const tagsOf=x=>{const t=[...(x.rbs.ok?[`<span class="tg t1">바닥 반등 ${x.rbs.sc.toFixed(1)}</span>`]:[]),...(!x.cash&&x.bt.sum>=1.2?[`<span class="tg t1">바닥 +${x.bt.sum.toFixed(1)}</span>`]:[]),...(x.bz&&x.bz.pull?['<span class="tg t1">폭발 후 눌림</span>']:[]),...(x.near.length?[`<span class="tg t2">${x.near[0][0]} ${(x.near[0][2]>0?'+':'')+x.near[0][2].toFixed(1)}%</span>`]:[]),`<span class="tg ${x.sg.up>=5?'t1':x.sg.up<=2?'t3':'t4'}">지표 ${x.sg.up}/${x.sg.n}</span>`];if(x.dy>=4)t.push('<span class="tg t2">고배당</span>');if(x.pbr!=null&&x.pbr<1)t.push('<span class="tg t2">저PBR</span>');if(x.pos>=90)t.push('<span class="tg t2">신고가권</span>');t.push(`<span class="tg x">${x.mk==='US'?'미국 · ':''}${esc(x.s)}${x.e?' · ETF':''}</span>`);return t.join('');};
 
+ /* 관심·보유 중 종목 탭 기본 목록(분석 종목)에 없는 종목: 아래에 따로 보여 줌 */
+ const extCodes=()=>{if(fp!=='fav'&&fp!=='hold')return [];const A=fp==='fav'?[...window.cvFAV]:Object.keys(window.cvHOLD||{});return A.filter(c=>!S.some(x=>x.c===c));};
+ const extHtml=E=>{if(!E.length)return '';const H=window.cvHOLD||{};
+  return `<div class="ext"><p class="cnt" style="margin:14px 0 6px">기본 분석 목록 밖 ${fp==='fav'?'관심':'보유'} 종목 ${E.length}개 <small class="mut">· 점수 없이 현재가만 · 누르면 차트</small></p>${E.map(c=>{const u=window.cvByC?window.cvByC(c):null,L=window.DTLIVE&&window.DTLIVE[c];let p=null,cp=null;if(L&&L.p){p=L.p;cp=L.cp;}else{try{p=igPrice(c);const pv=igPv[c];if(p!=null&&pv>0)cp=(p/pv-1)*100;}catch(e){}}
+   const us=!/^[0-9]{6}$/.test(c),f=v=>us?'$'+(+v).toFixed(2):Math.round(v).toLocaleString()+'원',h=H[c],r=h&&p!=null&&h.p>0?(p/h.p-1)*100:null;
+   return `<button type="button" class="cvgo ext-r" data-cv="${esc(c)}"><b>${esc((u&&u.n)||c)}</b><small class="mut">${esc((u&&u.s)||c)}</small><span>${p!=null?f(p):'불러오는 중'}</span><em class="${cp==null?'mut':cp>0?'up':cp<0?'dn':'mut'}">${cp==null?'':(cp>0?'+':'')+cp.toFixed(2)+'%'}</em>${h?`<small>진입 ${f(h.p)}${r!=null?` · <b class="${r>=0?'up':'dn'}">${r>=0?'+':''}${r.toFixed(1)}%</b>`:''}</small>`:''}</button>`;}).join('')}</div>`;};
  const drawRows=()=>{
-  const L=S.filter(x=>pass(x)&&(fl<0||x.g===fl)).sort(SORT[so]);
-  $('cnt').textContent=`${L.length}종목`;
-  $('rows').innerHTML=L.length?L.map(x=>`<details class="row" data-c="${x.c}"><summary>${x.cash?'<span class="sc g2"><b>—</b><i>현금성</i></span>':`<span class="sc g${x.g}" aria-label="${x.total}점 ${GR[x.g][0]}등급"><b>${x.total.toFixed(1)}</b><i>${GR[x.g][0]} ${GR[x.g][2]}</i></span>`}<span class="nm2"><b>${esc(x.n)}</b><span class="tags">${tagsOf(x)}</span></span>${spark(x)}<span class="px"><b>${x.mk==='US'?fmtU(x.p):fmt(x.p)}</b><span class="${cls(x.d1)}">${pc(x.d1)}</span></span><span class="cvq" role="button" tabindex="0" data-cv="${x.c}" aria-label="${esc(x.n)} 차트 보기" title="차트 보기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M17 6v12"/><rect x="5" y="8" width="4" height="7" rx="1"/><rect x="15" y="9" width="4" height="5" rx="1"/></svg></span></summary><div class="det"></div></details>`).join(''):'<p class="empty">조건에 맞는 종목이 없다.</p>';
+  const L=S.filter(x=>pass(x)&&(fl<0||x.g===fl)).sort(SORT[so]),E=extCodes();
+  if(E.length&&E.some(c=>!(window.cvByC&&window.cvByC(c)))&&window.cvLoadUni&&!drawRows.uq){drawRows.uq=1;window.cvLoadUni().then(()=>{drawRows.uq=0;drawRows();}).catch(()=>{drawRows.uq=0;});}
+  $('cnt').textContent=`${L.length+E.length}종목`;
+  $('rows').innerHTML=L.length?L.map(x=>`<details class="row" data-c="${x.c}"><summary>${x.cash?'<span class="sc g2"><b>—</b><i>현금성</i></span>':`<span class="sc g${x.g}" aria-label="${x.total}점 ${GR[x.g][0]}등급"><b>${x.total.toFixed(1)}</b><i>${GR[x.g][0]} ${GR[x.g][2]}</i></span>`}<span class="nm2"><b>${esc(x.n)}</b><span class="tags">${tagsOf(x)}</span></span>${spark(x)}<span class="px"><b>${x.mk==='US'?fmtU(x.p):fmt(x.p)}</b><span class="${cls(x.d1)}">${pc(x.d1)}</span></span><span class="cvq" role="button" tabindex="0" data-cv="${x.c}" aria-label="${esc(x.n)} 차트 보기" title="차트 보기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M17 6v12"/><rect x="5" y="8" width="4" height="7" rx="1"/><rect x="15" y="9" width="4" height="5" rx="1"/></svg></span></summary><div class="det"></div></details>`).join('')+extHtml(E):(E.length?extHtml(E):'<p class="empty">조건에 맞는 종목이 없다.</p>');
  };
+ window.cvListR=()=>{try{drawChips();if(document.body.dataset.tab!=='list'||fp==='fav'||fp==='hold')drawRows();}catch(e){}if(window.cvInfo)window.cvInfo();};
  $('rows').addEventListener('toggle',e=>{const d=e.target;if(!d.open||d.dataset.done)return;d.dataset.done=1;detail(d,S.find(x=>x.c===d.dataset.c));},true);
 
  function detail(d,x){
@@ -2074,7 +2084,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const ALL=S.concat(EXL),UMAP=new Map();let UNI=null,uniP=null;const byC=c=>ALL.find(z=>z.c===c)||UMAP.get(c);
  const loadUni=()=>uniP||(uniP=fetch('charts/u/index.json').then(r=>r.ok?r.json():[]).then(a=>{UNI=a.map(([c,n,mk,s,g,sh])=>({c,n,mk,s,g,sh,u:1,ex:1}));UNI.forEach(x=>UMAP.set(x.c,x));return UNI;}).catch(()=>{UNI=[];return UNI;}));
  const shC={},kC={};
- const favSave=()=>{LW('etfdash-fav',[...FAV]);if(window.cvScpR)window.cvScpR();if(window.cvFavPush)window.cvFavPush();};
+ const favSave=()=>{LW('etfdash-fav',[...FAV]);if(window.cvListR)window.cvListR();if(window.cvScpR)window.cvScpR();if(window.cvFavPush)window.cvFavPush();};
  const TV3='#f08c00',TV5='#c2185b',RV2=2,RV3=3,rvAt=i=>{const a=I.vma&&I.vma[i-1];return i>0&&a>0&&B[i]?B[i][5]/a:0;};
  const UP='#e0262f',DN='#1d5fd8',GRID='rgba(17,24,39,.07)',AX='#374151',BG='#ffffff';
  const MA=[['vw','VWMA 20','#0f766e'],['5','MA 5','#e5197e'],['10','MA 10','#1d4ed8'],['20','MA 20','#111827'],['60','MA 60','#16a34a'],['120','MA 120','#1d4ed8'],['200','MA 200','#dc2626']];
@@ -3150,7 +3160,8 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   window.cvFavSet=a=>{if(sdb||!Array.isArray(a))return;a=a.map(String);if(JSON.stringify([...FAV])===JSON.stringify(a))return;FAV.clear();a.forEach(c=>FAV.add(c));LW('etfdash-fav',a);refresh();try{drawAll();}catch(e){}if(window.cvInfo)window.cvInfo();if(window.cvScpR)window.cvScpR();if(a.some(c=>!byC(c)))loadUni().then(()=>{refresh();if(window.cvInfo)window.cvInfo();});};
   window.cvFavPush=()=>{if(!sdb){if(window.cvFavPushW)window.cvFavPushW([...FAV]);return;}if(!canW||!fReady)return;const a=[...FAV],j=JSON.stringify(a);if(j===favSyn)return;favSyn=j;wr(sdb.doc('shared/fav').set({codes:a,at:Date.now()}));};
   let uid=null,hReady=false,hSyn={};
-  window.cvHoldPush=()=>{if(!sdb||!uid||!hReady)return;const H=window.cvHOLD||{};Object.keys(Object.assign({},hSyn,H)).forEach(c=>{const v=H[c],j=v?JSON.stringify(v):'';if((hSyn[c]||'')===j)return;hSyn[c]=j;const ref=sdb.doc('data/users/'+uid+'/'+sid(c));(v?ref.set({c,p:+v.p,q:v.q?+v.q:null,n:String(v.n||''),d:String(v.d||''),at:Date.now()}):ref.delete()).catch(()=>{toast('보유 종목을 서버에 못 넣어 이 기기에만 저장돼요');});});};
+  window.cvHoldSet=M=>{if(sdb||!M||typeof M!=='object')return;if(JSON.stringify(M)===JSON.stringify(window.cvHOLD||{}))return;window.cvHOLD=M;try{localStorage.setItem('etfdash-hold',JSON.stringify(M));}catch(e){}refresh();try{drawAll();}catch(e){}if(window.cvInfo)window.cvInfo();if(Object.keys(M).some(c=>!byC(c)))loadUni().then(()=>{refresh();if(window.cvInfo)window.cvInfo();});};
+  window.cvHoldPush=()=>{if(!sdb){if(window.cvHoldPushW)window.cvHoldPushW(window.cvHOLD||{});return;}if(!uid||!hReady)return;const H=window.cvHOLD||{};Object.keys(Object.assign({},hSyn,H)).forEach(c=>{const v=H[c],j=v?JSON.stringify(v):'';if((hSyn[c]||'')===j)return;hSyn[c]=j;const ref=sdb.doc('data/users/'+uid+'/'+sid(c));(v?ref.set({c,p:+v.p,q:v.q?+v.q:null,n:String(v.n||''),d:String(v.d||''),at:Date.now()}):ref.delete()).catch(()=>{toast('보유 종목을 서버에 못 넣어 이 기기에만 저장돼요');});});};
   const holdSync=async()=>{let u=null;try{u=window.claude&&window.claude.use?await window.claude.use('user'):null;}catch(e){u=null;}if(!u){window.cvAuth={signed:false};if(window.cvMkStat)window.cvMkStat();return;}let cw=null;try{cw=await u.can('data.write');}catch(e){cw=null;}window.cvAuth={signed:true,cw};if(cw===false)canW=false;if(window.cvMkStat)window.cvMkStat();if(!sdb)return;try{uid=await u.id();}catch(e){uid=null;}if(!uid)return;
    try{sdb.collection('data/users/'+uid).onSnapshot(qs=>{const fc=!!(qs.metadata&&qs.metadata.fromCache);if(fc&&!qs.docs.length)return;
      const M={};qs.docs.forEach(sn=>{const v=sn.data();if(v&&v.c&&+v.p>0)M[String(v.c)]={p:+v.p,q:v.q?+v.q:null,n:String(v.n||''),d:String(v.d||'')};});

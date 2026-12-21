@@ -250,6 +250,31 @@ window.cvFavPushW = async codes => {
   favBusy = false;
 };
 
+/* ---- 보유 종목 (연결 키가 있는 기기끼리만 공통) ---- */
+let holdAt = 0, holdLast = null, holdBusy = false;
+async function holdPull() {
+  const w = getW(), k = favKey(); if (!w || !k || inClaude() || holdBusy || document.hidden || !window.cvHoldSet) return;
+  try {
+    const r = await fetch(w + '/hold', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k }) }); const j = await r.json();
+    if (!r.ok || j.nokv) return;
+    if (j.hold == null) { const H = window.cvHOLD || {}; if (Object.keys(H).length) window.cvHoldPushW(H); return; } // 서버가 비어 있으면 이 기기 보유를 처음 목록으로 올림
+    if ((j.at || 0) >= holdAt) { holdAt = j.at || 0; holdLast = JSON.stringify(j.hold); window.cvHoldSet(j.hold); }
+  } catch (e) {}
+}
+window.cvHoldPushW = async H => {
+  const w = getW(); if (!w || inClaude()) return;
+  const j0 = JSON.stringify(H); if (j0 === holdLast) return;
+  const k = favKey(); if (!k) { ftoast('이 기기는 연결 전이라 보유 종목이 이 기기에만 저장돼요. 연결 링크를 한 번 열어 주세요.'); return; }
+  holdBusy = true;
+  try {
+    const p = await fetch(w + '/hold', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k, hold: H }) }); const j = await p.json();
+    if (p.ok && j.ok) { holdAt = j.at; holdLast = JSON.stringify(j.hold); }
+    else if (j.err === 'key') ftoast('연결 키가 맞지 않아 보유 종목이 이 기기에만 저장됐어요.');
+    else ftoast('보유 종목 공통 저장에 실패했어요. 잠시 뒤 다시 해 주세요.');
+  } catch (e) { ftoast('보유 종목 공통 저장에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
+  holdBusy = false;
+};
+
 let krTimer = null;
 function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, getK() ? 2000 : 5000); }
 function start() {
@@ -257,6 +282,7 @@ function start() {
   restartKR(); pollUS(); pollCR();
   setInterval(pollUS, 5000); setInterval(pollCR, 5000); setInterval(badge, 5000);
   favPull(); setTimeout(favPull, 2500); setInterval(favPull, 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollKR(); pollUS(); pollCR(); favPull(); } });
+  setTimeout(holdPull, 1500); setTimeout(holdPull, 4000); setInterval(holdPull, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollKR(); pollUS(); pollCR(); favPull(); holdPull(); } });
 }
 }

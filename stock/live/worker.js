@@ -3,6 +3,7 @@
 // 사용: https://<내 워커 주소>/q?codes=005930,000660&idx=1   (시세)
 //       https://<내 워커 주소>/m?code=005930                  (분봉 1·5·15·60분, 최근 약 7거래일)
 //       https://<내 워커 주소>/fav                            (공통 관심 종목: 읽기 누구나, 바꾸기는 연결 키 필요)
+//       https://<내 워커 주소>/hold  (POST)                   (보유 종목: 읽기·바꾸기 모두 연결 키 필요)
 // 공통 관심 종목을 쓰려면 워커 설정 → 바인딩(Bindings)에 KV 이름공간을 변수 이름 DB 로 연결한다.
 const FAV_HASH = '5fa26c0d1370ffedcfa6a36a1ad139b8afa23d74d71d0efafbc7a02841f74eac'; // 연결 키의 SHA-256 (키 자체는 코드에 없음)
 const FAV_SEED = ['011210','007310','042660','077970','003670','055550','005490','161390','009540','005930','064350','437730','097230','108490','LMT','272210','018290','266420','185750','105840','108320','INTC','097950','004170','011790','034020','066970','293490','329180','302440'];
@@ -19,6 +20,7 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === '/m') return minutes(u, cors);
     if (u.pathname === '/fav') return fav(req, env || {}, cors);
+    if (u.pathname === '/hold') return hold(req, env || {}, cors);
     if (u.pathname !== '/q') return new Response(JSON.stringify({ ok: true, m: 1, fav: env && env.DB ? 1 : 0, use: '/q?codes=005930,000660&idx=1' }), { headers: cors });
     const codes = [...new Set((u.searchParams.get('codes') || '').split(',').map(s => s.trim()).filter(c => /^[0-9A-Z]{6}$/.test(c)))].slice(0, 300);
     const H = { 'User-Agent': 'Mozilla/5.0' };
@@ -72,12 +74,37 @@ async function fav(req, env, cors) {
   if (!env.DB) return out({ nokv: 1, codes: FAV_SEED, at: 0 });
   if (req.method === 'GET') { const v = await env.DB.get('fav', { type: 'json' }); return out(v && Array.isArray(v.codes) ? v : { codes: FAV_SEED, at: 0 }); }
   if (req.method !== 'POST') return out({ err: 'method' }, 405);
-  let b = null; try { b = JSON.parse(await req.text()); } catch (e) {}
-  if (!b || typeof b.key !== 'string') return out({ err: 'key' }, 403);
-  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b.key)))].map(x => x.toString(16).padStart(2, '0')).join('');
-  if (h !== FAV_HASH) return out({ err: 'key' }, 403);
+  const b = await keyed(req); if (!b) return out({ err: 'key' }, 403);
   const codes = [...new Set((Array.isArray(b.codes) ? b.codes : []).map(String).filter(c => /^[A-Za-z0-9:._-]{1,20}$/.test(c)))].slice(0, 500);
   const v = { codes, at: Date.now() };
   await env.DB.put('fav', JSON.stringify(v));
   return out(Object.assign({ ok: 1 }, v));
+}
+
+// 연결 키 확인: 맞으면 요청 본문(JSON)을, 틀리면 null
+async function keyed(req) {
+  let b = null; try { b = JSON.parse(await req.text()); } catch (e) {}
+  if (!b || typeof b.key !== 'string') return null;
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b.key)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  return h === FAV_HASH ? b : null;
+}
+
+// 보유 종목: { 종목코드: { p 진입가, q 수량, n 메모, d 날짜 } } — 연결 키가 있어야 읽고 쓴다
+async function hold(req, env, cors) {
+  const out = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: cors });
+  if (!env.DB) return out({ nokv: 1 });
+  if (req.method !== 'POST') return out({ err: 'method' }, 405);
+  const b = await keyed(req); if (!b) return out({ err: 'key' }, 403);
+  if (b.hold && typeof b.hold === 'object' && !Array.isArray(b.hold)) {
+    const H = {};
+    for (const [c, v] of Object.entries(b.hold).slice(0, 500)) {
+      if (!/^[A-Za-z0-9:._-]{1,20}$/.test(c) || !v || !(+v.p > 0)) continue;
+      H[c] = { p: +v.p, q: +v.q > 0 ? +v.q : null, n: String(v.n || '').slice(0, 200), d: String(v.d || '').slice(0, 20) };
+    }
+    const v = { hold: H, at: Date.now() };
+    await env.DB.put('hold', JSON.stringify(v));
+    return out(Object.assign({ ok: 1 }, v));
+  }
+  const v = await env.DB.get('hold', { type: 'json' });
+  return out(v && v.hold ? v : { hold: null, at: 0 });
 }
