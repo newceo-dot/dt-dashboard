@@ -2693,7 +2693,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  /* ---------- 불러오기 ---------- */
  const showMsg=t=>{$('cvMsg').hidden=!t;$('cvMsg').textContent=t||'';};
  const loadD=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
- const loadM=async c=>{if(mcache[c])return mcache[c];const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return mcache[c]=await r.json();};
+ const loadM=async c=>{if(mcache[c])return mcache[c];const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);{const M=await r.json();if(pendMin[c]){try{applyMin(M,pendMin[c]);}catch(e){}delete pendMin[c];}return mcache[c]=M;}};
  let token=0;
  const setBars=()=>{B=build();calc();resetView();tbState();showMsg(B.length?'':'이 주기의 데이터가 없다.');fit();draw();fibPanel();selBar();if(window.cvChkRun)window.cvChkRun();};
  const refresh=async()=>{if(!cur)return;const c=cur.c,my=++token;if(!cache[c]||(intra(CV.tf)&&!mcache[c])){B=[];showMsg('불러오는 중…');draw();}
@@ -2714,6 +2714,12 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const M=mcache[cur.c];if(M){[['a',1],['b',5],['f',15],['h',60]].forEach(([s,st])=>{const a=M[s];if(!a||!a.length)return;const hm=Math.floor(k.hm/st)*st,key=k.d*10000+Math.floor(hm/60)*100+hm%60,b=a[a.length-1];
    if(b[0]===key){b[2]=Math.max(b[2],p);b[3]=Math.min(b[3],p);b[4]=p;}else if(key>b[0])a.push([key,p,p,p,p,0]);});}
   const n0=B.length,atEnd=view.end>=n0-1.5;B=build();calc();if(B.length>n0&&atEnd)view.end+=B.length-n0;draw();}catch(e){}};
+ /* 키움 중계기의 오늘 1분봉을 분봉 데이터에 합치기 (live.js가 부름) */
+ const pendMin={};
+ const mergeSer=(a,rows)=>{if(!rows.length)return a||[];const k0=rows[0][0];return (a||[]).filter(x=>x[0]<k0).concat(rows);};
+ const aggMin=(rows,st)=>{const m=new Map();for(const r of rows){const hm=Math.floor(r[0]%10000/100)*60+r[0]%100,f=Math.floor(hm/st)*st,key=Math.floor(r[0]/10000)*10000+Math.floor(f/60)*100+f%60,b=m.get(key);if(!b)m.set(key,[key,r[1],r[2],r[3],r[4],r[5]]);else{b[2]=Math.max(b[2],r[2]);b[3]=Math.min(b[3],r[3]);b[4]=r[4];b[5]+=r[5];}}return [...m.values()];};
+ const applyMin=(M,rows)=>{M.a=mergeSer(M.a,rows);[['b',5],['f',15],['h',60]].forEach(([s,st])=>{M[s]=mergeSer(M[s],aggMin(rows,st));});};
+ window.cvMergeMin=(c,rows)=>{try{if(!rows||!rows.length)return;const M=mcache[c];if(!M){pendMin[c]=rows;return;}applyMin(M,rows);if(cur&&cur.c===c&&intra(CV.tf)){const n0=B.length,atEnd=view.end>=n0-1.5;B=build();calc();if(B.length>n0&&atEnd)view.end+=B.length-n0;draw();}}catch(e){}};
  const open=c=>{const x=byC(c);if(!x)return;cur=x;sel=null;draft=null;tmpMs=null;LW('etfdash-cvcur',c);head();drawList();refresh();};
  /* ---------- 전체 검색·목록 버튼 ---------- */
  const SCP=[['combo','종합 추천'],['hold','보유 💼'],['eb','진입 근거'],['crit','내 기준'],['fb','외국인 매수 20일'],['fb5','외국인 매수 5일'],['all','전체 주식'],['fav','관심 ★'],['rbs','반등 추천'],['bap','정배열 눌림'],['list','종목 탭 목록'],['idx','지수'],['cr','코인']];

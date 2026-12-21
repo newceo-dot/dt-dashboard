@@ -6,9 +6,13 @@
 const LIVE = window.DTLIVE = {};
 const RAW = 'https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-live/live.json';
 const API = 'https://api.github.com/repos/newceo-dot/dt-dashboard/contents/live.json?ref=stock-live';
-const WK = 'etfdash-worker';
+const WK = 'etfdash-worker', KWK = 'etfdash-kiwoom', KWURL = 'http://127.0.0.1:8790';
+try { const qk = new URLSearchParams(location.search).get('kiwoom'); if (qk === '1') localStorage.setItem(KWK, '1'); if (qk === '0') localStorage.removeItem(KWK); } catch (e) {}
+const getK = () => { try { return localStorage.getItem(KWK) === '1'; } catch (e) { return false; } };
+const krSession = () => { const P = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])); const hm = +P.hour * 60 + +P.minute; return !/Sat|Sun/.test(P.weekday) && hm >= 539 && hm <= 931; };
+const tfetch = (u, ms) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(u, { cache: 'no-store', signal: c.signal }).finally(() => clearTimeout(t)); };
 const getW = () => { try { return (localStorage.getItem(WK) || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; } };
-const ST = { kr: '', krT: 0, us: 0, cr: 0 };
+const ST = { kr: '', krT: 0, us: 0, cr: 0, kwFail: 0, kwT: 0 };
 const HLMAP = { 'X:NQ': 'XYZ100', 'X:NDX': 'XYZ100', 'X:SPX': 'SP500', 'X:GOLD': 'GOLD', 'X:WTI': 'CL' };
 const IXK = { 'X:NQ': 'nq', 'X:SPX': 'spx', 'X:KOSPI': 'kospi', 'X:KOSDAQ': 'kosdaq', 'X:GOLD': 'gold', 'X:WTI': 'oil' };
 let D = null, HL = new Set(), coins = [];
@@ -56,14 +60,32 @@ async function naverKR() {
   }
   return out;
 }
+/* 키움 오늘 1분봉을 차트에 합치기 (5초마다, 보고 있는 국내 종목만) */
+async function kwMin(cur) {
+  if (!cur || !/^[0-9]{6}$/.test(cur) || !window.cvMergeMin || Date.now() - (ST.mT || 0) < 5000) return;
+  ST.mT = Date.now();
+  try { const r = await tfetch(KWURL + '/m?code=' + cur, 5000); const j = await r.json(); if (r.ok && j.a && j.a.length) window.cvMergeMin(cur, j.a); } catch (e) {}
+}
 let krBusy = false;
 async function pollKR() {
   if (krBusy || document.hidden) return; krBusy = true;
   try {
     const w = getW();
-    let nv = null;
-    if (nvFail < 3 || Math.random() < 0.1) { try { nv = await naverKR(); nvFail = 0; } catch (e) { nvFail++; } }
-    if (nv && takeKR(nv)) ST.kr = 'naver';
+    let nv = null, kwOk = false;
+    // 1순위: 내 컴퓨터의 키움 중계기 (켜 둔 경우, 정규장 시간)
+    if (getK() && krSession() && (ST.kwFail < 3 || Date.now() - ST.kwT > 30e3)) {
+      try {
+        const codes = krCodes(), cur = window.cvCur && window.cvCur();
+        if (cur && /^[0-9A-Z]{6}$/.test(cur) && !codes.includes(cur)) codes.push(cur);
+        const r = await tfetch(KWURL + '/q?idx=1&codes=' + codes.join(','), 4000);
+        const j = await r.json();
+        if (r.ok && takeKR(j)) { kwOk = true; ST.kr = 'kiwoom'; ST.kwFail = 0; kwMin(cur); }
+        else throw new Error(j.err || r.status);
+      } catch (e) { ST.kwFail = (ST.kwFail || 0) + 1; ST.kwT = Date.now(); ST.kwErr = String(e.message || e); }
+    }
+    if (!kwOk && (nvFail < 3 || Math.random() < 0.1)) { try { nv = await naverKR(); nvFail = 0; } catch (e) { nvFail++; } }
+    if (kwOk) {}
+    else if (nv && takeKR(nv)) ST.kr = 'naver';
     else if (w) {
       const cur = window.cvCur && window.cvCur();
       const codes = krCodes(); if (cur && /^[0-9A-Z]{6}$/.test(cur) && !codes.includes(cur)) codes.push(cur);
@@ -143,9 +165,9 @@ function badge() {
     b = document.createElement('button'); b.id = 'lvB'; b.type = 'button'; b.setAttribute('aria-label', '실시간 연결 상태와 설정');
     b.addEventListener('click', panel); document.body.appendChild(b);
   }
-  const fast = ST.kr === 'worker' || ST.kr === 'naver', krOk = fast || ST.kr === 'github', fresh = ST.krT && Date.now() - ST.krT < (fast ? 30e3 : 15 * 60e3);
+  const fast = ST.kr === 'worker' || ST.kr === 'naver' || ST.kr === 'kiwoom', krOk = fast || ST.kr === 'github', fresh = ST.krT && Date.now() - ST.krT < (fast ? 30e3 : 15 * 60e3);
   const cls = fast && fresh ? '' : krOk ? 'w' : 'x';
-  b.innerHTML = `<i class="${cls}"></i>실시간 · 국내 ${ST.kr === 'naver' ? '5초' : ST.kr === 'worker' ? '3초' : ST.kr === 'github' ? '5분' : '연결 전'}${ST.krT ? ' (' + ago(ST.krT) + ')' : ''} · 미국 ${ST.us ? '5초' : '—'}`;
+  b.innerHTML = `<i class="${cls}"></i>실시간 · 국내 ${ST.kr === 'kiwoom' ? '키움 2초' : ST.kr === 'naver' ? '5초' : ST.kr === 'worker' ? '3초' : ST.kr === 'github' ? '5분' : '연결 전'}${ST.krT ? ' (' + ago(ST.krT) + ')' : ''} · 미국 ${ST.us ? '5초' : '—'}`;
 }
 async function panel() {
   let p = document.getElementById('lvP'); if (p) { p.remove(); return; }
@@ -153,7 +175,9 @@ async function panel() {
   const w = getW();
   p.innerHTML = `<h3>실시간 연동</h3>
 <p><b>미국 주식·지수·금·유가</b>: 하이퍼리퀴드 24시간 시세로 5초마다 바뀌어요. 미국 정규장 밖에는 24시간 선물 가격이라 실제 종가와 조금 다를 수 있어요(차트 봉은 정규장에만 고침).<br>
-<b>국내 주식·ETF</b>: 지금은 <b>${ST.kr === 'naver' ? '네이버 증권 공개 시세로 5초마다' : ST.kr === 'worker' ? '내 중계 서버로 3초마다' : '깃허브 자동 갱신으로 5분마다'}</b> 바뀌어요. 정규장 밖(08:00~08:50, 15:30~20:00)에는 넥스트레이드(NXT) 가격이에요.<br>
+<b>국내 주식·ETF</b>: 지금은 <b>${ST.kr === 'kiwoom' ? '키움증권 시세로 2초마다(오늘 1분봉 포함)' : ST.kr === 'naver' ? '네이버 증권 공개 시세로 5초마다' : ST.kr === 'worker' ? '내 중계 서버로 3초마다' : '깃허브 자동 갱신으로 5분마다'}</b> 바뀌어요. 정규장 밖(08:00~08:50, 15:30~20:00)에는 넥스트레이드(NXT) 가격이에요.<br>
+<div id="lvK"><b>키움 연결 (내 컴퓨터)</b><br><small>키움자동매매 폴더의 <b>3_키움시세중계.bat</b>를 켜 두면 국내 시세가 키움에서 2초마다 오고, 차트에 오늘 1분봉이 실시간으로 채워져요. 이 컴퓨터의 이 브라우저에서만 적용돼요. 브라우저가 「로컬 네트워크 접근」을 물으면 허용하세요.</small><br>
+<button type="button" class="p" id="lvKon">${getK() ? '키움 연결 끄기' : '키움 연결 켜기'}</button> <span id="lvKs"><small>${getK() ? (ST.kr === 'kiwoom' ? '연결됨' : '중계기 확인 중… ' + (ST.kwErr ? '(' + ST.kwErr + ')' : '')) : '꺼짐'}</small></span></div>
 <small>아래는 <b>선택</b>이에요. 네이버 시세가 막힐 때를 대비한 예비 중계 서버예요. 안 만들어도 돼요.</small></p>
 <ol><li><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">클라우드플레어</a>에 무료 가입</li>
 <li>왼쪽 메뉴 <b>Workers &amp; Pages → Create → Create Worker</b> → 이름 정하고 <b>Deploy</b></li>
@@ -168,6 +192,15 @@ async function panel() {
   p.querySelector('#lvCode').textContent = code || '코드를 불러오지 못했어요.';
   p.querySelector('#lvCp').onclick = () => navigator.clipboard.writeText(code).then(() => msg('복사했어요. 클라우드플레어 코드 칸에 붙여 넣으세요.'), () => msg('복사가 막혔어요. 위 코드를 길게 눌러 직접 복사하세요.'));
   p.querySelector('#lvX').onclick = () => p.remove();
+  p.querySelector('#lvKon').onclick = async () => {
+    const ks = p.querySelector('#lvKs');
+    if (getK()) { try { localStorage.removeItem(KWK); } catch (e) {} ST.kr = ''; ks.innerHTML = '<small>껐어요. 네이버 시세(5초)로 돌아가요.</small>'; p.querySelector('#lvKon').textContent = '키움 연결 켜기'; restartKR(); return; }
+    ks.innerHTML = '<small>중계기 확인 중…</small>';
+    try { const r = await tfetch(KWURL + '/ping', 3000); const j = await r.json(); if (!j.ok) throw 0;
+      localStorage.setItem(KWK, '1'); ST.kwFail = 0; p.querySelector('#lvKon').textContent = '키움 연결 끄기';
+      ks.innerHTML = `<small>연결됐어요 (키움 ${j.mode === 'real' ? '실전' : '모의'} 서버). ${krSession() ? '' : '정규장(09:00~15:30)에만 키움 시세를 써요.'}</small>`; restartKR();
+    } catch (e) { ks.innerHTML = '<small>중계기가 안 켜져 있어요. 3_키움시세중계.bat를 먼저 실행하세요.</small>'; }
+  };
   const msg = t => { p.querySelector('#lvM').textContent = t; };
   const test = async u => { try { const r = await fetch(u.replace(/\/+$/, '') + '/q?idx=1&codes=005930', { cache: 'no-store' }); const j = await r.json(); return j.kr && j.kr['005930'] ? j.kr['005930'][0] : null; } catch (e) { return null; } };
   p.querySelector('#lvT').onclick = async () => { const u = p.querySelector('#lvW').value.trim(); if (!u) return msg('주소를 넣어 주세요.'); msg('시험 중…'); const v = await test(u); msg(v ? `연결됐어요. 삼성전자 ${v.toLocaleString()}원` : '연결이 안 돼요. 주소와 코드를 다시 확인하세요.'); };
@@ -175,7 +208,7 @@ async function panel() {
 }
 
 let krTimer = null;
-function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, 5000); }
+function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, getK() ? 2000 : 5000); }
 function start() {
   coins = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'AVAX', 'DOGE'];
   restartKR(); pollUS(); pollCR();
