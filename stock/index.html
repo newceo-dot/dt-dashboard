@@ -2483,7 +2483,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const tbState=()=>{$('cvLog').setAttribute('aria-pressed',!!CV.log);$('cvAuto').setAttribute('aria-pressed',auto);box.style.setProperty('--k',panesOn().length);};
  $('cvTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;setTf(b.dataset.tf);});
  $('cvTf').addEventListener('change',e=>{if(e.target.id==='cvTfM'&&e.target.value)setTf(e.target.value);});
- const setTf=tf=>{if(cur&&cur.u&&intra(tf)&&!kwMinOk(cur)){showMsg('분봉은 주요 종목(약 250개)만 있다. 이 종목은 일·주·월·년봉으로 본다.');setTimeout(()=>{if(B.length)showMsg('');},1800);return;}CV.tf=tf;cvSave();drawTb();refresh();};
+ const setTf=tf=>{if(cur&&cur.u&&intra(tf)&&!kwMinOk(cur)){showMsg('이 종목 분봉은 키움 연결이나 내 중계 서버가 있을 때 나와요. 왼쪽 아래 「실시간」을 눌러 설정하세요.');setTimeout(()=>{if(B.length)showMsg('');},1800);return;}CV.tf=tf;cvSave();drawTb();refresh();};
  $('cvType').addEventListener('change',e=>{CV.type=e.target.value;cvSave();calc();draw();});
  $('cvLog').addEventListener('click',()=>{CV.log=CV.log?0:1;cvSave();auto=true;man=null;tbState();draw();});
  $('cvAuto').addEventListener('click',()=>{auto=true;man=null;tbState();draw();});

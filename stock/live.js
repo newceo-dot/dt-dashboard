@@ -7,11 +7,13 @@ const LIVE = window.DTLIVE = {};
 const RAW = 'https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-live/live.json';
 const API = 'https://api.github.com/repos/newceo-dot/dt-dashboard/contents/live.json?ref=stock-live';
 const WK = 'etfdash-worker', KWK = 'etfdash-kiwoom', KWURL = 'http://127.0.0.1:8790';
+const DEFW = '';   // 기본 중계 서버(클라우드플레어 워커) 주소: 넣어 두면 모든 기기가 자동으로 쓴다
+try { const qw = new URLSearchParams(location.search).get('worker'); if (qw && /^https:\/\//.test(qw)) localStorage.setItem(WK, qw); } catch (e) {}
 try { const qk = new URLSearchParams(location.search).get('kiwoom'); if (qk === '1') localStorage.setItem(KWK, '1'); if (qk === '0') localStorage.removeItem(KWK); } catch (e) {}
 const getK = () => { try { return localStorage.getItem(KWK) === '1'; } catch (e) { return false; } };
 const krSession = () => { const P = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])); const hm = +P.hour * 60 + +P.minute; return !/Sat|Sun/.test(P.weekday) && hm >= 539 && hm <= 931; };
 const tfetch = (u, ms) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(u, { cache: 'no-store', signal: c.signal }).finally(() => clearTimeout(t)); };
-const getW = () => { try { return (localStorage.getItem(WK) || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; } };
+const getW = () => { let v = ''; try { v = localStorage.getItem(WK); } catch (e) {} return (v == null ? DEFW : v).trim().replace(/\/+$/, ''); };
 const ST = { kr: '', krT: 0, us: 0, cr: 0, kwFail: 0, kwT: 0 };
 const HLMAP = { 'X:NQ': 'XYZ100', 'X:NDX': 'XYZ100', 'X:SPX': 'SP500', 'X:GOLD': 'GOLD', 'X:WTI': 'CL' };
 const IXK = { 'X:NQ': 'nq', 'X:SPX': 'spx', 'X:KOSPI': 'kospi', 'X:KOSDAQ': 'kosdaq', 'X:GOLD': 'gold', 'X:WTI': 'oil' };
@@ -60,15 +62,23 @@ async function naverKR() {
   }
   return out;
 }
-/* 키움 오늘 1분봉을 차트에 합치기 (5초마다, 보고 있는 국내 종목만) */
+/* 분봉 받는 곳: 키움 중계기(이 컴퓨터) → 내 중계 서버(클라우드플레어, 모든 기기) */
+const kwLive = () => getK() && (ST.kwFail || 0) < 3;
+const minURL = () => kwLive() ? KWURL : (getW() && (ST.wmFail || 0) < 3 ? getW() : '');
+/* 보고 있는 국내 종목의 최근 분봉을 차트에 합치기 (키움 5초, 중계 서버 10초마다) */
 async function kwMin(cur) {
-  if (!cur || !/^[0-9]{6}$/.test(cur) || !window.cvMergeMin || Date.now() - (ST.mT || 0) < 5000) return;
+  const base = minURL(), gap = base === KWURL ? 5000 : 10000;
+  if (!base || !cur || !/^[0-9]{6}$/.test(cur) || !window.cvMergeMin || Date.now() - (ST.mT || 0) < gap) return;
   ST.mT = Date.now();
-  try { const r = await tfetch(KWURL + '/m?code=' + cur, 8000); const j = await r.json(); if (r.ok && j.a && j.a.length) window.cvMergeMin(cur, j); } catch (e) {}
+  try { const r = await tfetch(base + '/m?code=' + cur, 8000); const j = await r.json(); if (r.ok && j.a && j.a.length) window.cvMergeMin(cur, j); } catch (e) {}
 }
-// 차트가 분봉 파일이 없는 국내 종목도 키움에서 바로 받게 (중계기가 켜져 있을 때만)
-window.cvKwOn = () => getK() && (ST.kwFail || 0) < 3;
-window.cvKiwoomMin = async c => { const r = await tfetch(KWURL + '/m?code=' + c, 15000); if (!r.ok) return null; ST.mT = Date.now(); return r.json(); };
+// 차트가 분봉 파일이 없는 국내 종목도 바로 받게 (키움 중계기나 내 중계 서버가 있을 때)
+window.cvKwOn = () => !!minURL();
+window.cvKiwoomMin = async c => {
+  const base = minURL(); if (!base) return null;
+  try { const r = await tfetch(base + '/m?code=' + c, 15000); if (!r.ok) throw new Error(r.status); ST.mT = Date.now(); if (base !== KWURL) ST.wmFail = 0; return r.json(); }
+  catch (e) { if (base !== KWURL) ST.wmFail = (ST.wmFail || 0) + 1; else { ST.kwFail = (ST.kwFail || 0) + 1; ST.kwT = Date.now(); } throw e; }
+};
 let krBusy = false;
 async function pollKR() {
   if (krBusy || document.hidden) return; krBusy = true;
@@ -88,12 +98,12 @@ async function pollKR() {
     }
     if (!kwOk && (nvFail < 3 || Math.random() < 0.1)) { try { nv = await naverKR(); nvFail = 0; } catch (e) { nvFail++; } }
     if (kwOk) {}
-    else if (nv && takeKR(nv)) ST.kr = 'naver';
+    else if (nv && takeKR(nv)) { ST.kr = 'naver'; if (krSession()) kwMin(window.cvCur && window.cvCur()); }
     else if (w) {
       const cur = window.cvCur && window.cvCur();
       const codes = krCodes(); if (cur && /^[0-9A-Z]{6}$/.test(cur) && !codes.includes(cur)) codes.push(cur);
       const r = await fetch(w + '/q?idx=1&codes=' + codes.join(','), { cache: 'no-store' });
-      if (takeKR(await r.json())) ST.kr = 'worker';
+      if (takeKR(await r.json())) { ST.kr = 'worker'; if (krSession()) kwMin(cur); }
     } else {
       let j = null;
       try { const r = await fetch(RAW + '?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' }); if (r.ok) j = await r.json(); } catch (e) {}
@@ -181,7 +191,7 @@ async function panel() {
 <b>국내 주식·ETF</b>: 지금은 <b>${ST.kr === 'kiwoom' ? '키움증권 시세로 2초마다(오늘 1분봉 포함)' : ST.kr === 'naver' ? '네이버 증권 공개 시세로 5초마다' : ST.kr === 'worker' ? '내 중계 서버로 3초마다' : '깃허브 자동 갱신으로 5분마다'}</b> 바뀌어요. 정규장 밖(08:00~08:50, 15:30~20:00)에는 넥스트레이드(NXT) 가격이에요.<br>
 <div id="lvK"><b>키움 연결 (내 컴퓨터)</b><br><small>키움자동매매 폴더의 <b>3_키움시세중계.bat</b>를 켜 두면 국내 시세가 키움에서 2초마다 오고, 차트에 오늘 1분봉이 실시간으로 채워져요. 이 컴퓨터의 이 브라우저에서만 적용돼요. 브라우저가 「로컬 네트워크 접근」을 물으면 허용하세요.</small><br>
 <button type="button" class="p" id="lvKon">${getK() ? '키움 연결 끄기' : '키움 연결 켜기'}</button> <span id="lvKs"><small>${getK() ? (ST.kr === 'kiwoom' ? '연결됨' : '중계기 확인 중… ' + (ST.kwErr ? '(' + ST.kwErr + ')' : '')) : '꺼짐'}</small></span></div>
-<small>아래는 <b>선택</b>이에요. 네이버 시세가 막힐 때를 대비한 예비 중계 서버예요. 안 만들어도 돼요.</small></p>
+<b>내 중계 서버 (모든 기기)</b><br><small>클라우드플레어 무료 중계 서버를 만들어 두면 <b>휴대폰·다른 컴퓨터에서도 모든 국내 종목의 분봉</b>(1·5·15분·1시간, 최근 약 7거래일)이 나오고 실시간으로 채워져요. 네이버 시세가 막힐 때 예비 시세로도 써요. ${getW() ? '<b>지금 연결돼 있어요.</b>' : ''}</small></p>
 <ol><li><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">클라우드플레어</a>에 무료 가입</li>
 <li>왼쪽 메뉴 <b>Workers &amp; Pages → Create → Create Worker</b> → 이름 정하고 <b>Deploy</b></li>
 <li><b>Edit code</b>를 눌러 있던 코드를 지우고 아래 코드를 붙여 넣은 뒤 <b>Deploy</b></li>
@@ -207,7 +217,7 @@ async function panel() {
   const msg = t => { p.querySelector('#lvM').textContent = t; };
   const test = async u => { try { const r = await fetch(u.replace(/\/+$/, '') + '/q?idx=1&codes=005930', { cache: 'no-store' }); const j = await r.json(); return j.kr && j.kr['005930'] ? j.kr['005930'][0] : null; } catch (e) { return null; } };
   p.querySelector('#lvT').onclick = async () => { const u = p.querySelector('#lvW').value.trim(); if (!u) return msg('주소를 넣어 주세요.'); msg('시험 중…'); const v = await test(u); msg(v ? `연결됐어요. 삼성전자 ${v.toLocaleString()}원` : '연결이 안 돼요. 주소와 코드를 다시 확인하세요.'); };
-  p.querySelector('#lvS').onclick = async () => { const u = p.querySelector('#lvW').value.trim(); if (u && !/^https:\/\//.test(u)) return msg('https:// 로 시작하는 주소를 넣어 주세요.'); if (u) { msg('시험 중…'); const v = await test(u); if (!v) return msg('연결이 안 돼서 저장하지 않았어요.'); } try { localStorage.setItem(WK, u); } catch (e) {} ST.kr = ''; ST.krT = 0; msg(u ? '저장했어요. 이제 3초마다 바뀌어요.' : '지웠어요. 5분 자동 갱신으로 돌아가요.'); restartKR(); };
+  p.querySelector('#lvS').onclick = async () => { const u = p.querySelector('#lvW').value.trim(); if (u && !/^https:\/\//.test(u)) return msg('https:// 로 시작하는 주소를 넣어 주세요.'); if (u) { msg('시험 중…'); const v = await test(u); if (!v) return msg('연결이 안 돼서 저장하지 않았어요.'); } try { localStorage.setItem(WK, u); } catch (e) {} ST.kr = ''; ST.krT = 0; ST.wmFail = 0; msg(u ? '저장했어요. 이제 이 기기에서도 모든 종목 분봉이 나와요.' : '지웠어요.'); restartKR(); };
 }
 
 let krTimer = null;
