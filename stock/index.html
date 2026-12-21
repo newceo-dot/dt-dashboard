@@ -55,6 +55,13 @@ a{color:inherit}
 .rb .pk b{color:var(--ink)}
 .rbs .rb li.off{color:var(--mut);opacity:.6}
 .rbs .rb li b{font-weight:700}
+.rb2 .h strong small{display:inline;margin-top:0;font-size:12px;font-weight:600;color:var(--mut);margin-left:2px}
+.rb2 .h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}
+.rb2 .h2 .px{font-size:15px;font-weight:700}
+.rb2 .h2 .v{font-size:15px;font-weight:700}.rb2 .h2 .v.dn{color:var(--dn)}
+.rb2 small{margin-top:4px}
+.rb2 .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.rb2 .tg i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:6px;background:#fdecef;color:#c81e3a}
 @media(max-width:900px){.reb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.reb{grid-template-columns:minmax(0,1fr)}}
 /* 물어보기 */
@@ -1844,7 +1851,9 @@ function init(D){
  $('bap')&&$('bap').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(window.cvSetScope)window.cvSetScope('bap');goTab('chart');setTimeout(()=>window.cvShow(b.dataset.c),60);});
  window.cvBapList=bapList;
 const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a.rbs.sc||b.rbs.on-a.rbs.on).slice(0,8);
-  $('rbs').innerHTML=L.length?L.map(x=>`<button type="button" class="rb" data-c="${x.c}"><span class="h"><b>${esc(x.n)}</b><strong>${x.rbs.sc.toFixed(1)}</strong></span><small>${x.mk==='US'?'미국 · ':''}${esc(x.s)} · 요소 ${x.rbs.on}/6 · ${x.mk==='US'?fmtU(x.p):fmt(x.p)}</small><ul>${x.rbs.L.map(z=>`<li class="${z[2]>=z[1]/2?'':'off'}"><b>${z[0].replace(/\(.*\)/,'')}</b> ${z[2]}/${z[1]}</li>`).join('')}</ul></button>`).join(''):'<p class="empty">지금 조건에 맞는 종목이 없다.</p>';};
+  const sg=v=>(v>=0?'+':'')+v.toFixed(1)+'%',ma=(x,t)=>{const m=(x.maList||[]).find(z=>z[0]===t);return m?m[2]:null;};
+  $('rbs').innerHTML=L.length?L.map(x=>{const pb=x.hi>0?(x.p/x.hi-1)*100:null,up=x.lo>0?(x.p/x.lo-1)*100:null,m20=ma(x,'20일선'),m60=ma(x,'60일선'),tg=x.rbs.L.filter(z=>z[1]>0&&z[2]>=z[1]).map(z=>z[0].replace(/\(.*\)/,'').trim());
+   return `<button type="button" class="rb rb2" data-c="${x.c}"><span class="h"><b>${esc(x.n)}</b><strong>${Math.round(x.rbs.sc*10)}<small>/100점</small></strong></span><span class="h2"><span class="px">${x.mk==='US'?fmtU(x.p):fmt(x.p)}</span>${pb!=null?`<span class="v dn">고점 ${sg(pb)}</span>`:''}</span><small>${x.mk==='US'?'미국 · ':''}${esc(x.s)}${m20!=null?' · 20일선 '+sg(m20):''}${m60!=null?' · 60일선 '+sg(m60):''}${up!=null?' · 저점 +'+up.toFixed(0)+'%':''}</small>${tg.length?`<span class="tg">${tg.map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}</button>`;}).join(''):'<p class="empty">지금 조건에 맞는 종목이 없다.</p>';};
  $('pickAll').addEventListener('click',()=>{fs='all';st.fs='all';fp='rbs';st.fp='rbs';fl=-1;st.fl=-1;so='rbs';st.so='rbs';$('sort').value='rbs';save();drawAll();goTab('list');});
  $('rbs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;fs='all';st.fs='all';fp='rbs';st.fp='rbs';fl=-1;st.fl=-1;so='rbs';st.so='rbs';$('sort').value='rbs';save();drawAll();goTab('list');const d=document.querySelector(`#rows details[data-c="${CSS.escape(b.dataset.c)}"]`);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}});
  const drawReb=()=>{const L=SS.filter(x=>x.rb!=null).sort((a,b)=>b.rb-a.rb).slice(0,4);
