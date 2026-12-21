@@ -285,6 +285,14 @@ window.cvHoldPushW = async H => {
   holdBusy = false;
 };
 
+/* ---- 매매 신호 올리기 (연결 키가 있는 기기에서 30분마다) ---- */
+let sigT = 0;
+async function sigPush() {
+  const w = getW(), k = favKey(); if (!w || !k || inClaude() || document.hidden || !window.cvSigBuild || Date.now() - sigT < 30 * 60e3) return;
+  sigT = Date.now();
+  try { const s = await window.cvSigBuild(); if (!s || !s.rbs) return; await fetch(w + '/sig', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k, sig: s }) }); ST.sigAt = Date.now(); } catch (e) { sigT = Date.now() - 25 * 60e3; }
+}
+
 let krTimer = null;
 function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, getK() ? 2000 : 5000); }
 function start() {
@@ -293,6 +301,7 @@ function start() {
   setInterval(pollUS, 5000); setInterval(pollCR, 5000); setInterval(badge, 5000);
   favPull(); setTimeout(favPull, 2500); setInterval(favPull, 30000);
   setTimeout(holdPull, 1500); setTimeout(holdPull, 4000); setInterval(holdPull, 30000);
+  setTimeout(sigPush, 20000); setInterval(sigPush, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollKR(); pollUS(); pollCR(); favPull(); holdPull(); } });
 }
 }

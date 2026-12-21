@@ -4,6 +4,7 @@
 //       https://<내 워커 주소>/m?code=005930                  (분봉 1·5·15·60분, 최근 약 7거래일)
 //       https://<내 워커 주소>/fav                            (공통 관심 종목: 읽기 누구나, 바꾸기는 연결 키 필요)
 //       https://<내 워커 주소>/hold  (POST)                   (보유 종목: 사람마다 따로, 읽기·바꾸기 모두 연결 키 필요)
+//       https://<내 워커 주소>/sig                            (매매 신호: 대시보드가 계산해 올리고 자동매매 프로그램이 읽음)
 // 공통 관심 종목을 쓰려면 워커 설정 → 바인딩(Bindings)에 KV 이름공간을 변수 이름 DB 로 연결한다.
 const FAV_HASH = '5fa26c0d1370ffedcfa6a36a1ad139b8afa23d74d71d0efafbc7a02841f74eac'; // 연결 키의 SHA-256 (키 자체는 코드에 없음)
 const FAV_SEED = ['011210','007310','042660','077970','003670','055550','005490','161390','009540','005930','064350','437730','097230','108490','LMT','272210','018290','266420','185750','105840','108320','INTC','097950','004170','011790','034020','066970','293490','329180','302440'];
@@ -21,7 +22,8 @@ export default {
     if (u.pathname === '/m') return minutes(u, cors);
     if (u.pathname === '/fav') return fav(req, env || {}, cors);
     if (u.pathname === '/hold') return hold(req, env || {}, cors);
-    if (u.pathname !== '/q') return new Response(JSON.stringify({ ok: true, v: 3, m: 1, fav: env && env.DB ? 1 : 0, use: '/q?codes=005930,000660&idx=1' }), { headers: cors });
+    if (u.pathname === '/sig') return sig(req, env || {}, cors);
+    if (u.pathname !== '/q') return new Response(JSON.stringify({ ok: true, v: 4, m: 1, fav: env && env.DB ? 1 : 0, use: '/q?codes=005930,000660&idx=1' }), { headers: cors });
     const codes = [...new Set((u.searchParams.get('codes') || '').split(',').map(s => s.trim()).filter(c => /^[0-9A-Z]{6}$/.test(c)))].slice(0, 300);
     const H = { 'User-Agent': 'Mozilla/5.0' };
     const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(/,/g, '')); return isFinite(v) ? v : null; };
@@ -108,4 +110,17 @@ async function hold(req, env, cors) {
   }
   const v = await env.DB.get(K, { type: 'json' });
   return out(v && v.hold ? v : { hold: null, at: 0 });
+}
+
+// 매매 신호: { rbs:[{c,n,sc,p,pb}], eb:{코드:[{p,k,t}]}, names:{코드:이름}, at } — 읽기는 누구나, 올리기는 연결 키
+async function sig(req, env, cors) {
+  const out = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: cors });
+  if (!env.DB) return out({ nokv: 1 });
+  if (req.method === 'GET') { const v = await env.DB.get('sig', { type: 'json' }); return out(v || { at: 0 }); }
+  if (req.method !== 'POST') return out({ err: 'method' }, 405);
+  const b = await keyed(req); if (!b || !b.sig || typeof b.sig !== 'object') return out({ err: 'key' }, 403);
+  const j = JSON.stringify(b.sig); if (j.length > 300000) return out({ err: 'big' }, 413);
+  const v = Object.assign({}, b.sig, { at: Date.now() });
+  await env.DB.put('sig', JSON.stringify(v));
+  return out({ ok: 1, at: v.at });
 }

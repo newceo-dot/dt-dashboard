@@ -2723,6 +2723,12 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  $('cvCrit').addEventListener('change',e=>{const t=e.target;if(t.dataset.b!=null){CR.b[+t.dataset.b]=t.checked?1:0;critChanged();}else if(t.dataset.u!=null){CR.u[+t.dataset.u].off=!t.checked;critChanged();}else if(t.id==='crX'){CR.x=t.checked?1:0;critChanged();}});
  /* ---------- 불러오기 ---------- */
  const showMsg=t=>{$('cvMsg').hidden=!t;$('cvMsg').textContent=t||'';};
+ // 자동매매 프로그램용 신호: 바닥 반등 추천(국내) + 관심 종목 지지 근거 가격 (live.js가 내 중계 서버에 올림)
+ window.cvSigBuild=async()=>{const rbs=S.filter(x=>x.mk==='KR'&&x.rbs&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a.rbs.sc).slice(0,30).map(x=>({c:x.c,n:x.n,sc:Math.round(x.rbs.sc*10),p:x.p,pb:x.hi>0?+((x.p/x.hi-1)*100).toFixed(1):null}));
+  const names={},eb={};S.forEach(x=>{if(x.mk==='KR')names[x.c]=x.n;});
+  const F=[...FAV].filter(c=>/^[0-9]{6}$/.test(c));if(F.some(c=>!byC(c)))try{await loadUni();}catch(e){}
+  for(const c of F){const u=byC(c);if(u&&u.n)names[c]=u.n;try{const J=await loadD(c),d=J&&J.d;const Z=d?ebZones(d):null;if(Z&&Z.L)eb[c]=Z.L.map(z=>({p:Math.round(z.p),k:z.cats.length,t:z.cats.join('·')}));}catch(e){}}
+  return {rbs,eb,names,fav:F};};
  const loadD=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
  const loadM=async c=>{if(mcache[c])return mcache[c];const x0=byC(c);if(x0&&x0.u&&kwMinOk(x0)){try{const d=await window.cvKiwoomMin(c);if(d&&d.a&&d.a.length){const M={c,a:[],b:[],f:[],h:[]};applyMin(M,d);return mcache[c]=M;}}catch(e){}if(x0.u)throw new Error('kiwoom');}const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);{const M=await r.json();if(pendMin[c]){try{applyMin(M,pendMin[c]);}catch(e){}delete pendMin[c];}return mcache[c]=M;}};
  let token=0;
