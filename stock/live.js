@@ -193,6 +193,8 @@ async function panel() {
 <b>국내 주식·ETF</b>: 지금은 <b>${ST.kr === 'kiwoom' ? '키움증권 시세로 2초마다(오늘 1분봉 포함)' : ST.kr === 'naver' ? '네이버 증권 공개 시세로 5초마다' : ST.kr === 'worker' ? '내 중계 서버로 3초마다' : '깃허브 자동 갱신으로 5분마다'}</b> 바뀌어요. 정규장 밖(08:00~08:50, 15:30~20:00)에는 넥스트레이드(NXT) 가격이에요.<br>
 <div id="lvK"><b>키움 연결 (내 컴퓨터)</b><br><small>키움자동매매 폴더의 <b>3_키움시세중계.bat</b>를 켜 두면 국내 시세가 키움에서 2초마다 오고, 차트에 오늘 1분봉이 실시간으로 채워져요. 이 컴퓨터의 이 브라우저에서만 적용돼요. 브라우저가 「로컬 네트워크 접근」을 물으면 허용하세요.</small><br>
 <button type="button" class="p" id="lvKon">${getK() ? '키움 연결 끄기' : '키움 연결 켜기'}</button> <span id="lvKs"><small>${getK() ? (ST.kr === 'kiwoom' ? '연결됨' : '중계기 확인 중… ' + (ST.kwErr ? '(' + ST.kwErr + ')' : '')) : '꺼짐'}</small></span></div>
+${favKey() ? `<div id="lvL"><b>연결 링크</b><br><small>관심 종목은 가족 모두 같이 보고, <b>보유 종목은 사람마다 따로</b> 저장돼요. 이 기기는 <b>${myId() === 'main' ? '주인(나)' : '가족 ' + myId()}</b> 보유를 써요. 링크는 다른 사람에게 보내지 마세요.</small><br>
+<button type="button" id="lvMy">내 다른 기기용 링크 복사</button> <button type="button" id="lvFam">가족용 새 링크 만들기</button><div id="lvLk" style="word-break:break-all;font-size:12px;margin-top:4px"></div></div>` : ''}
 <b>내 중계 서버 (모든 기기)</b><br><small>클라우드플레어 무료 중계 서버를 만들어 두면 <b>휴대폰·다른 컴퓨터에서도 모든 국내 종목의 분봉</b>(1·5·15분·1시간, 최근 약 7거래일)이 나오고 실시간으로 채워져요. 네이버 시세가 막힐 때 예비 시세로도 써요. ${getW() ? '<b>지금 연결돼 있어요.</b>' : ''}</small></p>
 <ol><li><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">클라우드플레어</a>에 무료 가입</li>
 <li>왼쪽 메뉴 <b>Workers &amp; Pages → Create → Create Worker</b> → 이름 정하고 <b>Deploy</b></li>
@@ -207,6 +209,10 @@ async function panel() {
   p.querySelector('#lvCode').textContent = code || '코드를 불러오지 못했어요.';
   p.querySelector('#lvCp').onclick = () => navigator.clipboard.writeText(code).then(() => msg('복사했어요. 클라우드플레어 코드 칸에 붙여 넣으세요.'), () => msg('복사가 막혔어요. 위 코드를 길게 눌러 직접 복사하세요.'));
   p.querySelector('#lvX').onclick = () => p.remove();
+  const lnk = me => location.origin + location.pathname + '?sync=' + encodeURIComponent(favKey()) + (me && me !== 'main' ? '&me=' + me : '');
+  const cpL = (u, t) => { const box = p.querySelector('#lvLk'); box.textContent = u; navigator.clipboard.writeText(u).then(() => { box.insertAdjacentHTML('afterbegin', '<b>' + t + ' 복사했어요.</b><br>'); }, () => { box.insertAdjacentHTML('afterbegin', '<b>복사가 막혔어요. 아래 주소를 길게 눌러 복사하세요.</b><br>'); }); };
+  const bMy = p.querySelector('#lvMy'); if (bMy) bMy.onclick = () => cpL(lnk(myId()), '내 링크를');
+  const bFam = p.querySelector('#lvFam'); if (bFam) bFam.onclick = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); const id = 'f' + [...a].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 9); cpL(lnk(id), '가족용 새 링크를'); };
   p.querySelector('#lvKon').onclick = async () => {
     const ks = p.querySelector('#lvKs');
     if (getK()) { try { localStorage.removeItem(KWK); } catch (e) {} ST.kr = ''; ks.innerHTML = '<small>껐어요. 네이버 시세(5초)로 돌아가요.</small>'; p.querySelector('#lvKon').textContent = '키움 연결 켜기'; restartKR(); return; }
@@ -226,6 +232,10 @@ async function panel() {
 const FK = 'etfdash-favkey';
 try { const sp = new URLSearchParams(location.search), k = sp.get('sync'); if (k) { localStorage.setItem(FK, k); sp.delete('sync'); history.replaceState(null, '', location.pathname + (sp.toString() ? '?' + sp : '') + location.hash); } } catch (e) {}
 const favKey = () => { try { return localStorage.getItem(FK) || ''; } catch (e) { return ''; } };
+// 보유는 사람마다 따로: 링크의 me 값으로 구분 (없으면 main = 주인)
+const MK = 'etfdash-me';
+try { const sp = new URLSearchParams(location.search), m = sp.get('me'); if (m && /^[A-Za-z0-9_-]{1,32}$/.test(m)) { if ((localStorage.getItem(MK) || 'main') !== m) localStorage.removeItem('etfdash-hold'); localStorage.setItem(MK, m); sp.delete('me'); history.replaceState(null, '', location.pathname + (sp.toString() ? '?' + sp : '') + location.hash); } } catch (e) {}
+const myId = () => { try { return localStorage.getItem(MK) || 'main'; } catch (e) { return 'main'; } };
 const inClaude = () => !!(window.claude && window.claude.use);
 const ftoast = t => { let el = document.getElementById('favToast'); if (!el) { el = document.createElement('div'); el.id = 'favToast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9999;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(ftoast.t); ftoast.t = setTimeout(() => { el.hidden = true; }, 3500); };
 let favAt = 0, favBusy = false, favLast = null;
@@ -255,7 +265,7 @@ let holdAt = 0, holdLast = null, holdBusy = false;
 async function holdPull() {
   const w = getW(), k = favKey(); if (!w || !k || inClaude() || holdBusy || document.hidden || !window.cvHoldSet) return;
   try {
-    const r = await fetch(w + '/hold', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k }) }); const j = await r.json();
+    const r = await fetch(w + '/hold', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k, me: myId() }) }); const j = await r.json();
     if (!r.ok || j.nokv) return;
     if (j.hold == null) { const H = window.cvHOLD || {}; if (Object.keys(H).length) window.cvHoldPushW(H); return; } // 서버가 비어 있으면 이 기기 보유를 처음 목록으로 올림
     if ((j.at || 0) >= holdAt) { holdAt = j.at || 0; holdLast = JSON.stringify(j.hold); window.cvHoldSet(j.hold); }
@@ -267,7 +277,7 @@ window.cvHoldPushW = async H => {
   const k = favKey(); if (!k) { ftoast('이 기기는 연결 전이라 보유 종목이 이 기기에만 저장돼요. 연결 링크를 한 번 열어 주세요.'); return; }
   holdBusy = true;
   try {
-    const p = await fetch(w + '/hold', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k, hold: H }) }); const j = await p.json();
+    const p = await fetch(w + '/hold', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k, me: myId(), hold: H }) }); const j = await p.json();
     if (p.ok && j.ok) { holdAt = j.at; holdLast = JSON.stringify(j.hold); }
     else if (j.err === 'key') ftoast('연결 키가 맞지 않아 보유 종목이 이 기기에만 저장됐어요.');
     else ftoast('보유 종목 공통 저장에 실패했어요. 잠시 뒤 다시 해 주세요.');

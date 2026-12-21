@@ -3,7 +3,7 @@
 // 사용: https://<내 워커 주소>/q?codes=005930,000660&idx=1   (시세)
 //       https://<내 워커 주소>/m?code=005930                  (분봉 1·5·15·60분, 최근 약 7거래일)
 //       https://<내 워커 주소>/fav                            (공통 관심 종목: 읽기 누구나, 바꾸기는 연결 키 필요)
-//       https://<내 워커 주소>/hold  (POST)                   (보유 종목: 읽기·바꾸기 모두 연결 키 필요)
+//       https://<내 워커 주소>/hold  (POST)                   (보유 종목: 사람마다 따로, 읽기·바꾸기 모두 연결 키 필요)
 // 공통 관심 종목을 쓰려면 워커 설정 → 바인딩(Bindings)에 KV 이름공간을 변수 이름 DB 로 연결한다.
 const FAV_HASH = '5fa26c0d1370ffedcfa6a36a1ad139b8afa23d74d71d0efafbc7a02841f74eac'; // 연결 키의 SHA-256 (키 자체는 코드에 없음)
 const FAV_SEED = ['011210','007310','042660','077970','003670','055550','005490','161390','009540','005930','064350','437730','097230','108490','LMT','272210','018290','266420','185750','105840','108320','INTC','097950','004170','011790','034020','066970','293490','329180','302440'];
@@ -89,12 +89,13 @@ async function keyed(req) {
   return h === FAV_HASH ? b : null;
 }
 
-// 보유 종목: { 종목코드: { p 진입가, q 수량, n 메모, d 날짜 } } — 연결 키가 있어야 읽고 쓴다
+// 보유 종목: { 종목코드: { p 진입가, q 수량, n 메모, d 날짜 } } — 사람(me)마다 따로, 연결 키가 있어야 읽고 쓴다
 async function hold(req, env, cors) {
   const out = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: cors });
   if (!env.DB) return out({ nokv: 1 });
   if (req.method !== 'POST') return out({ err: 'method' }, 405);
   const b = await keyed(req); if (!b) return out({ err: 'key' }, 403);
+  const me = /^[A-Za-z0-9_-]{1,32}$/.test(String(b.me || '')) ? String(b.me) : 'main', K = 'hold:' + me;
   if (b.hold && typeof b.hold === 'object' && !Array.isArray(b.hold)) {
     const H = {};
     for (const [c, v] of Object.entries(b.hold).slice(0, 500)) {
@@ -102,9 +103,9 @@ async function hold(req, env, cors) {
       H[c] = { p: +v.p, q: +v.q > 0 ? +v.q : null, n: String(v.n || '').slice(0, 200), d: String(v.d || '').slice(0, 20) };
     }
     const v = { hold: H, at: Date.now() };
-    await env.DB.put('hold', JSON.stringify(v));
+    await env.DB.put(K, JSON.stringify(v));
     return out(Object.assign({ ok: 1 }, v));
   }
-  const v = await env.DB.get('hold', { type: 'json' });
+  const v = await env.DB.get(K, { type: 'json' });
   return out(v && v.hold ? v : { hold: null, at: 0 });
 }
