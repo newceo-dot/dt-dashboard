@@ -7,7 +7,7 @@ const LIVE = window.DTLIVE = {};
 const RAW = 'https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-live/live.json';
 const API = 'https://api.github.com/repos/newceo-dot/dt-dashboard/contents/live.json?ref=stock-live';
 const WK = 'etfdash-worker', KWK = 'etfdash-kiwoom', KWURL = 'http://127.0.0.1:8790';
-const DEFW = '';   // 기본 중계 서버(클라우드플레어 워커) 주소: 넣어 두면 모든 기기가 자동으로 쓴다
+const DEFW = 'https://stock-relay.newceo81.workers.dev';   // 기본 중계 서버(클라우드플레어 워커) 주소: 넣어 두면 모든 기기가 자동으로 쓴다
 try { const qw = new URLSearchParams(location.search).get('worker'); if (qw && /^https:\/\//.test(qw)) localStorage.setItem(WK, qw); } catch (e) {}
 try { const qk = new URLSearchParams(location.search).get('kiwoom'); if (qk === '1') localStorage.setItem(KWK, '1'); if (qk === '0') localStorage.removeItem(KWK); } catch (e) {}
 const getK = () => { try { return localStorage.getItem(KWK) === '1'; } catch (e) { return false; } };
