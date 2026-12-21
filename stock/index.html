@@ -774,6 +774,7 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
 .ig-hd{display:flex;flex-direction:column}
 .ig-hd button{font:inherit;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}
 .ig-hd button:last-child{border-bottom:0}
+.lvdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#3ddc84;vertical-align:middle;margin-left:2px}
 .ig-hd .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ig-hd .nm small{font-size:11.5px;color:var(--mut)}
 .ig-hd .br{position:relative;height:10px;background:var(--soft);border-radius:5px}.ig-hd .br::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)}
 .ig-hd .br i{position:absolute;top:0;bottom:0;border-radius:5px}
@@ -877,11 +878,11 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
   <p class="sub" style="margin-top:10px">요약은 보도를 바탕으로 다시 쓴 것이고 원문과 다를 수 있다. 출처마다 숫자가 엇갈린 항목(환율 등)은 넣지 않았다. 투자 판단 전에 원문을 확인할 것.</p>
  </div>
  <div class="pn" data-p="pick" role="tabpanel" hidden>
- <h2 id="comboH">종합 추천 <span class="mut" style="font-size:13px;font-weight:500">요청한 조건을 모두 합친 점수(100점) 높은 순</span></h2>
+ <h2 id="comboH">종합 추천 <span class="mut" style="font-size:13px;font-weight:500">요청한 조건을 모두 합친 점수 · 100점 만점</span></h2>
  <div class="chips" id="comboMk" data-mk="all" style="margin:6px 0 10px"><button type="button" data-k="all" aria-pressed="true">전체</button><button type="button" data-k="KR" aria-pressed="false">한국</button><button type="button" data-k="US" aria-pressed="false">미국</button></div>
- <div class="chips" id="comboSo" data-so="sc" style="margin:0 0 10px"><button type="button" data-so="sc" aria-pressed="true">종합 점수 순</button><button type="button" data-so="pr" aria-pressed="false">상승 확률 순</button></div>
+ <div class="chips" id="comboSo" data-so="pr" style="margin:0 0 10px"><button type="button" data-so="pr" aria-pressed="true">상승 확률 순</button><button type="button" data-so="sc" aria-pressed="false">종합 점수 순</button></div>
  <div id="combo" class="combo"></div><p class="mut" id="comboSt" style="font-size:12px;margin:6px 0 0"></p>
- <p class="sub" style="margin-top:8px">합산 항목(최대 85점 → 100점으로 환산): 바닥 반등 점수 20(내 차트 기준을 고쳤으면 그 점수로 대신) · 바닥 정배열 눌림 15 · 진입 근거 12(겹친 근거 1종당 4, 관망 사유 있으면 감점) · 상승 다이버전스 12(25봉 안, RSI+MACD 12 / RSI만 8) · 반등 가능 가격 근처 10(지지 조건 3개↑ 10, 2개 5, 지금 가격이 그 저점 +5% 안) · RSI·스토캐스틱 과매도 겹침 8(5봉 안) · 외국인 순매수 8(20일·5일 각 4, 국내만). 빼는 점수: 하락 다이버전스 −6~−10 · 지금 과매수 겹침 −5. 과거 가격으로 계산한 참고 점수이며 매수 권유가 아니다.</p>
+ <p class="sub" style="margin-top:8px">점수는 모두 <b>100점 만점</b>이에요. 아래 항목 점수를 더한 뒤(최대 85) 100점 기준으로 바꿔 보여 줘요(종목 카드의 항목별 점수도 100점 기준으로 바꾼 값). 항목: 바닥 반등 점수 20(내 차트 기준을 고쳤으면 그 점수로 대신) · 바닥 정배열 눌림 15 · 진입 근거 12(겹친 근거 1종당 4, 관망 사유 있으면 감점) · 상승 다이버전스 12(25봉 안, RSI+MACD 12 / RSI만 8) · 반등 가능 가격 근처 10(지지 조건 3개↑ 10, 2개 5, 지금 가격이 그 저점 +5% 안) · RSI·스토캐스틱 과매도 겹침 8(5봉 안) · 외국인 순매수 8(20일·5일 각 4, 국내만). 빼는 점수: 하락 다이버전스 −6~−10 · 지금 과매수 겹침 −5. 과거 가격으로 계산한 참고 점수이며 매수 권유가 아니다.</p>
  <p class="sub" style="margin-top:6px"><b>상승 확률 계산법</b>: 각 종목의 지금 흐름을 10가지 특징(RSI·스토캐스틱·1년 범위 안 위치·20/60/120일선과의 거리·20일/60일 수익률·거래량 변화·20일선 기울기)으로 숫자로 바꾼 뒤, 대시보드 전체 종목의 과거 3년(데이터를 다 불러오기 전에는 1년) 모든 날 중에서 가장 비슷했던 80번을 찾아 그 뒤 20거래일 동안 어떻게 됐는지 셉니다. '기준'은 비슷한 것 상관없이 아무 날이나 샀을 때 20일 뒤 오른 비율이라, 기준보다 얼마나 높은지가 핵심입니다. '+10% 먼저 / −7% 먼저'는 20일 안에 +10%와 −7% 중 어느 쪽에 먼저 닿았는지입니다. 과거가 반복된다는 보장은 없고, 같은 시기에 시장 전체가 오르거나 내린 영향이 섞여 있습니다.</p>
  <h2 id="rbsH" style="margin-top:26px">바닥 반등 추천 종목 <span class="mut" style="font-size:13px;font-weight:500">이미 오른 종목은 빼고 · 하락이 끝나 가는 바닥권에서 상승 요소가 겹치는 곳</span></h2>
  <div class="reb rbs" id="rbs"></div>
@@ -1976,7 +1977,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
 
  const drawAll=()=>{drawMk();drawSecs();drawReb();drawRbs();drawBap();drawChips();drawRows();drawInfo();};
  /* ---------- 홈 인포그래픽 ---------- */
- const igPx={},igAsk=new Set();let FEAR=null;fetch('fear.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{FEAR=j;drawInfo();}).catch(()=>{});
+ const igPx={},igPv={},igAsk=new Set();let FEAR=null;fetch('fear.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{FEAR=j;drawInfo();}).catch(()=>{});
  const rvS=(()=>{const k=D.kospi||[],r=[];for(let i=1;i<k.length;i++)r.push(Math.log(k[i]/k[i-1]));const o=[];for(let i=20;i<=r.length;i++){const a=r.slice(i-20,i),m=a.reduce((x,y)=>x+y,0)/20,v=a.reduce((x,y)=>x+(y-m)*(y-m),0)/20;o.push([i,Math.sqrt(v)*Math.sqrt(252)*100]);}
   if(!o.length)return null;const vals=o.map(z=>z[1]),now=vals[vals.length-1],pct=vals.filter(v=>v<=now).length/vals.length*100,th=[...vals].sort((a,b)=>a-b)[Math.floor(vals.length*.9)];
   const fw=H=>{const a=o.filter(z=>z[1]>=th&&z[0]+H<k.length).map(z=>(k[z[0]+H]/k[z[0]]-1)*100);if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return {n:a.length,up:Math.round(a.filter(x=>x>0).length/a.length*100),med:b[b.length>>1]};};
@@ -1997,7 +1998,17 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    ${rvRow}${hist}<p class="fr-s">기준: VKOSPI 20·30·50, VIX 15·20·30. 올해 VKOSPI는 50 위에 몇 달씩 머물러 숫자 하나만으로 사는 신호가 되기 어려웠어요. 투자 권유가 아니에요.</p></section>`;};
  const coHttpsI=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''));
  const igPrice=c=>{const x=S.find(z=>z.c===c);if(x)return x.p;if(igPx[c]!=null)return igPx[c];
-  if(!igAsk.has(c)&&window.cvLoadD&&window.cvByC){igAsk.add(c);(window.cvByC(c)?Promise.resolve():window.cvLoadUni()).then(()=>window.cvLoadD(c)).then(J=>{const d=J&&J.d;if(d&&d.length){igPx[c]=d[d.length-1][4];drawInfo();}}).catch(()=>{});}return null;};
+  if(!igAsk.has(c)&&window.cvLoadD&&window.cvByC){igAsk.add(c);(window.cvByC(c)?Promise.resolve():window.cvLoadUni()).then(()=>window.cvLoadD(c)).then(J=>{const d=J&&J.d;if(d&&d.length){igPx[c]=d[d.length-1][4];if(d.length>1)igPv[c]=d[d.length-2][4];drawInfo();}}).catch(()=>{});}return null;};
+ /* 관심 종목 현황: 실시간 가격·오늘 등락 한눈에 */
+ const favRows=()=>[...(window.cvFAV||[])].map(c=>{const x=S.find(z=>z.c===c),u=!x&&window.cvByC?window.cvByC(c):null,L=window.DTLIVE&&window.DTLIVE[c];
+   let p=null,cp=null,lv=false;if(L&&L.p){p=L.p;cp=L.cp;lv=true;}else{p=igPrice(c);const cl=x&&Array.isArray(x.cl)?x.cl:null;const pv=cl&&cl.length>1?cl[cl.length-2]:igPv[c];if(p!=null&&pv>0)cp=(p/pv-1)*100;}
+   const us=(x&&x.mk==='US')||(u&&u.mk==='US')||!/^[0-9]{6}$/.test(c);return {c,n:(x&&x.n)||(u&&u.n)||c,s:(x&&x.s)||(u&&u.s)||'',p,cp,lv,us};}).sort((a,b)=>(b.cp??-999)-(a.cp??-999));
+ const favCard=()=>{const R=favRows(),n=R.length;if(!n)return `<section class="ig-c ig-w" id="igFav"><h3>관심 종목 현황</h3><p class="ig-n">차트 탭에서 종목을 열고 <b>☆ 관심</b>을 누르면 여기서 현재가와 오늘 등락을 한눈에 볼 수 있어요.</p></section>`;
+  const up=R.filter(z=>z.cp>0).length,dn=R.filter(z=>z.cp<0).length,mx=Math.max(3,...R.filter(z=>z.cp!=null).map(z=>Math.abs(z.cp)));
+  return `<section class="ig-c ig-w" id="igFav"><h3>관심 종목 현황 <small>${n}종목 · 오른 ${up} · 내린 ${dn} · 오늘 등락 순</small></h3>
+   <div class="ig-hd">${R.map(z=>`<button type="button" data-ig-c="${esc(z.c)}"><span class="nm"><b>${esc(z.n)}</b><small>${esc(z.s||z.c)}${z.p!=null?' · '+(z.us?'$'+(+z.p).toFixed(2):Math.round(z.p).toLocaleString()+'원'):''}${z.lv?' <i class="lvdot" title="실시간"></i>':''}</small></span><span class="br"><i style="${z.cp==null?'':`${z.cp>=0?'left:50%':'right:50%'};width:${Math.abs(z.cp)/mx*50}%;background:var(--${z.cp>=0?'up':'dn'})`}"></i></span><em class="${z.cp==null?'mut':z.cp>0?'up':z.cp<0?'dn':'mut'}">${z.cp==null?'불러오는 중':(z.cp>0?'+':'')+z.cp.toFixed(2)+'%'}</em></button>`).join('')}</div>
+   <p class="ig-n" style="margin-top:6px">실시간 표시(●)가 있는 종목은 몇 초마다 바뀌어요. 누르면 차트로 가요.</p></section>`;};
+ let favSig='';window.cvFavTick=()=>{const el=document.getElementById('igFav');if(!el||document.body.dataset.tab!=='home')return;const h=favCard();if(h!==favSig){favSig=h;el.outerHTML=h;}};
  const gauge=v=>{const a=Math.PI*(1-v/100),cx=90,cy=86,r=70,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);
   const arc=(f,t,col)=>{const a1=Math.PI*(1-f/100),a2=Math.PI*(1-t/100);return `<path d="M${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy-r*Math.sin(a1)).toFixed(1)} A${r} ${r} 0 0 1 ${(cx+r*Math.cos(a2)).toFixed(1)} ${(cy-r*Math.sin(a2)).toFixed(1)}" stroke="${col}" stroke-width="14" fill="none"/>`;};
   return `<svg viewBox="0 0 180 100" class="ig-g" role="img" aria-label="20일선 위 종목 비율 ${Math.round(v)}%">${arc(0,30,'var(--dn)')}${arc(30,70,'var(--line)')}${arc(70,100,'var(--up)')}<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/></svg>`;};
@@ -2024,6 +2035,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
     ${hk.length?`${tq.length?`<p class="ig-tot">수량을 넣은 ${tq.length}종목 합계 <b class="${val>=cost?'up':'dn'}">${val>=cost?'+':'−'}${Math.round(Math.abs(val-cost)).toLocaleString()}</b> <span class="${val>=cost?'up':'dn'}">(${cost?((val/cost-1)*100>=0?'+':'')+((val/cost-1)*100).toFixed(2):'0'}%)</span></p>`:''}
     <div class="ig-hd">${hr.map(z=>`<button type="button" data-ig-c="${esc(z.c)}"><span class="nm"><b>${esc(z.n)}</b><small>진입 ${Number(z.h.p).toLocaleString()}${z.px!=null?' → '+Number(z.px).toLocaleString():''}</small></span><span class="br"><i style="${z.r==null?'':`${z.r>=0?'left:50%':'right:50%'};width:${Math.abs(z.r)/hmx*50}%;background:var(--${z.r>=0?'up':'dn'})`}"></i></span><em class="${z.r==null?'mut':z.r>=0?'up':'dn'}">${z.r==null?'불러오는 중':(z.r>=0?'+':'')+z.r.toFixed(1)+'%'}</em></button>`).join('')}</div>`
     :`<p class="ig-n">차트 탭에서 종목을 열고 <b>💼 보유</b>를 눌러 진입가를 넣으면 여기서 손익을 한눈에 볼 수 있어요.</p>`}</section>
+   ${favCard()}
   </div>`;};
  window.cvInfo=drawInfo;
  $('homeIg').addEventListener('click',e=>{const g=e.target.closest('[data-ig-g]');if(g){fs='all';st.fs='all';fp='all';st.fp='all';fl=+g.dataset.igG;st.fl=fl;save();drawAll();goTab('list');return;}
@@ -3081,9 +3093,9 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const pct=v=>(v*100).toFixed(0)+'%',sg=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%';
  const prHtml=x=>{const p=PRB.get(x.c);if(!p||!p.all)return `<span class="pr none">상승 확률 계산 중…</span>`;const a=p.all,o=p.own,b=p.base,ed=a.up-b.up,cl=ed>=.08?'hi':ed<=-.05?'lo':'mid';
   return `<span class="pr ${cl}"><span class="pr1"><b>${pct(a.up)}</b><small>20거래일 뒤 오를 확률</small><em>기준 ${pct(b.up)} ${ed>=0?'▲':'▼'}${Math.abs(ed*100).toFixed(0)}%p</em></span><span class="pr2">평균 ${sg(a.avg)} · 중간 ${sg(a.med)} · +10% 먼저 ${pct(a.hu)} / −7% 먼저 ${pct(a.hd)} · 비슷한 과거 ${a.m}번${o&&o.m>=5?` · 이 종목만 보면 ${pct(o.up)} (${o.m}번)`:''}</span></span>`;};
- const drawCombo=()=>{const E=$('combo');if(!E)return;cbAll();const mk=$('comboMk')?.dataset.mk||'all',so=$('comboSo')?.dataset.so||'sc';let L=cbList().filter(x=>mk==='all'||x.mk===mk);if(so==='pr')L=L.filter(x=>PRB.get(x.c)&&PRB.get(x.c).all).sort((a,b)=>PRB.get(b.c).all.up-PRB.get(a.c).all.up||PRB.get(b.c).all.avg-PRB.get(a.c).all.avg);L=L.slice(0,20);
+ const drawCombo=()=>{const E=$('combo');if(!E)return;cbAll();const mk=$('comboMk')?.dataset.mk||'all',so=$('comboSo')?.dataset.so||'sc';let L=cbList().filter(x=>mk==='all'||x.mk===mk);if(so==='pr'){const L2=L.filter(x=>PRB.get(x.c)&&PRB.get(x.c).all).sort((a,b)=>PRB.get(b.c).all.up-PRB.get(a.c).all.up||PRB.get(b.c).all.avg-PRB.get(a.c).all.avg);if(L2.length)L=L2;}L=L.slice(0,20);
   E.innerHTML=L.map((x,i)=>{const r=CBC.get(x.c),pos=r.P.filter(z=>z.pt>0).sort((a,b)=>b.pt-a.pt),neg=r.P.filter(z=>z.pt<0);
-   return `<button type="button" class="cbi" data-c="${x.c}"><span class="h"><span class="rk">${i+1}</span><b>${esc(x.n)}</b><strong>${r.sc.toFixed(0)}<small>점</small></strong></span><small class="mt">${x.mk==='US'?'미국 · ':''}${esc(x.s)} · ${x.mk==='US'?'$'+(+x.p).toFixed(2):Math.round(x.p).toLocaleString()+'원'}</small><span class="cbbar"><i style="width:${r.sc}%"></i></span>${prHtml(x)}<span class="tg">${pos.map(z=>`<i title="${esc(z.why)}">${z.t} +${z.pt.toFixed(0)}</i>`).join('')}${neg.map(z=>`<i class="w" title="${esc(z.why)}">${z.t} ${z.pt.toFixed(0)}</i>`).join('')}</span></button>`;}).join('')||'<p class="empty">계산 중…</p>';
+   return `<button type="button" class="cbi" data-c="${x.c}"><span class="h"><span class="rk">${i+1}</span><b>${esc(x.n)}</b><strong>${r.sc.toFixed(0)}<small>/100점</small></strong></span><small class="mt">${x.mk==='US'?'미국 · ':''}${esc(x.s)} · ${x.mk==='US'?'$'+(+x.p).toFixed(2):Math.round(x.p).toLocaleString()+'원'}</small><span class="cbbar"><i style="width:${r.sc}%"></i></span>${prHtml(x)}<span class="tg">${pos.map(z=>`<i title="${esc(z.why)}">${z.t} +${(z.pt*100/85).toFixed(0)}</i>`).join('')}${neg.map(z=>`<i class="w" title="${esc(z.why)}">${z.t} ${(z.pt*100/85).toFixed(0)}</i>`).join('')}</span></button>`;}).join('')||'<p class="empty">계산 중…</p>';
   const st=$('comboSt');if(st)st.textContent=Object.keys(EBR).length?'':'진입 근거·3년치 일봉 불러오는 중 · 다 불러오면 점수와 상승 확률이 자동으로 다시 계산돼요';if(!prBusy)prRun();};
  window.cvDrawCombo=drawCombo;
 
@@ -3134,7 +3146,9 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const wr=p=>p.catch(()=>{if(canW){canW=false;window.cvAuth=Object.assign({},window.cvAuth||{},{cw:false});if(window.cvMkStat)window.cvMkStat();toast('보기 전용이라 이 기기에만 저장돼요');}});
   const refresh=()=>{try{if(cur)head();drawList();drawScp();selBar();draw();}catch(e){}};
   window.cvDrPush=()=>{if(!sdb||!canW||!dReady)return;Object.keys(Object.assign({},syn,DR)).forEach(c=>{const L=DR[c]||[],j=JSON.stringify(L);if((syn[c]||'[]')===j)return;syn[c]=j;const ref=sdb.doc('draw/'+sid(c));wr(L.length?ref.set({c,j,at:Date.now()}):ref.delete());});};
-  window.cvFavPush=()=>{if(!sdb||!canW||!fReady)return;const a=[...FAV],j=JSON.stringify(a);if(j===favSyn)return;favSyn=j;wr(sdb.doc('shared/fav').set({codes:a,at:Date.now()}));};
+  // 클로드 밖(깃허브 사이트)에서는 내 중계 서버(live.js)가 공통 관심 종목을 받아 여기로 넣는다
+  window.cvFavSet=a=>{if(sdb||!Array.isArray(a))return;a=a.map(String);if(JSON.stringify([...FAV])===JSON.stringify(a))return;FAV.clear();a.forEach(c=>FAV.add(c));LW('etfdash-fav',a);refresh();try{drawAll();}catch(e){}if(window.cvInfo)window.cvInfo();if(window.cvScpR)window.cvScpR();if(a.some(c=>!byC(c)))loadUni().then(()=>{refresh();if(window.cvInfo)window.cvInfo();});};
+  window.cvFavPush=()=>{if(!sdb){if(window.cvFavPushW)window.cvFavPushW([...FAV]);return;}if(!canW||!fReady)return;const a=[...FAV],j=JSON.stringify(a);if(j===favSyn)return;favSyn=j;wr(sdb.doc('shared/fav').set({codes:a,at:Date.now()}));};
   let uid=null,hReady=false,hSyn={};
   window.cvHoldPush=()=>{if(!sdb||!uid||!hReady)return;const H=window.cvHOLD||{};Object.keys(Object.assign({},hSyn,H)).forEach(c=>{const v=H[c],j=v?JSON.stringify(v):'';if((hSyn[c]||'')===j)return;hSyn[c]=j;const ref=sdb.doc('data/users/'+uid+'/'+sid(c));(v?ref.set({c,p:+v.p,q:v.q?+v.q:null,n:String(v.n||''),d:String(v.d||''),at:Date.now()}):ref.delete()).catch(()=>{toast('보유 종목을 서버에 못 넣어 이 기기에만 저장돼요');});});};
   const holdSync=async()=>{let u=null;try{u=window.claude&&window.claude.use?await window.claude.use('user'):null;}catch(e){u=null;}if(!u){window.cvAuth={signed:false};if(window.cvMkStat)window.cvMkStat();return;}let cw=null;try{cw=await u.can('data.write');}catch(e){cw=null;}window.cvAuth={signed:true,cw};if(cw===false)canW=false;if(window.cvMkStat)window.cvMkStat();if(!sdb)return;try{uid=await u.id();}catch(e){uid=null;}if(!uid)return;

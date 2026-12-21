@@ -2,18 +2,24 @@
 // 네이버 증권 실시간 시세를 받아 대시보드가 읽을 수 있게 넘겨 준다. 키·로그인 필요 없음.
 // 사용: https://<내 워커 주소>/q?codes=005930,000660&idx=1   (시세)
 //       https://<내 워커 주소>/m?code=005930                  (분봉 1·5·15·60분, 최근 약 7거래일)
+//       https://<내 워커 주소>/fav                            (공통 관심 종목: 읽기 누구나, 바꾸기는 연결 키 필요)
+// 공통 관심 종목을 쓰려면 워커 설정 → 바인딩(Bindings)에 KV 이름공간을 변수 이름 DB 로 연결한다.
+const FAV_HASH = '5fa26c0d1370ffedcfa6a36a1ad139b8afa23d74d71d0efafbc7a02841f74eac'; // 연결 키의 SHA-256 (키 자체는 코드에 없음)
+const FAV_SEED = ['011210','007310','042660','077970','003670','055550','005490','161390','009540','005930','064350','437730','097230','108490','LMT','272210','018290','266420','185750','105840','108320','INTC','097950','004170','011790','034020','066970','293490','329180','302440'];
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     const cors = {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
       'Cache-Control': 'no-store',
       'Content-Type': 'application/json; charset=utf-8',
     };
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const u = new URL(req.url);
     if (u.pathname === '/m') return minutes(u, cors);
-    if (u.pathname !== '/q') return new Response(JSON.stringify({ ok: true, m: 1, use: '/q?codes=005930,000660&idx=1' }), { headers: cors });
+    if (u.pathname === '/fav') return fav(req, env || {}, cors);
+    if (u.pathname !== '/q') return new Response(JSON.stringify({ ok: true, m: 1, fav: env && env.DB ? 1 : 0, use: '/q?codes=005930,000660&idx=1' }), { headers: cors });
     const codes = [...new Set((u.searchParams.get('codes') || '').split(',').map(s => s.trim()).filter(c => /^[0-9A-Z]{6}$/.test(c)))].slice(0, 300);
     const H = { 'User-Agent': 'Mozilla/5.0' };
     const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(/,/g, '')); return isFinite(v) ? v : null; };
@@ -58,4 +64,20 @@ async function minutes(u, cors) {
   };
   const [a, b, f, h] = await Promise.all([get('minute', 1500), get('minute5', 900), get('minute15', 900), get('minute60', 900)]);
   return new Response(JSON.stringify({ t: now, src: 'worker', a, b, f, h }), { headers: cors });
+}
+
+// 공통 관심 종목: KV(DB)에 { codes, at } 로 저장
+async function fav(req, env, cors) {
+  const out = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: cors });
+  if (!env.DB) return out({ nokv: 1, codes: FAV_SEED, at: 0 });
+  if (req.method === 'GET') { const v = await env.DB.get('fav', { type: 'json' }); return out(v && Array.isArray(v.codes) ? v : { codes: FAV_SEED, at: 0 }); }
+  if (req.method !== 'POST') return out({ err: 'method' }, 405);
+  let b = null; try { b = JSON.parse(await req.text()); } catch (e) {}
+  if (!b || typeof b.key !== 'string') return out({ err: 'key' }, 403);
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b.key)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (h !== FAV_HASH) return out({ err: 'key' }, 403);
+  const codes = [...new Set((Array.isArray(b.codes) ? b.codes : []).map(String).filter(c => /^[A-Za-z0-9:._-]{1,20}$/.test(c)))].slice(0, 500);
+  const v = { codes, at: Date.now() };
+  await env.DB.put('fav', JSON.stringify(v));
+  return out(Object.assign({ ok: 1 }, v));
 }

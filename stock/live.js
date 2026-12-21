@@ -21,7 +21,7 @@ let D = null, HL = new Set(), coins = [];
 
 fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { D = j; start(); }).catch(() => {});
 
-const krCodes = () => D.items.filter(x => x.mk === 'KR').map(x => x.c);
+const krCodes = () => { const a = D.items.filter(x => x.mk === 'KR').map(x => x.c); try { (window.cvFAV ? [...window.cvFAV] : []).forEach(c => { if (/^[0-9A-Z]{6}$/.test(c) && /^[0-9]/.test(c) && !a.includes(c)) a.push(c); }); } catch (e) {} return a; };
 const put = (code, v) => { LIVE[code] = Object.assign(LIVE[code] || {}, v); };
 
 /* ---- 국내 ---- */
@@ -158,6 +158,7 @@ function apply() {
     el.classList.add('lv');
   });
   if (window.cvLiveTick) window.cvLiveTick();
+  if (window.cvFavTick) window.cvFavTick();
   badge();
 }
 
@@ -221,12 +222,41 @@ async function panel() {
   p.querySelector('#lvS').onclick = async () => { const u = p.querySelector('#lvW').value.trim(); if (u && !/^https:\/\//.test(u)) return msg('https:// 로 시작하는 주소를 넣어 주세요.'); if (u) { msg('시험 중…'); const v = await test(u); if (!v) return msg('연결이 안 돼서 저장하지 않았어요.'); } try { localStorage.setItem(WK, u); } catch (e) {} ST.kr = ''; ST.krT = 0; ST.wmFail = 0; msg(u ? '저장했어요. 이제 이 기기에서도 모든 종목 분봉이 나와요.' : '지웠어요.'); restartKR(); };
 }
 
+/* ---- 공통 관심 종목 (깃허브 사이트에서: 내 중계 서버에 저장, 모든 기기가 같이 봄) ---- */
+const FK = 'etfdash-favkey';
+try { const sp = new URLSearchParams(location.search), k = sp.get('sync'); if (k) { localStorage.setItem(FK, k); sp.delete('sync'); history.replaceState(null, '', location.pathname + (sp.toString() ? '?' + sp : '') + location.hash); } } catch (e) {}
+const favKey = () => { try { return localStorage.getItem(FK) || ''; } catch (e) { return ''; } };
+const inClaude = () => !!(window.claude && window.claude.use);
+const ftoast = t => { let el = document.getElementById('favToast'); if (!el) { el = document.createElement('div'); el.id = 'favToast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9999;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(ftoast.t); ftoast.t = setTimeout(() => { el.hidden = true; }, 3500); };
+let favAt = 0, favBusy = false, favLast = null;
+async function favPull() {
+  const w = getW(); if (!w || inClaude() || favBusy || document.hidden || !window.cvFavSet) return;
+  try { const r = await tfetch(w + '/fav', 8000); const j = await r.json(); if (!r.ok || !Array.isArray(j.codes)) return; ST.favKV = !j.nokv; if ((j.at || 0) >= favAt) { favAt = j.at || 0; favLast = JSON.stringify(j.codes); window.cvFavSet(j.codes); } } catch (e) {}
+}
+window.cvFavPushW = async codes => {
+  const w = getW(); if (!w || inClaude()) return;
+  const j0 = JSON.stringify(codes); if (j0 === favLast) return;
+  const k = favKey();
+  if (!k) { ftoast('이 기기는 공통 관심 목록 연결 전이라 이 기기에만 저장돼요. 연결 링크를 한 번 열어 주세요.'); return; }
+  favBusy = true;
+  try {
+    const p = await fetch(w + '/fav', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k, codes }) });
+    const j = await p.json();
+    if (p.ok && j.ok) { favAt = j.at; favLast = j0; }
+    else if (j.err === 'key') ftoast('연결 키가 맞지 않아 이 기기에만 저장됐어요.');
+    else if (j.nokv) ftoast('중계 서버에 저장 공간(KV)이 아직 연결되지 않았어요.');
+    else ftoast('공통 저장에 실패했어요. 잠시 뒤 다시 해 주세요.');
+  } catch (e) { ftoast('공통 저장에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
+  favBusy = false;
+};
+
 let krTimer = null;
 function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, getK() ? 2000 : 5000); }
 function start() {
   coins = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'AVAX', 'DOGE'];
   restartKR(); pollUS(); pollCR();
   setInterval(pollUS, 5000); setInterval(pollCR, 5000); setInterval(badge, 5000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollKR(); pollUS(); pollCR(); } });
+  favPull(); setTimeout(favPull, 2500); setInterval(favPull, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollKR(); pollUS(); pollCR(); favPull(); } });
 }
 }
