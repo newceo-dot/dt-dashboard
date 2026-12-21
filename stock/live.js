@@ -5,6 +5,7 @@
 {
 const LIVE = window.DTLIVE = {};
 const RAW = 'https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-live/live.json';
+const API = 'https://api.github.com/repos/newceo-dot/dt-dashboard/contents/live.json?ref=stock-live';
 const WK = 'etfdash-worker';
 const getW = () => { try { return (localStorage.getItem(WK) || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; } };
 const ST = { kr: '', krT: 0, us: 0, cr: 0 };
@@ -36,8 +37,14 @@ async function pollKR() {
       const r = await fetch(w + '/q?idx=1&codes=' + codes.join(','), { cache: 'no-store' });
       if (takeKR(await r.json())) ST.kr = 'worker';
     } else {
-      const r = await fetch(RAW + '?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' });
-      if (r.ok && takeKR(await r.json())) ST.kr = 'github';
+      let j = null;
+      try { const r = await fetch(RAW + '?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' }); if (r.ok) j = await r.json(); } catch (e) {}
+      // 저장소 주소가 막히거나 오래됐으면 깃허브 API로 (시간당 60번 한도라 3분에 한 번만)
+      if ((!j || Date.now() - (j.t || 0) > 12 * 60e3) && Date.now() - (ST.apiT || 0) > 180e3) {
+        ST.apiT = Date.now();
+        try { const r = await fetch(API, { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' }); if (r.ok) { const k = await r.json(); if (!j || (k.t || 0) > (j.t || 0)) j = k; } } catch (e) {}
+      }
+      if (j && takeKR(j)) ST.kr = 'github';
     }
   } catch (e) { ST.kr = ST.kr ? ST.kr : 'fail'; }
   krBusy = false; apply();
