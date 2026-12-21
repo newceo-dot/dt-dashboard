@@ -21,7 +21,7 @@ export default {
     if (u.pathname === '/m') return minutes(u, cors);
     if (u.pathname === '/fav') return fav(req, env || {}, cors);
     if (u.pathname === '/hold') return hold(req, env || {}, cors);
-    if (u.pathname !== '/q') return new Response(JSON.stringify({ ok: true, m: 1, fav: env && env.DB ? 1 : 0, use: '/q?codes=005930,000660&idx=1' }), { headers: cors });
+    if (u.pathname !== '/q') return new Response(JSON.stringify({ ok: true, v: 3, m: 1, fav: env && env.DB ? 1 : 0, use: '/q?codes=005930,000660&idx=1' }), { headers: cors });
     const codes = [...new Set((u.searchParams.get('codes') || '').split(',').map(s => s.trim()).filter(c => /^[0-9A-Z]{6}$/.test(c)))].slice(0, 300);
     const H = { 'User-Agent': 'Mozilla/5.0' };
     const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(/,/g, '')); return isFinite(v) ? v : null; };

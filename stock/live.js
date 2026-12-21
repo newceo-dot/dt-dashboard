@@ -205,7 +205,7 @@ ${favKey() ? `<div id="lvL"><b>연결 링크</b><br><small>관심 종목은 가�
 <button type="button" class="p" id="lvS">저장</button><button type="button" id="lvT">연결 시험</button><button type="button" id="lvX">닫기</button>
 <p id="lvM"><small>키·로그인 없이 네이버 증권 공개 시세를 받아 옮겨 주기만 해요. 무료 한도(하루 10만 번) 안에서 충분해요. 참고용, 매매 권유 아님.</small></p>`;
   document.body.appendChild(p);
-  const code = await fetch('live/worker.js').then(r => r.text()).catch(() => '');
+  const code = await fetch('live/worker.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).catch(() => '');
   p.querySelector('#lvCode').textContent = code || '코드를 불러오지 못했어요.';
   p.querySelector('#lvCp').onclick = () => navigator.clipboard.writeText(code).then(() => msg('복사했어요. 클라우드플레어 코드 칸에 붙여 넣으세요.'), () => msg('복사가 막혔어요. 위 코드를 길게 눌러 직접 복사하세요.'));
   p.querySelector('#lvX').onclick = () => p.remove();
