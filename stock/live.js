@@ -1,5 +1,5 @@
 /* 실시간 연동
-   국내: 내 중계 서버(클라우드플레어 워커, 3초) → 없으면 깃허브 자동 갱신 live.json(5분)
+   국내: 네이버 증권 공개 시세(JSONP, 5초, 가입 불필요) → 막히면 내 중계 서버(설정 시) → 깃허브 자동 갱신 live.json
    미국·지수·원자재: 하이퍼리퀴드 24시간 시세(5초), 코인: 바이낸스(5초)
    차트는 정규장 시간에만 마지막 봉을 고친다(장 밖 24시간 가격은 위 숫자로만). */
 {
@@ -26,12 +26,45 @@ const takeKR = j => {
   ST.krT = j.t || Date.now();
   return true;
 };
+/* 네이버 공개 시세: 스크립트 태그(JSONP)로 받아 브라우저 출처 제한을 피한다 */
+let nvSeq = 0, nvFail = 0;
+const jsonp = url => new Promise((res, rej) => {
+  const cb = '__nvcb' + (++nvSeq), s = document.createElement('script');
+  const done = (f, v) => { clearTimeout(to); window[cb] = () => {}; setTimeout(() => { try { delete window[cb]; } catch (e) {} }, 30000); s.remove(); f(v); };
+  const to = setTimeout(() => done(rej, new Error('timeout')), 8000);
+  window[cb] = j => done(res, j);
+  s.onerror = () => done(rej, new Error('load'));
+  s.charset = 'euc-kr'; s.async = true; s.src = url + '&_callback=' + cb;
+  document.head.appendChild(s);
+});
+const nnum = v => { if (v == null || v === '') return 0; const n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
+const sgn = rf => (rf === '4' || rf === '5') ? -1 : 1;
+async function naverKR() {
+  const codes = krCodes(), cur = window.cvCur && window.cvCur();
+  if (cur && /^[0-9A-Z]{6}$/.test(cur) && !codes.includes(cur)) codes.push(cur);
+  const now = new Date().toISOString(), out = { t: Date.now(), kr: {}, ix: {} };
+  for (let i = 0; i < codes.length; i += 170) {
+    const j = await jsonp('https://polling.finance.naver.com/api/realtime?query=SERVICE_ITEM:' + codes.slice(i, i + 170).join(',') + (i ? '' : '|SERVICE_INDEX:KOSPI,KOSDAQ'));
+    if (!j || j.resultCode !== 'success') throw new Error('naver');
+    for (const a of j.result.areas || []) for (const d of a.datas || []) {
+      if (a.name === 'SERVICE_INDEX') { const k = 100; out.ix[d.cd.toLowerCase()] = [d.nv / k, d.ov / k, d.hv / k, d.lv / k, d.aq, sgn(d.rf) * Math.abs(d.cr), now, d.ms === 'OPEN' ? 1 : 0]; continue; }
+      const open = d.ms === 'OPEN', x = d.nxtOverMarketPriceInfo;
+      const nxt = !open && x && x.overMarketStatus === 'OPEN' && x.overPrice ? x : null;   // 정규장 밖엔 대체거래소(NXT) 가격
+      if (nxt) { const p = nnum(nxt.overPrice), c = nxt.compareToPreviousPrice && nxt.compareToPreviousPrice.code; out.kr[d.cd] = [p, nnum(nxt.openPrice), nnum(nxt.highPrice), nnum(nxt.lowPrice), nnum(nxt.accumulatedTradingVolumeRaw), sgn(c) * Math.abs(nnum(nxt.fluctuationsRatio)), nxt.localTradedAt || now, 0]; }
+      else out.kr[d.cd] = [d.nv, d.ov, d.hv, d.lv, d.aq, sgn(d.rf) * Math.abs(d.cr), now, open ? 1 : 0];
+    }
+  }
+  return out;
+}
 let krBusy = false;
 async function pollKR() {
   if (krBusy || document.hidden) return; krBusy = true;
   try {
     const w = getW();
-    if (w) {
+    let nv = null;
+    if (nvFail < 3 || Math.random() < 0.1) { try { nv = await naverKR(); nvFail = 0; } catch (e) { nvFail++; } }
+    if (nv && takeKR(nv)) ST.kr = 'naver';
+    else if (w) {
       const cur = window.cvCur && window.cvCur();
       const codes = krCodes(); if (cur && /^[0-9A-Z]{6}$/.test(cur) && !codes.includes(cur)) codes.push(cur);
       const r = await fetch(w + '/q?idx=1&codes=' + codes.join(','), { cache: 'no-store' });
@@ -110,9 +143,9 @@ function badge() {
     b = document.createElement('button'); b.id = 'lvB'; b.type = 'button'; b.setAttribute('aria-label', '실시간 연결 상태와 설정');
     b.addEventListener('click', panel); document.body.appendChild(b);
   }
-  const krOk = ST.kr === 'worker' || ST.kr === 'github', fresh = ST.krT && Date.now() - ST.krT < (ST.kr === 'worker' ? 30e3 : 15 * 60e3);
-  const cls = ST.kr === 'worker' && fresh ? '' : krOk ? 'w' : 'x';
-  b.innerHTML = `<i class="${cls}"></i>실시간 · 국내 ${ST.kr === 'worker' ? '3초' : ST.kr === 'github' ? '5분' : '연결 전'}${ST.krT ? ' (' + ago(ST.krT) + ')' : ''} · 미국 ${ST.us ? '5초' : '—'}`;
+  const fast = ST.kr === 'worker' || ST.kr === 'naver', krOk = fast || ST.kr === 'github', fresh = ST.krT && Date.now() - ST.krT < (fast ? 30e3 : 15 * 60e3);
+  const cls = fast && fresh ? '' : krOk ? 'w' : 'x';
+  b.innerHTML = `<i class="${cls}"></i>실시간 · 국내 ${ST.kr === 'naver' ? '5초' : ST.kr === 'worker' ? '3초' : ST.kr === 'github' ? '5분' : '연결 전'}${ST.krT ? ' (' + ago(ST.krT) + ')' : ''} · 미국 ${ST.us ? '5초' : '—'}`;
 }
 async function panel() {
   let p = document.getElementById('lvP'); if (p) { p.remove(); return; }
@@ -120,7 +153,8 @@ async function panel() {
   const w = getW();
   p.innerHTML = `<h3>실시간 연동</h3>
 <p><b>미국 주식·지수·금·유가</b>: 하이퍼리퀴드 24시간 시세로 5초마다 바뀌어요. 미국 정규장 밖에는 24시간 선물 가격이라 실제 종가와 조금 다를 수 있어요(차트 봉은 정규장에만 고침).<br>
-<b>국내 주식·ETF</b>: 지금은 <b>${ST.kr === 'worker' ? '내 중계 서버로 3초마다' : '깃허브 자동 갱신으로 5분마다'}</b> 바뀌어요. 3초 실시간으로 하려면 무료 중계 서버를 한 번만 만들면 돼요.</p>
+<b>국내 주식·ETF</b>: 지금은 <b>${ST.kr === 'naver' ? '네이버 증권 공개 시세로 5초마다' : ST.kr === 'worker' ? '내 중계 서버로 3초마다' : '깃허브 자동 갱신으로 5분마다'}</b> 바뀌어요. 정규장 밖(08:00~08:50, 15:30~20:00)에는 넥스트레이드(NXT) 가격이에요.<br>
+<small>아래는 <b>선택</b>이에요. 네이버 시세가 막힐 때를 대비한 예비 중계 서버예요. 안 만들어도 돼요.</small></p>
 <ol><li><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">클라우드플레어</a>에 무료 가입</li>
 <li>왼쪽 메뉴 <b>Workers &amp; Pages → Create → Create Worker</b> → 이름 정하고 <b>Deploy</b></li>
 <li><b>Edit code</b>를 눌러 있던 코드를 지우고 아래 코드를 붙여 넣은 뒤 <b>Deploy</b></li>
@@ -141,7 +175,7 @@ async function panel() {
 }
 
 let krTimer = null;
-function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, getW() ? 3000 : 60000); }
+function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, 5000); }
 function start() {
   coins = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'AVAX', 'DOGE'];
   restartKR(); pollUS(); pollCR();
