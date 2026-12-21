@@ -1,0 +1,6 @@
+{
+ "asof": "2026-12-20",
+ "note": "공식 지수는 실시간이 아니에요. 업데이트는 채팅에서 요청해 주세요.",
+ "vkospi": {"v": 53.40, "d": "2026-11-19", "src": "주간한국 보도(한국거래소 자료)", "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7194935", "live": "https://kr.investing.com/indices/kospi-volatility"},
+ "vix": {"v": 20.38, "d": "2026-12-17", "src": "FRED·Cboe", "url": "https://fred.stlouisfed.org/series/VIXCLS", "live": "https://www.cboe.com/tradable_products/vix/"}
+}

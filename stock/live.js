@@ -1,0 +1,144 @@
+/* 실시간 연동
+   국내: 내 중계 서버(클라우드플레어 워커, 3초) → 없으면 깃허브 자동 갱신 live.json(5분)
+   미국·지수·원자재: 하이퍼리퀴드 24시간 시세(5초), 코인: 바이낸스(5초)
+   차트는 정규장 시간에만 마지막 봉을 고친다(장 밖 24시간 가격은 위 숫자로만). */
+{
+const LIVE = window.DTLIVE = {};
+const RAW = 'https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-live/live.json';
+const WK = 'etfdash-worker';
+const getW = () => { try { return (localStorage.getItem(WK) || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; } };
+const ST = { kr: '', krT: 0, us: 0, cr: 0 };
+const HLMAP = { 'X:NQ': 'XYZ100', 'X:NDX': 'XYZ100', 'X:SPX': 'SP500', 'X:GOLD': 'GOLD', 'X:WTI': 'CL' };
+const IXK = { 'X:NQ': 'nq', 'X:SPX': 'spx', 'X:KOSPI': 'kospi', 'X:KOSDAQ': 'kosdaq', 'X:GOLD': 'gold', 'X:WTI': 'oil' };
+let D = null, HL = new Set(), coins = [];
+
+fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { D = j; start(); }).catch(() => {});
+
+const krCodes = () => D.items.filter(x => x.mk === 'KR').map(x => x.c);
+const put = (code, v) => { LIVE[code] = Object.assign(LIVE[code] || {}, v); };
+
+/* ---- 국내 ---- */
+const takeKR = j => {
+  if (!j || !j.kr) return false;
+  for (const [c, r] of Object.entries(j.kr)) if (r && r[0]) put(c, { p: r[0], o: r[1], h: r[2], l: r[3], v: r[4], cp: r[5], at: r[6], open: !!r[7], mk: 'KR' });
+  for (const [k, r] of Object.entries(j.ix || {})) if (r && r[0]) put('X:' + k.toUpperCase(), { p: r[0], o: r[1], h: r[2], l: r[3], cp: r[5], at: r[6], open: !!r[7], mk: 'KR' });
+  ST.krT = j.t || Date.now();
+  return true;
+};
+let krBusy = false;
+async function pollKR() {
+  if (krBusy || document.hidden) return; krBusy = true;
+  try {
+    const w = getW();
+    if (w) {
+      const cur = window.cvCur && window.cvCur();
+      const codes = krCodes(); if (cur && /^[0-9A-Z]{6}$/.test(cur) && !codes.includes(cur)) codes.push(cur);
+      const r = await fetch(w + '/q?idx=1&codes=' + codes.join(','), { cache: 'no-store' });
+      if (takeKR(await r.json())) ST.kr = 'worker';
+    } else {
+      const r = await fetch(RAW + '?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' });
+      if (r.ok && takeKR(await r.json())) ST.kr = 'github';
+    }
+  } catch (e) { ST.kr = ST.kr ? ST.kr : 'fail'; }
+  krBusy = false; apply();
+}
+
+/* ---- 미국·지수·원자재 (하이퍼리퀴드 xyz) ---- */
+async function pollUS() {
+  if (document.hidden) return;
+  try {
+    const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'metaAndAssetCtxs', dex: 'xyz' }) });
+    const [meta, ctx] = await r.json(); const by = {};
+    meta.universe.forEach((u, i) => { by[u.name.replace(/^xyz:/, '')] = ctx[i]; });
+    HL = new Set(Object.keys(by));
+    const set = (code, sym) => { const c = by[sym]; if (!c || !c.markPx) return; const p = +c.markPx, pv = +c.prevDayPx; put(code, { p, cp: pv ? (p / pv - 1) * 100 : null, at: new Date().toISOString(), mk: 'US', perp: 1 }); };
+    D.items.filter(x => x.mk === 'US').forEach(x => set(x.c, x.c.replace('.', '')));
+    Object.entries(HLMAP).forEach(([code, sym]) => set(code, sym));
+    ST.us = Date.now();
+  } catch (e) {}
+  apply();
+}
+
+/* ---- 코인 (바이낸스) ---- */
+async function pollCR() {
+  if (document.hidden || !coins.length) return;
+  try {
+    const r = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(coins.map(c => c + 'USDT'))));
+    (await r.json()).forEach(t => put('X:' + t.symbol.replace(/USDT$/, ''), { p: +t.lastPrice, o: +t.openPrice, h: +t.highPrice, l: +t.lowPrice, cp: +t.priceChangePercent, at: new Date().toISOString(), mk: 'CR', open: true }));
+    ST.cr = Date.now();
+  } catch (e) {}
+  apply();
+}
+
+/* ---- 화면에 반영 ---- */
+const fmt = (v, d) => v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+function apply() {
+  // 위 주요 지수 칸
+  document.querySelectorAll('[data-cvx]').forEach(el => {
+    const L = LIVE[el.dataset.cvx]; if (!L || !L.p) return;
+    const b = el.querySelector('b'), em = el.querySelector('em'); if (!b) return;
+    const d = el.dataset.cvx === 'X:WTI' ? 2 : 0;
+    b.textContent = fmt(L.p, d);
+    if (em && L.cp != null) { em.textContent = (L.cp > 0 ? '+' : '') + L.cp.toFixed(1) + '%'; em.className = L.cp > 0 ? 'up' : L.cp < 0 ? 'dn' : ''; }
+    el.classList.add('lv');
+  });
+  if (window.cvLiveTick) window.cvLiveTick();
+  badge();
+}
+
+/* ---- 상태 배지 + 설정 ---- */
+const ago = t => { if (!t) return ''; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? s + '초 전' : Math.round(s / 60) + '분 전'; };
+function badge() {
+  let b = document.getElementById('lvB');
+  if (!b) {
+    const css = document.createElement('style');
+    css.textContent = `#lvB{position:fixed;left:10px;bottom:10px;z-index:900;display:flex;gap:6px;align-items:center;padding:7px 11px;border-radius:999px;background:#10223a;color:#fff;font:600 12px/1.2 system-ui,sans-serif;border:0;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#lvB i{width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block}#lvB i.w{background:#ffb020}#lvB i.x{background:#ff5252}
+.lv b{transition:color .3s}
+#lvP{position:fixed;left:10px;bottom:52px;z-index:901;width:min(420px,calc(100vw - 20px));max-height:75vh;overflow:auto;background:var(--bg,#fff);color:var(--ink,#14110f);border:1px solid #c9d3e3;border-radius:12px;padding:14px;font:14px/1.55 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#lvP h3{margin:0 0 6px;font-size:16px}#lvP ol{padding-left:20px;margin:6px 0}#lvP input{width:100%;font-size:16px;padding:8px;border:1px solid #c9d3e3;border-radius:8px;box-sizing:border-box}
+#lvP button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #c9d3e3;background:#fff;color:#10223a;cursor:pointer;margin:6px 6px 0 0}#lvP button.p{background:#10223a;color:#fff;border-color:#10223a}
+#lvP pre{max-height:160px;overflow:auto;background:#f4f6fa;color:#10223a;padding:8px;border-radius:8px;font-size:11px;white-space:pre}#lvP small{color:#667}`;
+    document.head.appendChild(css);
+    b = document.createElement('button'); b.id = 'lvB'; b.type = 'button'; b.setAttribute('aria-label', '실시간 연결 상태와 설정');
+    b.addEventListener('click', panel); document.body.appendChild(b);
+  }
+  const krOk = ST.kr === 'worker' || ST.kr === 'github', fresh = ST.krT && Date.now() - ST.krT < (ST.kr === 'worker' ? 30e3 : 15 * 60e3);
+  const cls = ST.kr === 'worker' && fresh ? '' : krOk ? 'w' : 'x';
+  b.innerHTML = `<i class="${cls}"></i>실시간 · 국내 ${ST.kr === 'worker' ? '3초' : ST.kr === 'github' ? '5분' : '연결 전'}${ST.krT ? ' (' + ago(ST.krT) + ')' : ''} · 미국 ${ST.us ? '5초' : '—'}`;
+}
+async function panel() {
+  let p = document.getElementById('lvP'); if (p) { p.remove(); return; }
+  p = document.createElement('div'); p.id = 'lvP'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '실시간 설정');
+  const w = getW();
+  p.innerHTML = `<h3>실시간 연동</h3>
+<p><b>미국 주식·지수·금·유가</b>: 하이퍼리퀴드 24시간 시세로 5초마다 바뀌어요. 미국 정규장 밖에는 24시간 선물 가격이라 실제 종가와 조금 다를 수 있어요(차트 봉은 정규장에만 고침).<br>
+<b>국내 주식·ETF</b>: 지금은 <b>${ST.kr === 'worker' ? '내 중계 서버로 3초마다' : '깃허브 자동 갱신으로 5분마다'}</b> 바뀌어요. 3초 실시간으로 하려면 무료 중계 서버를 한 번만 만들면 돼요.</p>
+<ol><li><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">클라우드플레어</a>에 무료 가입</li>
+<li>왼쪽 메뉴 <b>Workers &amp; Pages → Create → Create Worker</b> → 이름 정하고 <b>Deploy</b></li>
+<li><b>Edit code</b>를 눌러 있던 코드를 지우고 아래 코드를 붙여 넣은 뒤 <b>Deploy</b></li>
+<li>위에 보이는 주소(…workers.dev)를 복사해 아래 칸에 넣고 <b>저장</b></li></ol>
+<button type="button" id="lvCp">중계 코드 복사</button><pre id="lvCode">불러오는 중…</pre>
+<label for="lvW"><small>내 중계 서버 주소</small></label><input id="lvW" placeholder="https://이름.내아이디.workers.dev" value="${w.replace(/"/g, '&quot;')}">
+<button type="button" class="p" id="lvS">저장</button><button type="button" id="lvT">연결 시험</button><button type="button" id="lvX">닫기</button>
+<p id="lvM"><small>키·로그인 없이 네이버 증권 공개 시세를 받아 옮겨 주기만 해요. 무료 한도(하루 10만 번) 안에서 충분해요. 참고용, 매매 권유 아님.</small></p>`;
+  document.body.appendChild(p);
+  const code = await fetch('live/worker.js').then(r => r.text()).catch(() => '');
+  p.querySelector('#lvCode').textContent = code || '코드를 불러오지 못했어요.';
+  p.querySelector('#lvCp').onclick = () => navigator.clipboard.writeText(code).then(() => msg('복사했어요. 클라우드플레어 코드 칸에 붙여 넣으세요.'), () => msg('복사가 막혔어요. 위 코드를 길게 눌러 직접 복사하세요.'));
+  p.querySelector('#lvX').onclick = () => p.remove();
+  const msg = t => { p.querySelector('#lvM').textContent = t; };
+  const test = async u => { try { const r = await fetch(u.replace(/\/+$/, '') + '/q?idx=1&codes=005930', { cache: 'no-store' }); const j = await r.json(); return j.kr && j.kr['005930'] ? j.kr['005930'][0] : null; } catch (e) { return null; } };
+  p.querySelector('#lvT').onclick = async () => { const u = p.querySelector('#lvW').value.trim(); if (!u) return msg('주소를 넣어 주세요.'); msg('시험 중…'); const v = await test(u); msg(v ? `연결됐어요. 삼성전자 ${v.toLocaleString()}원` : '연결이 안 돼요. 주소와 코드를 다시 확인하세요.'); };
+  p.querySelector('#lvS').onclick = async () => { const u = p.querySelector('#lvW').value.trim(); if (u && !/^https:\/\//.test(u)) return msg('https:// 로 시작하는 주소를 넣어 주세요.'); if (u) { msg('시험 중…'); const v = await test(u); if (!v) return msg('연결이 안 돼서 저장하지 않았어요.'); } try { localStorage.setItem(WK, u); } catch (e) {} ST.kr = ''; ST.krT = 0; msg(u ? '저장했어요. 이제 3초마다 바뀌어요.' : '지웠어요. 5분 자동 갱신으로 돌아가요.'); restartKR(); };
+}
+
+let krTimer = null;
+function restartKR() { clearInterval(krTimer); pollKR(); krTimer = setInterval(pollKR, getW() ? 3000 : 60000); }
+function start() {
+  coins = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'AVAX', 'DOGE'];
+  restartKR(); pollUS(); pollCR();
+  setInterval(pollUS, 5000); setInterval(pollCR, 5000); setInterval(badge, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollKR(); pollUS(); pollCR(); } });
+}
+}

@@ -1,0 +1,34 @@
+name: stock-live
+# 국내 장 시간(한국 시각 평일 08:00~20:00, 대체거래소 포함)에 5분마다 국내 시세를 받아 stock-live 가지에 live.json으로 올린다.
+on:
+  schedule:
+    - cron: '*/5 23 * * 0-4'
+    - cron: '*/5 0-10 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stock-live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            stock/data.json
+            stock/live
+          sparse-checkout-cone-mode: false
+      - name: 시세 받기
+        run: python3 stock/live/build_live.py /tmp/live.json
+      - name: stock-live 가지에 올리기
+        run: |
+          cd /tmp && rm -rf pub && mkdir pub && cd pub
+          git init -q -b stock-live
+          cp /tmp/live.json .
+          git config user.name "stock-live-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add live.json && git commit -q -m "live $(date -u +%H:%M)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" stock-live
