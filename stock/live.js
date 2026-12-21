@@ -64,8 +64,11 @@ async function naverKR() {
 async function kwMin(cur) {
   if (!cur || !/^[0-9]{6}$/.test(cur) || !window.cvMergeMin || Date.now() - (ST.mT || 0) < 5000) return;
   ST.mT = Date.now();
-  try { const r = await tfetch(KWURL + '/m?code=' + cur, 5000); const j = await r.json(); if (r.ok && j.a && j.a.length) window.cvMergeMin(cur, j.a); } catch (e) {}
+  try { const r = await tfetch(KWURL + '/m?code=' + cur, 8000); const j = await r.json(); if (r.ok && j.a && j.a.length) window.cvMergeMin(cur, j); } catch (e) {}
 }
+// 차트가 분봉 파일이 없는 국내 종목도 키움에서 바로 받게 (중계기가 켜져 있을 때만)
+window.cvKwOn = () => getK() && (ST.kwFail || 0) < 3;
+window.cvKiwoomMin = async c => { const r = await tfetch(KWURL + '/m?code=' + c, 15000); if (!r.ok) return null; ST.mT = Date.now(); return r.json(); };
 let krBusy = false;
 async function pollKR() {
   if (krBusy || document.hidden) return; krBusy = true;

@@ -2483,7 +2483,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const tbState=()=>{$('cvLog').setAttribute('aria-pressed',!!CV.log);$('cvAuto').setAttribute('aria-pressed',auto);box.style.setProperty('--k',panesOn().length);};
  $('cvTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;setTf(b.dataset.tf);});
  $('cvTf').addEventListener('change',e=>{if(e.target.id==='cvTfM'&&e.target.value)setTf(e.target.value);});
- const setTf=tf=>{if(cur&&cur.u&&intra(tf)){showMsg('분봉은 주요 종목(약 250개)만 있다. 이 종목은 일·주·월·년봉으로 본다.');setTimeout(()=>{if(B.length)showMsg('');},1800);return;}CV.tf=tf;cvSave();drawTb();refresh();};
+ const setTf=tf=>{if(cur&&cur.u&&intra(tf)&&!kwMinOk(cur)){showMsg('분봉은 주요 종목(약 250개)만 있다. 이 종목은 일·주·월·년봉으로 본다.');setTimeout(()=>{if(B.length)showMsg('');},1800);return;}CV.tf=tf;cvSave();drawTb();refresh();};
  $('cvType').addEventListener('change',e=>{CV.type=e.target.value;cvSave();calc();draw();});
  $('cvLog').addEventListener('click',()=>{CV.log=CV.log?0:1;cvSave();auto=true;man=null;tbState();draw();});
  $('cvAuto').addEventListener('click',()=>{auto=true;man=null;tbState();draw();});
@@ -2693,11 +2693,11 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  /* ---------- 불러오기 ---------- */
  const showMsg=t=>{$('cvMsg').hidden=!t;$('cvMsg').textContent=t||'';};
  const loadD=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
- const loadM=async c=>{if(mcache[c])return mcache[c];const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);{const M=await r.json();if(pendMin[c]){try{applyMin(M,pendMin[c]);}catch(e){}delete pendMin[c];}return mcache[c]=M;}};
+ const loadM=async c=>{if(mcache[c])return mcache[c];const x0=byC(c);if(x0&&x0.u&&kwMinOk(x0)){try{const d=await window.cvKiwoomMin(c);if(d&&d.a&&d.a.length){const M={c,a:[],b:[],f:[],h:[]};applyMin(M,d);return mcache[c]=M;}}catch(e){}if(x0.u)throw new Error('kiwoom');}const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);{const M=await r.json();if(pendMin[c]){try{applyMin(M,pendMin[c]);}catch(e){}delete pendMin[c];}return mcache[c]=M;}};
  let token=0;
  const setBars=()=>{B=build();calc();resetView();tbState();showMsg(B.length?'':'이 주기의 데이터가 없다.');fit();draw();fibPanel();selBar();if(window.cvChkRun)window.cvChkRun();};
  const refresh=async()=>{if(!cur)return;const c=cur.c,my=++token;if(!cache[c]||(intra(CV.tf)&&!mcache[c])){B=[];showMsg('불러오는 중…');draw();}
-  if(intra(CV.tf)&&cur.u){CV.tf='D';drawTb();}
+  if(intra(CV.tf)&&cur.u&&!kwMinOk(cur)){CV.tf='D';drawTb();}
   try{await loadD(c);if(intra(CV.tf))await loadM(c);}catch(e){if(my===token)showMsg(intra(CV.tf)?'분봉 데이터를 불러오지 못했다.':'차트 데이터를 불러오지 못했다.');return;}
   if(my!==token||cur.c!==c)return;head();setBars();
   const L=scopeList(),i=L.findIndex(z=>z.c===c),nx=L[(i+1)%L.length];if(nx&&!cache[nx.c])loadD(nx.c).catch(()=>{});};
@@ -2718,8 +2718,9 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const pendMin={};
  const mergeSer=(a,rows)=>{if(!rows.length)return a||[];const k0=rows[0][0];return (a||[]).filter(x=>x[0]<k0).concat(rows);};
  const aggMin=(rows,st)=>{const m=new Map();for(const r of rows){const hm=Math.floor(r[0]%10000/100)*60+r[0]%100,f=Math.floor(hm/st)*st,key=Math.floor(r[0]/10000)*10000+Math.floor(f/60)*100+f%60,b=m.get(key);if(!b)m.set(key,[key,r[1],r[2],r[3],r[4],r[5]]);else{b[2]=Math.max(b[2],r[2]);b[3]=Math.min(b[3],r[3]);b[4]=r[4];b[5]+=r[5];}}return [...m.values()];};
- const applyMin=(M,rows)=>{M.a=mergeSer(M.a,rows);[['b',5],['f',15],['h',60]].forEach(([s,st])=>{M[s]=mergeSer(M[s],aggMin(rows,st));});};
- window.cvMergeMin=(c,rows)=>{try{if(!rows||!rows.length)return;const M=mcache[c];if(!M){pendMin[c]=rows;return;}applyMin(M,rows);if(cur&&cur.c===c&&intra(CV.tf)){const n0=B.length,atEnd=view.end>=n0-1.5;B=build();calc();if(B.length>n0&&atEnd)view.end+=B.length-n0;draw();}}catch(e){}};
+ const applyMin=(M,d)=>{if(Array.isArray(d)){M.a=mergeSer(M.a,d);[['b',5],['f',15],['h',60]].forEach(([s,st])=>{M[s]=mergeSer(M[s],aggMin(d,st));});return;}['a','b','f','h'].forEach(s=>{if(d[s]&&d[s].length)M[s]=mergeSer(M[s],d[s]);});};
+ const kwMinOk=x=>!!(x&&window.cvKwOn&&window.cvKwOn()&&window.cvKiwoomMin&&/^[0-9]{6}$/.test(x.c)&&(!x.mk||x.mk==='KR'));
+ window.cvMergeMin=(c,rows)=>{try{if(!rows||(Array.isArray(rows)?!rows.length:!(rows.a&&rows.a.length)))return;const M=mcache[c];if(!M){pendMin[c]=rows;return;}applyMin(M,rows);if(cur&&cur.c===c&&intra(CV.tf)){const n0=B.length,atEnd=view.end>=n0-1.5;B=build();calc();if(B.length>n0&&atEnd)view.end+=B.length-n0;draw();}}catch(e){}};
  const open=c=>{const x=byC(c);if(!x)return;cur=x;sel=null;draft=null;tmpMs=null;LW('etfdash-cvcur',c);head();drawList();refresh();};
  /* ---------- 전체 검색·목록 버튼 ---------- */
  const SCP=[['combo','종합 추천'],['hold','보유 💼'],['eb','진입 근거'],['crit','내 기준'],['fb','외국인 매수 20일'],['fb5','외국인 매수 5일'],['all','전체 주식'],['fav','관심 ★'],['rbs','반등 추천'],['bap','정배열 눌림'],['list','종목 탭 목록'],['idx','지수'],['cr','코인']];
