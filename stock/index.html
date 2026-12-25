@@ -405,6 +405,7 @@ body[data-tab=chart] .tick{display:none}
 .cv-lg .lgx{pointer-events:auto;font:inherit;font-size:11px;font-weight:700;color:var(--acc);background:rgba(0,229,240,.1);border:1px solid rgba(0,229,240,.35);border-radius:6px;padding:0 7px;min-height:22px;margin:0 8px 0 0;cursor:pointer;text-shadow:none;vertical-align:1px}
 .cv-lg .lgx:hover{background:rgba(0,229,240,.2)}
 .cv-lg.open>div:first-child .lgx{float:none}
+.cv-fit{position:absolute;right:4px;top:5px;z-index:3;font:inherit;font-size:12px;font-weight:700;padding:5px 7px;white-space:nowrap;border:1px solid var(--line);border-radius:8px;background:#fff;color:#475569;cursor:pointer}.cv-fit.on{background:#111827;color:#fff;border-color:#111827}
 .cv-ov{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:64px;border:1px solid rgba(255,255,255,.12);background:rgba(21,23,28,.72);color:var(--ink);font:inherit;font-size:24px;cursor:pointer;opacity:.75}
 .cv-ov:hover{opacity:1;border-color:var(--acc);color:var(--acc)}
 .cv-ov.l{left:0;border-radius:0 10px 10px 0;border-left:0}
@@ -2566,8 +2567,11 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
 
  /* ---------- 조작 ---------- */
  const defN=()=>({D:130,W:104,M:96,Y:40}[CV.tf]||120);
- const resetView=()=>{view.n=Math.min(defN(),Math.max(B.length,20));view.end=B.length-1+Math.max(2,view.n*0.06);auto=true;man=null;};
- const clampView=()=>{const n=B.length;view.n=Math.max(10,Math.min(Math.max(n*1.3,40),view.n));view.end=Math.max(Math.min(view.n*0.3,n-1),Math.min(n-1+view.n*0.7,view.end));};
+ /* 처음 보기: 마지막 봉 오른쪽에 글씨(가격 태그·피보 이름)가 놓일 자리를 비운다. 화면이 바뀌면 손대지 않은 차트만 다시 맞춘다 */
+ let touched=false;const gapR=()=>{const w=Math.max(120,(box.clientWidth||W||400)-(cur&&cur.mk==='KR'?70:78));return Math.min(172,w*.38)/w;};
+ const fitB=()=>{const b=$('cvFit');if(b)b.classList.toggle('on',touched||!auto);};
+ const resetView=()=>{const g=gapR();view.n=Math.min(defN(),Math.max(B.length,20)/(1-g));view.end=B.length-1+view.n*g;auto=true;man=null;touched=false;fitB();};
+ const clampView=()=>{touched=true;fitB();const n=B.length;view.n=Math.max(10,Math.min(Math.max(n*1.3,40),view.n));view.end=Math.max(Math.min(view.n*0.3,n-1),Math.min(n-1+view.n*0.7,view.end));};
  const zoomAt=(f,x)=>{if(!G)return;const ia=iOfX(x==null?G.pw:x),nn=Math.max(10,Math.min(Math.max(B.length*1.3,40),view.n*f));view.end=ia-0.5+(G.pw-(x==null?G.pw:x))*nn/G.pw;view.n=nn;clampView();draw();};
  let mode=null,st0=null,lpT=0;const ptrs=new Map();
  const pos=e=>{const r=cvc.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
@@ -2609,7 +2613,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  cvc.addEventListener('wheel',e=>{e.preventDefault();if(!G)return;const p=pos(e);if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){view.end+=(e.deltaX||e.deltaY)/G.bw*0.5;clampView();draw();return;}zoomAt(e.deltaY>0?1.12:1/1.12,p.x);},{passive:false});
  cvc.addEventListener('dblclick',e=>{const p=pos(e);if(G&&p.x>=G.pw){auto=true;man=null;}else resetView();tbState();draw();});
  const dtSync=()=>{const dt=$('cvDt');if(!dt)return;dt.style.height=getComputedStyle(dt).flexDirection==='column'?box.offsetHeight+'px':'';};window.cvDtSync=dtSync;
- new ResizeObserver(()=>{dtSync();if(document.body.dataset.tab==='chart'){fit();draw();}}).observe(box);
+ let fitW=0;new ResizeObserver(()=>{dtSync();if(document.body.dataset.tab==='chart'){fit();if(B.length&&!touched&&auto&&Math.abs(box.clientWidth-fitW)>1)resetView();fitW=box.clientWidth;draw();}}).observe(box);
  const cvFitM=()=>{try{if(!localStorage.getItem('etfdash-bh2')){localStorage.setItem('etfdash-bh2','1');if(CV.bh){delete CV.bh;cvSave();}}}catch(e){}if($('cvMain').classList.contains('fs')){box.style.height='';return;}if(CV.bh){box.style.height=Math.max(220,Math.min(Math.round(innerHeight*1.2),CV.bh))+'px';box.style.minHeight='0';requestAnimationFrame(()=>{fit();draw();});return;}box.style.minHeight='';if(document.body.dataset.tab!=='chart'){box.style.height='';return;}
   const hd=document.querySelector('.bg-top'),hh=hd?hd.getBoundingClientRect().height:60,nv=document.querySelector('.bnav'),nr=nv?nv.getBoundingClientRect():null,nb=nr&&nr.top>innerHeight/2?nr.height:0;
   box.style.height=Math.max(300,Math.min(1100,Math.round(innerHeight-hh-nb-14)))+'px';box.style.minHeight='0';};
@@ -2640,7 +2644,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  /* ---------- 툴바 ---------- */
  const drawTb=()=>{$('cvTf').innerHTML=TFMAIN.map(k=>`<button type="button" data-tf="${k}" aria-pressed="${CV.tf===k}">${TFS[k][0]}</button>`).join('')+`<select id="cvTfM" aria-label="다른 주기" class="${TFMORE.includes(CV.tf)?'on':''}"><option value="">더보기</option>${TFMORE.map(k=>`<option value="${k}" ${CV.tf===k?'selected':''}>${TFS[k][0]}</option>`).join('')}</select>`;
   $('cvType').value=CV.type;tbState();};
- const tbState=()=>{$('cvLog').setAttribute('aria-pressed',!!CV.log);$('cvAuto').setAttribute('aria-pressed',auto);box.style.setProperty('--k',panesOn().length);};
+ const tbState=()=>{fitB();$('cvLog').setAttribute('aria-pressed',!!CV.log);$('cvAuto').setAttribute('aria-pressed',auto);box.style.setProperty('--k',panesOn().length);};
  $('cvTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;setTf(b.dataset.tf);});
  $('cvTf').addEventListener('change',e=>{if(e.target.id==='cvTfM'&&e.target.value)setTf(e.target.value);});
  const setTf=tf=>{if(cur&&cur.u&&intra(tf)&&!kwMinOk(cur)){showMsg('이 종목 분봉은 키움 연결이나 내 중계 서버가 있을 때 나와요. 왼쪽 아래 「실시간」을 눌러 설정하세요.');setTimeout(()=>{if(B.length)showMsg('');},1800);return;}CV.tf=tf;cvSave();drawTb();refresh();};
@@ -2648,6 +2652,10 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  $('cvLog').addEventListener('click',()=>{CV.log=CV.log?0:1;cvSave();auto=true;man=null;tbState();draw();});
  $('cvAuto').addEventListener('click',()=>{auto=true;man=null;tbState();draw();});
  $('cvRst').addEventListener('click',()=>{resetView();tbState();draw();});
+ /* 맞춤: 좌우·가격·지표 높이·차트 전체 높이를 한 번에 화면에 맞춘다 */
+ {const b=document.createElement('button');b.type='button';b.id='cvFit';b.className='cv-fit';b.title='차트를 화면에 자동으로 맞추기';b.setAttribute('aria-label','차트를 화면에 자동으로 맞추기');b.textContent='⤢ 맞춤';box.appendChild(b);
+  ['pointerdown','touchstart','mousedown'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));
+  b.addEventListener('click',e=>{e.stopPropagation();delete CV.bh;delete CV.pk;cvSave();cvFitM();requestAnimationFrame(()=>{fit();resetView();tbState();draw();if(!$('cvMain').classList.contains('fs')){const hd=document.querySelector('.bg-top'),hh=hd?hd.getBoundingClientRect().height:0;scrollTo({top:scrollY+box.getBoundingClientRect().top-hh-6,behavior:'instant'});}});});}
  $('cvZi').addEventListener('click',()=>zoomAt(1/1.25));$('cvZo').addEventListener('click',()=>zoomAt(1.25));
  $('cvFs').addEventListener('click',()=>{const m=$('cvMain');m.classList.toggle('fs');document.body.classList.toggle('cvfs',m.classList.contains('fs'));$('cvFs').setAttribute('aria-pressed',m.classList.contains('fs'));setTimeout(()=>{fit();draw();},30);});
  /* 지표 설정 */
@@ -3289,7 +3297,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const dot=(i,p,j,out,st)=>{const x=xOfI(i),rr=st?8.5:7.5,y0=Math.max(46,Math.min(mh-rr-2,yOfP(p)-out*(rr+6)));if(x<-2||x>pw+2)return;const cx=Math.max(rr+1,Math.min(pw-rr-38,x)),hit=v=>dots.some(o=>Math.abs(o[0]+o[2]/2-cx)<rr*2&&Math.abs(o[1]-v)<rr*2),y=[0,-out,out,-2*out,2*out].map(k=>y0+k*(rr*2+2)).find(v=>v>=46&&v<=mh-rr-2&&!hit(v))??y0;LBO.push([cx-rr,y-rr,rr*2,rr*2]);dots.push([cx-rr,y,rr*2]);ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fillStyle=st===1?INK(.85):'rgba(255,255,255,.92)';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle=INK(st?.85:.5);ctx.setLineDash(st===2?[2,2]:[]);ctx.stroke();ctx.setLineDash([]);ctx.font=`700 ${st?11:10}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle=st===1?'#fff':INK(st?.9:.65);ctx.fillText(j,cx,y+.5);};
   if(g&&g.in&&!g.in.same&&bfOn(dk(g.in.d)))g.in.pt.forEach(([i,p],j)=>{if(j)dot(i,p,j,(j%2?1:-1)*g.in.d,0);});
   if(bfOn(dk(w.d))){w.pt.forEach(([i,p],j)=>{if(j)dot(i,p,j,(j%2?1:-1)*w.d,1);});if(w.cor&&w.now)dot(w.T[0],w.T[1],w.now,-w.d,2);}
-  if(bfOn(dk(w.d)))bfAhead(w).forEach(z=>txt(`${z.g==='ex'?(sm?z.t:z.t.replace('파 ','파 목표 ')):z.t} · ${pf(z.p)}`,z.p,true));
+  if(bfOn(dk(w.d)))bfAhead(w).forEach(z=>txt(`${z.g==='ex'?(sm?z.t:z.t.replace('파 ','파 목표 ')):z.t}${sm?'':' · '+pf(z.p)}`,z.p,true));/* 좁은 화면은 비율만: 가격은 아래 파동·피보나치 설명에 있다 */
   if(g&&bfOn(dk(g.d)))g.lv.forEach(z=>txt(`${z.f} · ${pf(z.p)}`,z.p,false));
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';
   if(!el)return;const D=i=>tl(B[i][0],true).replace(/^20(?=\d\d\.)/,''),pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%',N=d=>BFN[dk(d)];
