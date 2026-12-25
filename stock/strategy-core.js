@@ -66,6 +66,6 @@ function judge(P, bar, hours, phase) {
   return out;
 }
 const order = (a, b) => (b.u - a.u) || (b.fb - a.fb) || (a.q - b.q);
-const api = { prep, judge, group, order, FAV, RULE };
+const api = { fib, prep, judge, group, order, FAV, RULE };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DTCORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

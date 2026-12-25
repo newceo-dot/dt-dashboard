@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/stock-strategy.yml', 'stock/live/build_strategy.js', 'stock/live/build_bars.js', 'stock/strategy-core.js']
+    paths: ['.github/workflows/stock-strategy.yml', 'stock/live/build_strategy.js', 'stock/live/build_bars.js', 'stock/live/build_flow.js', 'stock/strategy-core.js']
 permissions:
   contents: write
 concurrency:
@@ -35,15 +35,19 @@ jobs:
           node stock/live/build_strategy.js /tmp/prev.json /tmp/state.json
           curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/bars.json" -o /tmp/prevbars.json || true
           node stock/live/build_bars.js /tmp/prevbars.json /tmp/bars.json || echo '일봉은 이전 것을 그대로 둔다'
+          curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/flow.json" -o /tmp/prevflow.json || true
+          node stock/live/build_flow.js /tmp/prevflow.json /tmp/flow.json || echo '매매 자료는 이전 것을 그대로 둔다'
       - name: stock-strategy 가지에 올리기
         run: |
-          [ -f /tmp/state.json ] || [ -f /tmp/bars.json ] || exit 0
+          [ -f /tmp/state.json ] || [ -f /tmp/bars.json ] || [ -f /tmp/flow.json ] || exit 0
           [ -f /tmp/state.json ] || cp /tmp/prev.json /tmp/state.json
           [ -f /tmp/bars.json ] || cp /tmp/prevbars.json /tmp/bars.json || true
+          [ -f /tmp/flow.json ] || cp /tmp/prevflow.json /tmp/flow.json || true
           cd /tmp && rm -rf pub && mkdir pub && cd pub
           git init -q -b stock-strategy
           cp /tmp/state.json .
           [ -f /tmp/bars.json ] && cp /tmp/bars.json .
+          if [ -f /tmp/flow.json ]; then cp /tmp/flow.json .; fi
           git config user.name "stock-live-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -q -m "strategy $(date -u +%F)"
