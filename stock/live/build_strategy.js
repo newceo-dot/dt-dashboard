@@ -10,7 +10,7 @@ const daily = c => get(`https://api.finance.naver.com/siseJson.naver?symbol=${c}
 const hourly = c => get(`https://api.stock.naver.com/chart/domestic/item/${c}/minute60?startDateTime=${ymd(now - 14 * 864e5)}0800&endDateTime=${today}2359`, t => JSON.parse(t).map(d => [+String(d.localDateTime).slice(0, 12), +d.openPrice, +d.highPrice, +d.lowPrice, +d.currentPrice]).filter(z => z[4] > 0 && (done || Math.floor(z[0] / 1e4) < today)));
 (async () => {
   const ks = await daily('KOSPI'), dates = ks.slice(-331).map(z => z[0]), asof = dates[dates.length - 1];
-  if (prev && prev.v === 1 && prev.asof === asof) { console.log('이미 최신', asof); process.exitCode = 0; return; }
+  if (prev && prev.v === 1 && prev.asof === asof && !prev.force) { console.log('이미 최신', asof); process.exitCode = 0; return; }
   const kc = ks.map(z => z[4]), kv = ks.map(z => z[5]), m = (a, n) => a.slice(-n).reduce((x, y) => x + y, 0) / n, up = kc[kc.length - 1] > m(kc, 120), hv = m(kv, 20) > m(kv, 120);
   const out = { v: 1, asof, made: now, phase: PHASE, ko: up ? (hv ? 'A3 과열' : 'A1·A2 상승초중반') : (hv ? 'B3 투매' : 'B1·B2 하락초중반'), dates, sig: [], st: {} }, bad = []; let i = 0;
   await Promise.all([1, 2, 3, 4, 5, 6].map(async () => { while (i < items.length) { const it = items[i++], c = it.c; try {
