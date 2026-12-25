@@ -21,7 +21,7 @@ let D = null, HL = new Set(), coins = [];
 
 fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { D = j; start(); }).catch(() => {});
 
-const krCodes = () => { const a = D.items.filter(x => x.mk === 'KR').map(x => x.c); try { (window.cvFAV ? [...window.cvFAV] : []).forEach(c => { if (/^[0-9A-Z]{6}$/.test(c) && /^[0-9]/.test(c) && !a.includes(c)) a.push(c); }); } catch (e) {} return a; };
+const krCodes = () => { const a = D.items.filter(x => x.mk === 'KR').map(x => x.c); try { (window.cvFAV ? [...window.cvFAV] : []).forEach(c => { if (/^[0-9A-Z]{6}$/.test(c) && /^[0-9]/.test(c) && !a.includes(c)) a.push(c); }); } catch (e) {} try { (window.planCodes ? window.planCodes() : []).forEach(c => { if (/^[0-9A-Z]{6}$/.test(c) && !a.includes(c)) a.push(c); }); } catch (e) {} return a; };
 const put = (code, v) => { LIVE[code] = Object.assign(LIVE[code] || {}, v); };
 
 /* ---- 국내 ---- */

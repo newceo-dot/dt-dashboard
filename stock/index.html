@@ -3522,6 +3522,6 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const so=document.getElementById('sort');if(so)so.addEventListener('change',upd);set(open);upd();
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
-<script src="live.js"></script>
-<script src="strategy-core.js?v=ef2e944c"></script><script src="strategy.js?v=5bb73b1c"></script>
+<script src="live.js?v=0f0b6400"></script>
+<script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=67461321"></script>
 </body></html>
