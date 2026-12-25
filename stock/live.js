@@ -285,6 +285,61 @@ window.cvHoldPushW = async H => {
   holdBusy = false;
 };
 
+/* ---- 차트 설정·그린 선 (주인이 바꾸면 사이트에 오는 누구나 같이 봄) ----
+   VB = 마지막으로 서버와 맞춘 상태 {at, cv, draw}. 지금 상태와 VB가 다른 부분이 이 기기에서 바꾼 것이다.
+   주인 기기(연결 키 + main): 바꾼 부분만 서버 판 위에 얹어 올린다. 그 밖의 기기: 서버 판을 따르고 직접 그린 선만 이 기기에 남긴다 */
+const VK = 'etfdash-vbase', J = JSON.stringify;
+let VB = null, vBusy = false, vT = 0, vOff = 0, vFirst = true; try { VB = JSON.parse(localStorage.getItem(VK)); } catch (e) {}
+const vOwner = () => !!favKey() && myId() === 'main';
+const vStat = m => { const a = window.cvAuth || {}; if (a.pub === m) return; window.cvAuth = Object.assign({}, a, { pub: m }); if (window.cvMkStat) window.cvMkStat(); };
+const vClean = (x, d) => { if (typeof x === 'number') return isFinite(x) ? x : null; if (typeof x === 'boolean' || x == null) return x; if (typeof x === 'string') return x.replace(/[<>"'`&]/g, '').slice(0, 200); if (d > 6 || typeof x !== 'object') return null; if (Array.isArray(x)) return x.map(y => vClean(y, d + 1)); const o = {}; for (const k of Object.keys(x)) if (k !== '__proto__') o[k] = vClean(x[k], d + 1); return o; };
+const vMerge = (S, C, own) => { // S 서버, C 지금 화면
+  const cv = Object.assign({}, S.cv || C.cv), draw = Object.assign({}, S.draw), B = VB;
+  if (own && B && S.cv) for (const k of new Set([...Object.keys(C.cv), ...Object.keys(B.cv || {})])) if (J(C.cv[k]) !== J((B.cv || {})[k])) { if (C.cv[k] === undefined) delete cv[k]; else cv[k] = C.cv[k]; }
+  for (const c of new Set([...Object.keys(C.draw), ...Object.keys((B && B.draw) || {})])) {
+    const now = C.draw[c] || [], was = (B && B.draw && B.draw[c]) || [], srv = (S.draw && S.draw[c]) || []; if (J(now) === J(was)) continue;
+    const W = new Map(was.map(z => [z.id, J(z)])), N = new Map(now.map(z => [z.id, z])), have = new Set(srv.map(z => z.id));
+    const L = own ? srv.filter(z => N.has(z.id) || !W.has(z.id)).map(z => N.has(z.id) && J(N.get(z.id)) !== W.get(z.id) && W.has(z.id) ? N.get(z.id) : z) : srv.slice();
+    now.forEach(z => { if (!have.has(z.id) && (!W.has(z.id) || (own && J(z) !== W.get(z.id)))) L.push(z); });
+    if (L.length) draw[c] = L; else delete draw[c];
+  }
+  return { cv, draw };
+};
+const vBase = (at, S) => { VB = { at, cv: S.cv, draw: S.draw }; try { localStorage.setItem(VK, J(VB)); } catch (e) {} };
+const vTake = (S, own) => { const M = vMerge(S, window.cvViewGet(), own); window.cvViewApply(M); const C = window.cvViewGet(); vBase(S.at || 0, { cv: S.cv ? Object.fromEntries(Object.keys(C.cv).map(k => [k, own && J(M.cv[k]) !== J(S.cv[k]) ? S.cv[k] : C.cv[k]])) : {}, draw: S.draw || {} }); };
+async function viewPull() {
+  const w = getW(); if (!w || inClaude() || vBusy || vT || document.hidden || !window.cvViewGet || Date.now() < vOff || (window.cvViewBusy && window.cvViewBusy())) return;
+  vBusy = true;
+  try {
+    const r = await tfetch(w + '/view', 8000), j = await r.json();
+    if (r.ok && (!j.view || j.nokv)) { vOff = Date.now() + 6e5; vStat('old'); } // 중계 서버가 아직 옛 코드
+    else if (r.ok) {
+      const own = vOwner(), S = { cv: j.cv ? vClean(j.cv, 0) : null, draw: vClean(j.draw || {}, 0), at: j.at || 0 }; vStat(own ? 'own' : 'view');
+      if (!vT && !(window.cvViewBusy && window.cvViewBusy()) && S.at >= ((VB && VB.at) || 0) && (vFirst || S.at !== (VB && VB.at))) { if (S.at) vTake(S, own); vFirst = false; }
+      if (own && vDiff()) vT = setTimeout(viewPush, 300);
+    }
+  } catch (e) {}
+  vBusy = false;
+}
+const vDiff = () => { const C = window.cvViewGet(); return !VB || J(C.draw) !== J(VB.draw) || Object.keys(Object.assign({}, C.cv, VB.cv)).some(k => J(C.cv[k]) !== J(VB.cv[k])); };
+async function viewPush(re) {
+  clearTimeout(vT); vT = 0; const w = getW(), k = favKey(); if (!w || inClaude() || !vOwner() || !window.cvViewGet || Date.now() < vOff) return;
+  if (vBusy && !re) { vT = setTimeout(viewPush, 1500); return; }
+  vBusy = true;
+  try {
+    const C = window.cvViewGet(), body = J({ key: k, base: (VB && VB.at) || 0, cv: C.cv, draw: C.draw });
+    const p = await fetch(w + '/view', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body, keepalive: body.length < 6e4 }), j = await p.json();
+    if (p.ok && j.ok) vBase(j.at, C);
+    else if (p.status === 409 && !re) { vTake({ cv: j.cv ? vClean(j.cv, 0) : null, draw: vClean(j.draw || {}, 0), at: j.at }, true); await viewPush(1); }
+    else if (j.err === 'key') { vOff = Date.now() + 6e5; ftoast('연결 키가 맞지 않아 차트 설정이 이 기기에만 저장됐어요.'); }
+    else if (!j.view) { vOff = Date.now() + 6e5; vStat('old'); }
+    else ftoast('차트 설정 공통 저장에 실패했어요. 잠시 뒤 다시 시도할게요.');
+  } catch (e) {}
+  vBusy = false;
+}
+// 바꾼 뒤 1.5초 조용하면 한 번에 올린다
+window.cvViewDirty = () => { if (inClaude() || !vOwner() || vFirst) return; clearTimeout(vT); vT = setTimeout(viewPush, 1500); };
+
 /* ---- 매매 신호 올리기 (연결 키가 있는 기기에서 30분마다) ---- */
 let sigT = 0;
 async function sigPush() {
@@ -301,7 +356,8 @@ function start() {
   setInterval(pollUS, 5000); setInterval(pollCR, 5000); setInterval(badge, 5000);
   favPull(); setTimeout(favPull, 2500); setInterval(favPull, 30000);
   setTimeout(holdPull, 1500); setTimeout(holdPull, 4000); setInterval(holdPull, 30000);
+  viewPull(); setTimeout(viewPull, 2000); setInterval(viewPull, 60000);
   setTimeout(sigPush, 20000); setInterval(sigPush, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollKR(); pollUS(); pollCR(); favPull(); holdPull(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && vT) viewPush(); if (!document.hidden) { viewPull(); pollKR(); pollUS(); pollCR(); favPull(); holdPull(); } });
 }
 }

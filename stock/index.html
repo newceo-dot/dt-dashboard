@@ -2133,7 +2133,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const LW=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
  const DEF={tf:'D',type:'candle',log:0,ma:{vw:1,5:1,10:1,20:1,60:1,120:1,200:1},ov:{bb:0,ich:0,obos:1,mtf:1,rbz:1,dv:1},pn:{vol:1,rsi:1,sto3:1,macd:1,sto:innerWidth>760?1:0,dmi:0},p:{rsi:14,mf:12,ms:26,mg:9,sk:14,ss:3,sd:3,bb:20,bm:2,dmi:14}};
  const CV=Object.assign({},DEF,LS('etfdash-cv2',{}));['ma','ov','pn','p'].forEach(k=>{CV[k]=Object.assign({},DEF[k],CV[k]||{});});
- const cvSave=()=>LW('etfdash-cv2',CV);
+ const cvSave=()=>{LW('etfdash-cv2',CV);if(window.cvViewDirty)window.cvViewDirty();};
  if(!CV.mv2){CV.mv2=1;CV.ma[20]=1;delete CV.mc;delete CV.mw;LW('etfdash-cv2',CV);}
  if(!CV.mv3){CV.mv3=1;if(CV.mw)Object.keys(CV.mw).forEach(k=>{if(+CV.mw[k]<2)delete CV.mw[k];});LW('etfdash-cv2',CV);}/* 이평선을 굵게 바꾸면서 예전에 가늘게 골라 둔 값만 한 번 지운다 */
  setTimeout(()=>{const bx=$('cvBox');if(!bx||$('cvPh'))return;const hd=document.createElement('div');hd.id='cvPh';hd.className='cv-ph';hd.setAttribute('role','separator');hd.setAttribute('aria-label','보조지표 높이 조절 (끌어서 조절, 두 번 누르면 원래대로)');hd.title='위아래로 끌면 보조지표 높이가 바뀌어요 · 두 번 누르면 원래대로';hd.innerHTML='<i></i><span>↕ 높이</span>';bx.appendChild(hd);
@@ -2350,7 +2350,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  /* ---------- 그리기 도구 상태 ---------- */
  let DR=LS('etfdash-draw2',{});
  {const old=LS('etfdash-fib',null);if(old){Object.entries(old).forEach(([k,f])=>{const c=k.split('|')[0];(DR[c]=DR[c]||[]).push({id:'m'+Math.random().toString(36).slice(2,8),ty:'fib',c:'#d18a00',pts:[{a:abs(f.t1),p:f.p1},{a:abs(f.t2),p:f.p2}]});});try{localStorage.removeItem('etfdash-fib');}catch(e){}LW('etfdash-draw2',DR);}}
- const drSave=()=>{LW('etfdash-draw2',DR);if(window.cvDrPush)window.cvDrPush();};
+ const drSave=()=>{LW('etfdash-draw2',DR);if(window.cvDrPush)window.cvDrPush();if(window.cvViewDirty)window.cvViewDirty();};
  const myD=()=>cur?(DR[cur.c]||(DR[cur.c]=[])):[];
  const COL={tl:'#29b6f6',ray:'#29b6f6',ext:'#29b6f6',hl:'#d18a00',hr:'#d18a00',vl:'#8b929e',ch:'#ba68c8',fib:'#d18a00',rect:'#0f766e',ms:'#29b6f6'};
  const SW=['#29b6f6','#e0262f','#1d5fd8','#d18a00','#ba68c8','#ff9800','#111827'];
@@ -3163,7 +3163,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const L=[...MKS].sort((a,b)=>b.p-a.p),px=B[B.length-1][4];let rows='',done=false;
   L.forEach(m=>{if(!done&&m.p<px){rows+=`<li class="mk-now"><span>현재가 ${pf(px)}</span></li>`;done=true;}const d=(m.p/px-1)*100;rows+=`<li><i style="background:${m.col};color:${m.fg}">${esc(m.ab)}</i><b>${pf(m.p)}</b><small>${d>=0?'+':''}${d.toFixed(1)}%</small><span><em>${esc(m.ttl)}</em>${m.desc?' · '+esc(m.desc):''}</span></li>`;});
   if(L.length&&!done)rows+=`<li class="mk-now"><span>현재가 ${pf(px)}</span></li>`;
-  const A=window.cvAuth||{},st=A.cw===true?'<b class="ok">공통 저장 켜짐</b> 관심종목·그린 선이 가족 모두에게 같이 보여요':A.signed===false?'<b class="no">로그인 안 됨</b> 이 기기에만 저장돼요 · 초대받은 계정으로 로그인하면 공통 저장':A.cw===false?'<b class="no">보기 전용</b> 이 기기에만 저장돼요 · 편집 권한으로 초대받아야 공통 저장':'';
+  const A=window.cvAuth||{},st=A.pub==='own'?'<b class="ok">공통 저장 켜짐</b> 여기서 바꾼 차트 설정과 그린 선을 사이트에 오는 누구나 같이 봐요':A.pub==='view'?'<b class="no">보기 기기</b> 주인이 정한 설정과 선이 보여요 · 여기서 바꾼 것은 다른 사람에게 보이지 않아요':A.cw===true?'<b class="ok">공통 저장 켜짐</b> 관심종목·그린 선이 가족 모두에게 같이 보여요':A.signed===false?'<b class="no">로그인 안 됨</b> 이 기기에만 저장돼요 · 초대받은 계정으로 로그인하면 공통 저장':A.cw===false?'<b class="no">보기 전용</b> 이 기기에만 저장돼요 · 편집 권한으로 초대받아야 공통 저장':'';
   const html=(L.length?`<h3 class="mk-t"><button type="button" class="bf-t" aria-expanded="${!!CV.mkp}" aria-controls="cvMkB"><span>차트 표시 설명 <small>가격축 태그 ${L.length}개</small></span><i>${CV.mkp?'접기 ▴':'펼치기 ▾'}</i></button></h3><div id="cvMkB" ${CV.mkp?'':'hidden'}><ul class="mk-l">${rows}</ul><p class="mk-k">지·저 = 지지·저항 근거 겹침(숫자 = 겹친 개수) · 진한 태그 = 1% 안에 근거 3개 이상, 옅은 색 = 2개, 회색 = 1개 · 겹 = 파동 피보×매물대 겹침 · 매물1~3 = 거래가 많이 쌓인 가격대 순위 · 큰지선·큰저선 = 큰 추세선 지금 위치 · 지선·저선 = 짧은 추세선 지금 위치 · 박상·박하 = 박스권 위·아래 · 반등강·반등약 = 저점 지지 조건(5개 중 맞은 개수)으로 본 반등 가능 가격</p></div>`:'')+(st?`<p class="mk-st">${st}</p>`:'');
   if(html!==mkSig){mkSig=html;const el=$('cvLgd');if(el){el.innerHTML=html;el.hidden=!html;}}};
  $('cvLgd').addEventListener('click',e=>{if(!e.target.closest('.bf-t'))return;CV.mkp=CV.mkp?0:1;cvSave();draw();setTimeout(()=>{const b=$('cvLgd').querySelector('.bf-t');if(b)b.focus({preventScroll:true});},60);});
@@ -3481,6 +3481,14 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const ebKey=r=>r?(r.n-(r.filt.length?1.5*r.filt.length:0)):-99;
  window.cvEbList=()=>{if(!ebBusy)ebAll();return S.filter(x=>!x.cash).concat(EXL).filter(x=>EBR[x.c]&&EBR[x.c].n>=2).sort((a,b)=>ebKey(EBR[b.c])-ebKey(EBR[a.c])||EBR[b.c].n-EBR[a.c].n);};
  window.cvEbSub=x=>{const r=EBR[x.c];return r?`근거 ${r.n}종 (${r.cats.join('·')})${r.filt.length?' · 관망 '+r.filt.map(f=>f[0]).join(','):''}`:'';};
+ /* 모두에게 공통인 차트 설정과 그린 선: live.js가 서버와 주고받는다. 봉 주기·차트 높이·펼침 상태는 기기마다 따로 둔다 */
+ {const SK=['type','log','ma','ov','pn','p','mc','mw','md','ic','vx','po','vz','bt','bx','cf','wf','eb','bfdn','bfup'],cp=v=>JSON.parse(JSON.stringify(v));
+  window.cvViewBusy=()=>!!draft||!!mode;
+  window.cvViewGet=()=>{const cv={},dr={};SK.forEach(k=>{if(CV[k]!==undefined)cv[k]=cp(CV[k]);});Object.keys(DR).forEach(c=>{if(DR[c]&&DR[c].length)dr[c]=cp(DR[c]);});return {cv,draw:dr};};
+  window.cvViewApply=M=>{const C=window.cvViewGet(),a=JSON.stringify(C.cv)!==JSON.stringify(M.cv),b=JSON.stringify(C.draw)!==JSON.stringify(M.draw);if(!a&&!b)return;
+   if(a){SK.forEach(k=>{const v=M.cv[k];if(['ma','ov','pn','p'].includes(k))CV[k]=Object.assign({},DEF[k],v&&typeof v==='object'?cp(v):{});else if(v==null){if(k in DEF)CV[k]=DEF[k];else delete CV[k];}else CV[k]=cp(v);});vxSync();LW('etfdash-cv2',CV);}
+   if(b){Object.keys(DR).forEach(c=>{delete DR[c];});Object.assign(DR,cp(M.draw));if(sel&&!(cur&&myD().some(z=>z.id===sel)))sel=null;LW('etfdash-draw2',DR);}
+   try{if(a){$('cvType').value=CV.type;[['cvVz','vz'],['cvBt','bt'],['cvBx','bx'],['cvCf','cf'],['cvWf','wf'],['cvEb','eb'],['cvBfdn','bfdn'],['cvBfup','bfup']].forEach(([i,k])=>$(i).setAttribute('aria-pressed',CV[k]!==0));if(!$('cvIndP').contains(document.activeElement))drawInd();tbState();}if(B.length){if(a)calc();fit();draw();}selBar();fibPanel();}catch(e){console.error(e);}};}
  window.cvEbScan=ebScan;window.cvEbName=EBN;
  window.cvScpR=drawScp;
  window.cvChkRun=chkRun;
@@ -3562,6 +3570,6 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const so=document.getElementById('sort');if(so)so.addEventListener('change',upd);set(open);upd();
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
-<script src="live.js?v=0f0b6400"></script>
+<script src="live.js?v=310c5d6a"></script>
 <script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=41b061e4"></script>
 </body></html>
