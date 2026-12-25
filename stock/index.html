@@ -684,7 +684,7 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
 .fl-lg i{width:14px;margin-right:4px}
 .fl-lg i.p,.fl-b i.p{background:rgba(224,38,47,.55)}.fl-lg i.m,.fl-b i.m{background:rgba(29,95,216,.55)}
 .fl-rows{display:grid;gap:2px;font-size:13.5px}
-.fl-r{display:grid;grid-template-columns:42px 142px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:3px 0}.fl-px{display:flex;gap:7px;align-items:baseline;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}.fl-px b{font-size:15.5px;font-weight:800;color:var(--ink)}.fl-px strong{font-size:14px;font-weight:800}.fl-top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:12px 14px;margin:4px 0 12px;background:var(--soft);border-radius:12px}.fl-now{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:baseline;justify-content:start;font-variant-numeric:tabular-nums}.fl-now small{grid-column:1/-1;font-size:12.5px;color:var(--mut)}.fl-now b{font-size:30px;font-weight:800;line-height:1.2;color:var(--ink)}.fl-now strong{font-size:22px;font-weight:800}.fl-day{display:flex;gap:20px}.fl-day small{display:block;font-size:12.5px;color:var(--mut)}.fl-day b{font-size:15px;font-weight:700;white-space:nowrap}.fl-h{margin:16px 0 0;font-size:14px}@media(max-width:560px){.fl-r{grid-template-columns:38px 76px minmax(0,1fr) minmax(0,1fr);gap:6px}.fl-px{flex-direction:column;gap:0}.fl-day{gap:14px}.fl-r .fl-b{flex-direction:column;align-items:flex-start;gap:2px}.fl-r .fl-b i{height:6px}}.fl-lg i.m,.fl-b i.m,.fl-lg i.p,.fl-b i.p{margin-top:0;margin-bottom:0;padding:0}.cv-co .fl-sp{max-width:600px}.fl-sp{margin:10px 0 6px}.fl-sp svg{width:100%;height:auto;display:block}.fl-spl{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:4px}.fl-spl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.fl-r{display:grid;grid-template-columns:44px minmax(0,1fr) 74px 74px;gap:10px;align-items:center;padding:5px 0;max-width:520px}.fl-px{display:flex;gap:7px;align-items:baseline;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}.fl-px b{font-size:18px;font-weight:800;color:var(--ink)}.fl-px strong{font-size:16px;font-weight:800}.fl-top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:12px 14px;margin:4px 0 12px;background:var(--soft);border-radius:12px}.fl-now{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:baseline;justify-content:start;font-variant-numeric:tabular-nums}.fl-now small{grid-column:1/-1;font-size:12.5px;color:var(--mut)}.fl-now b{font-size:30px;font-weight:800;line-height:1.2;color:var(--ink)}.fl-now strong{font-size:22px;font-weight:800}.fl-day{display:flex;gap:20px}.fl-day small{display:block;font-size:12.5px;color:var(--mut)}.fl-day b{font-size:15px;font-weight:700;white-space:nowrap}.fl-h{margin:16px 0 0;font-size:14px}@media(max-width:560px){.fl-r{grid-template-columns:38px minmax(0,1fr) 60px 60px;gap:6px}.fl-px{gap:5px}.fl-r{grid-template-columns:36px minmax(0,1fr) 52px 52px;gap:5px}.fl-px{gap:6px}.fl-px b{font-size:16px}.fl-px strong{font-size:14px}.fl-r .fl-b em{font-size:11.5px!important}.fl-day{gap:14px}}.fl-r .fl-b{flex-direction:column;align-items:flex-end;gap:2px}.fl-r .fl-b i{height:3px}.fl-r .fl-b em{font-size:12.5px;font-weight:600}.fl-hd span:nth-child(n+3){text-align:right}.fl-lg i.m,.fl-b i.m,.fl-lg i.p,.fl-b i.p{margin-top:0;margin-bottom:0;padding:0}.cv-co .fl-sp{max-width:600px}.fl-sp{margin:10px 0 6px}.fl-sp svg{width:100%;height:auto;display:block}.fl-spl{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:4px}.fl-spl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .fl-hd{color:var(--mut);font-size:12.5px;font-weight:700}
 .fl-b{display:flex;align-items:center;gap:6px;min-width:0}
 .fl-b em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1801,7 +1801,14 @@ function setupAsk(S,getSS,secStats,D){
  q.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();}});
 }
 
-fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(init).catch(e=>{console.error(e);$('rows').innerHTML='<p class="empty">데이터를 불러오지 못했다.</p>'});
+/* 국내 종목은 data.json이 멈춘 날 뒤의 일봉을 매일 갱신되는 bars.json으로 이어 붙인 뒤 점수를 계산한다. 창 길이(260일)는 그대로 둔다 */
+const freshKR=(D,R)=>{try{const K=R&&R['X:KOSPI'],Q=R&&R['X:KOSDAQ'],L=D.items.filter(x=>x.mk==='KR'),last=+D.dates[D.dates.length-1];if(!K||!Q)return D;const nd=K.map(z=>z[0]).filter(d=>d>last);if(!nd.length||!K.some(z=>z[0]===last))return D;
+ const maps=new Map(L.map(x=>[x,new Map((R[x.c]||[]).map(z=>[z[0],z]))])),ok=x=>{const o=maps.get(x).get(last),c=x.cl[x.cl.length-1];return o&&Math.abs(o[4]/c-1)<=.006;};if(L.filter(ok).length<L.length*.95)return D;
+ const roll=(a,add)=>a.concat(add).slice(-a.length),q=new Map(Q.map(z=>[z[0],z])),k=new Map(K.map(z=>[z[0],z]));if(!nd.every(d=>q.has(d)))return D;
+ L.forEach(x=>{const g=ok(x),M=maps.get(x);let p=x.cl[x.cl.length-1];const Z=nd.map(d=>{const z=g&&M.get(d);if(z&&z[4]>0){p=z[4];return [z[2]||p,z[3]||p,p,Math.round((z[5]||0)/1000)];}return [p,p,p,0];});
+  x.h=roll(x.h,Z.map(z=>z[0]));x.l=roll(x.l,Z.map(z=>z[1]));x.cl=roll(x.cl,Z.map(z=>z[2]));x.v=roll(x.v,Z.map(z=>z[3]));x.hi=Math.max(...x.h);x.lo=Math.min(...x.l.filter(v=>v>0));});
+ D.dates=roll(D.dates,nd.map(String));D.kospi=roll(D.kospi,nd.map(d=>k.get(d)[4]));D.kosdaq=roll(D.kosdaq,nd.map(d=>q.get(d)[4]));D.asof=String(nd[nd.length-1]);}catch(e){console.error(e);}return D;};
+Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-strategy/bars.json',{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).then(j=>j&&j.d).catch(()=>null)]).then(([D,R])=>init(freshKR(D,R))).catch(e=>{console.error(e);$('rows').innerHTML='<p class="empty">데이터를 불러오지 못했다.</p>'});
 
 function init(D){
  const r3of=a=>(a[a.length-1]/a[a.length-64]-1)*100;
@@ -2031,6 +2038,12 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const drawAll=()=>{drawMk();drawSecs();drawReb();drawRbs();drawBap();drawChips();drawRows();drawInfo();};
  /* ---------- 홈 인포그래픽 ---------- */
  const igPx={},igPv={},igAsk=new Set();let FEAR=null;fetch('fear.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{FEAR=j;drawInfo();}).catch(()=>{});
+ /* 공포 지수 실시간: 트레이딩뷰 공개 시세를 1분마다. VKOSPI 지수는 무료 시세가 없어 최근월 선물 값을 쓴다. 못 받으면 fear.json의 날짜 붙은 값이 그대로 보인다 */
+ let FLV=null;const fearLive=async()=>{if(document.hidden)return;try{const r=await fetch('https://scanner.tradingview.com/global/scan',{method:'POST',body:JSON.stringify({symbols:{tickers:['CBOE:VIX','KRX:VKI1!']},columns:['close','change','time']}),signal:AbortSignal.timeout(8000)});if(!r.ok)return;const j=await r.json(),o={};
+   const day=(t,z)=>new Intl.DateTimeFormat('sv-SE',{timeZone:z}).format(new Date(t*1000));
+   (j.data||[]).forEach(q=>{const [v,c,t]=q.d||[];if(!(v>0)||!(t>0))return;if(q.s==='CBOE:VIX')o.vix={v,c,d:day(t,'America/New_York'),lag:15,url:'https://www.tradingview.com/symbols/CBOE-VIX/',live:'https://www.cboe.com/tradable_products/vix/'};else o.vkospi={v,c,d:day(t,'Asia/Seoul'),lag:20,fut:1,url:'https://www.tradingview.com/symbols/KRX-VKI1!/',live:'https://kr.investing.com/indices/kospi-volatility'};});
+   if(!o.vix&&!o.vkospi)return;FLV=Object.assign({},FLV,o);const E=document.querySelector('.ig-f');if(E)E.outerHTML=fearCard();}catch(e){}};
+ setTimeout(fearLive,1200);setInterval(fearLive,60000);document.addEventListener('visibilitychange',fearLive);
  const rvS=(()=>{const k=D.kospi||[],r=[];for(let i=1;i<k.length;i++)r.push(Math.log(k[i]/k[i-1]));const o=[];for(let i=20;i<=r.length;i++){const a=r.slice(i-20,i),m=a.reduce((x,y)=>x+y,0)/20,v=a.reduce((x,y)=>x+(y-m)*(y-m),0)/20;o.push([i,Math.sqrt(v)*Math.sqrt(252)*100]);}
   if(!o.length)return null;const vals=o.map(z=>z[1]),now=vals[vals.length-1],pct=vals.filter(v=>v<=now).length/vals.length*100,th=[...vals].sort((a,b)=>a-b)[Math.floor(vals.length*.9)];
   const fw=H=>{const a=o.filter(z=>z[1]>=th&&z[0]+H<k.length).map(z=>(k[z[0]+H]/k[z[0]]-1)*100);if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return {n:a.length,up:Math.round(a.filter(x=>x>0).length/a.length*100),med:b[b.length>>1]};};
@@ -2038,17 +2051,17 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const fzBar=(v,mx,zs,cols)=>{const seg=[];let a=0;zs.concat(mx).forEach((z,i)=>{seg.push(`<i style="flex:${z-a};background:${cols[i]}"></i>`);a=z;});const x=Math.max(0,Math.min(100,v/mx*100));return `<div class="fz"><div class="fz-b">${seg.join('')}</div><b style="left:${x}%"></b></div><div class="fz-t">${zs.map(z=>`<span style="left:${z/mx*100}%">${z}</span>`).join('')}</div>`;};
  const fzLab=(v,zs,L)=>{let i=0;while(i<zs.length&&v>=zs[i])i++;return L[i];};
  const daysOld=d=>{const a=String(d||'').replace(/-/g,''),b=String(D.asof||'').replace(/[^0-9]/g,'').slice(0,8);if(a.length<8||b.length<8)return 0;return Math.round((new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8))-new Date(+a.slice(0,4),+a.slice(4,6)-1,+a.slice(6,8)))/864e5);};
- const fearCard=()=>{const F=FEAR||{},V=F.vkospi,X=F.vix,R=rvS;const COLS=['#16a34a','#a3a3a3','#f59e0b','#dc2626'];
-  const row=(nm,o,mx,zs,L,sub)=>{if(!o||!(o.v>0))return '';const lab=fzLab(o.v,zs,L),old=daysOld(o.d);return `<div class="fr"><div class="fr-h"><b>${nm}</b><span class="fr-v">${(+o.v).toFixed(2)}</span><em class="fl${L.indexOf(lab)}">${esc(lab)}</em></div>${fzBar(o.v,mx,zs,COLS)}
-   <p class="fr-s">${esc(o.d)} 기준 · ${coHttpsI(o.url)?`<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.src||'출처')}</a>`:esc(o.src||'')}${old>5?` · <b class="fr-old">${old}일 전 값이라 지금과 다를 수 있어요</b>`:''}${coHttpsI(o.live)?` · <a href="${esc(o.live)}" target="_blank" rel="noopener noreferrer">지금 값 보기 ↗</a>`:''}</p>${sub||''}</div>`;};
+ const fearCard=()=>{const F=Object.assign({},FEAR,FLV),V=F.vkospi,X=F.vix,R=rvS;const COLS=['#16a34a','#a3a3a3','#f59e0b','#dc2626'];
+  const row=(nm,o,mx,zs,L,sub)=>{if(!o||!(o.v>0))return '';const lab=fzLab(o.v,zs,L),old=daysOld(o.d);return `<div class="fr"><div class="fr-h"><b>${nm}</b><span class="fr-v">${(+o.v).toFixed(2)}</span>${o.c==null?'':`<span class="${o.c>0?'up':o.c<0?'down':'flat'}" style="font-weight:700">${o.c>0?'+':''}${(+o.c).toFixed(2)}%</span>`}<em class="fl${L.indexOf(lab)}">${esc(lab)}</em></div>${fzBar(o.v,mx,zs,COLS)}
+   <p class="fr-s">${esc(o.d)} ${o.lag?`값 · ${o.lag}분 지연, 1분마다 새로 받아요`:'기준'} · ${coHttpsI(o.url)?`<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.src||(o.lag?'트레이딩뷰':'출처'))}</a>`:esc(o.src||'')}${old>5?` · <b class="fr-old">${old}일 전 값이라 지금과 다를 수 있어요</b>`:''}${coHttpsI(o.live)?` · <a href="${esc(o.live)}" target="_blank" rel="noopener noreferrer">지금 값 보기 ↗</a>`:''}</p>${sub||''}</div>`;};
   const rvRow=R?`<div class="fr"><div class="fr-h"><b>코스피 실제 변동성 <small>최근 20일, 직접 계산</small></b><span class="fr-v">${R.now.toFixed(1)}</span><em class="fl${R.pct>=90?3:R.pct>=70?2:R.pct<=30?0:1}">${R.pct>=90?'극단적 공포권':R.pct>=70?'높음':R.pct<=30?'낮음':'보통'}</em></div>
    <div class="fz"><div class="fz-b"><i style="flex:1;background:linear-gradient(90deg,#16a34a,#a3a3a3 40%,#f59e0b 75%,#dc2626)"></i></div><b style="left:${R.pct}%"></b></div>
    <p class="fr-s">1년 범위 ${R.min.toFixed(0)}~${R.max.toFixed(0)} 중 하위 ${Math.round(R.pct)}% 자리 · VKOSPI와 같은 단위(연율 %)라 비교용으로 봐요</p></div>`:'';
   const hist=R&&R.f20&&R.f60?`<p class="fr-n"><b>올해 기록으로 본 '공포에 사기'</b> 실제 변동성이 1년 중 상위 10%(${R.th.toFixed(0)} 이상)였던 ${R.f20.n}일 뒤, 코스피가 20거래일 뒤 올라 있던 비율 <b>${R.f20.up}%</b>(중간값 ${R.f20.med>=0?'+':''}${R.f20.med.toFixed(1)}%), 60거래일 뒤는 <b>${R.f60.up}%</b>(중간값 ${R.f60.med>=0?'+':''}${R.f60.med.toFixed(1)}%). ${R.ms.length?`이 날들은 ${R.ms.join('·')}월에 몰려 있어 실제로는 공포 구간 몇 번 분량이라 표본이 적어요.`:''} 공포가 한 번에 끝나지 않을 수 있어 한 번에 다 사기보다 나눠 사는 쪽이 안전해요.</p>`:'';
   return `<section class="ig-c ig-f"><h3>공포 지수 <small>극단적 공포 = 분할 매수 검토 구간</small></h3>
-   ${row('VKOSPI (한국)',V,100,[20,30,50],['안정','보통','경계','극단적 공포'])}
+   ${row(V&&V.fut?'VKOSPI 선물 (한국)':'VKOSPI (한국)',V,100,[20,30,50],['안정','보통','경계','극단적 공포'])}
    ${row('VIX (미국)',X,50,[15,20,30],['안정','보통','경계','극단적 공포'])}
-   ${rvRow}${hist}<p class="fr-s">기준: VKOSPI 20·30·50, VIX 15·20·30. 올해 VKOSPI는 50 위에 몇 달씩 머물러 숫자 하나만으로 사는 신호가 되기 어려웠어요. 투자 권유가 아니에요.</p></section>`;};
+   ${rvRow}${hist}<p class="fr-s">${V&&V.fut?'VKOSPI 지수 자체는 무료 실시간 자료가 없어 가장 가까운 달 선물 값을 보여요. 지수와 조금 다를 수 있어요. ':''}기준: VKOSPI 20·30·50, VIX 15·20·30. 올해 VKOSPI는 50 위에 몇 달씩 머물러 숫자 하나만으로 사는 신호가 되기 어려웠어요. 투자 권유가 아니에요.</p></section>`;};
  const coHttpsI=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''));
  const igPrice=c=>{const x=S.find(z=>z.c===c);if(x)return x.p;if(igPx[c]!=null)return igPx[c];
   if(!igAsk.has(c)&&window.cvLoadD&&window.cvByC){igAsk.add(c);(window.cvByC(c)?Promise.resolve():window.cvLoadUni()).then(()=>window.cvLoadD(c)).then(J=>{const d=J&&J.d;if(d&&d.length){igPx[c]=d[d.length-1][4];if(d.length>1)igPv[c]=d[d.length-2][4];drawInfo();}}).catch(()=>{});}return null;};
@@ -2780,7 +2793,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const sum=(k,n)=>a.slice(-n).reduce((s,z)=>s+z[k],0),cl=v=>v>0?'up':v<0?'dn':'';
   const per=[5,20,60].filter(n=>n<=a.length||n===5);
   const L=a.slice(-20),mx=Math.max(1,...L.map(z=>Math.max(Math.abs(z[1]),Math.abs(z[2]))));
-  const bar=v=>`<i class="${v>=0?'p':'m'}" style="width:${(Math.abs(v)/mx*50).toFixed(1)}%"></i>`;
+  const bar=v=>`<i class="${v>=0?'p':'m'}" style="width:${(Math.abs(v)/mx*100).toFixed(1)}%"></i>`;
   const d8=z=>String(z[0]).slice(4,6)+'/'+String(z[0]).slice(6,8);
   const PX=new Map();{const J=cache[x.c],dd=J&&J.d;if(dd&&dd.length){for(let i=0;i<dd.length;i++){const r=dd[i],k=+String(r[0]).slice(0,8),pv=i?dd[i-1][4]:null;PX.set(k,[r[4],pv?(r[4]/pv-1)*100:null]);}}else if(x.cl&&D.dates){const ds=x.mk==='US'?D.usDates:D.dates;x.cl.forEach((v,i)=>{PX.set(+ds[i],[v,i?(v/x.cl[i-1]-1)*100:null]);});}}
   a.forEach(z=>{if(z[4]>0)PX.set(+z[0],[z[4],z[4]-z[5]>0?z[5]/(z[4]-z[5])*100:null,z[5]]);});/* 거래소 공식 전일 대비 */
@@ -2800,7 +2813,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   el.innerHTML=`<div class="co-h"><b>외국인 · 기관 매매</b><span class="co-tg">${d8(Z)} 기준</span></div>
    <div class="fl-top">${q0?`<div class="fl-now ${q0[1]==null?'':cl(q0[1])}"><small id="flWhen">${d8(Z)} 종가</small><b id="flPx">${pf0(q0[0])}</b><strong id="flPc">${pcT(q0[1])}</strong></div>`:''}
     <div class="fl-day">${[['외국인',1],['기관',2],['개인',3]].map(([t,k])=>`<div><small>${t}</small><b class="${cl(Z[k])}">${flQ(Z[k])}</b></div>`).join('')}</div></div>
-   <div class="fl-rows"><div class="fl-r fl-hd"><span>날짜</span><span>가격 · 등락률</span><span>외국인</span><span>기관</span></div>${L.slice().reverse().map(z=>`<div class="fl-r"><span>${d8(z)}</span>${pxT(z)}<span class="fl-b">${bar(z[1])}<em class="${cl(z[1])}">${flQ(z[1])}</em></span><span class="fl-b">${bar(z[2])}<em class="${cl(z[2])}">${flQ(z[2])}</em></span></div>`).join('')}</div>
+   <div class="fl-rows"><div class="fl-r fl-hd"><span>날짜</span><span>가격 · 등락률</span><span>외국인</span><span>기관</span></div>${L.slice().reverse().map(z=>`<div class="fl-r"><span>${d8(z)}</span>${pxT(z)}<span class="fl-b"><em class="${cl(z[1])}">${flQ(z[1])}</em>${bar(z[1])}</span><span class="fl-b"><em class="${cl(z[2])}">${flQ(z[2])}</em>${bar(z[2])}</span></div>`).join('')}</div>
    <div class="fl-lg"><span><i class="p"></i>순매수</span><span><i class="m"></i>순매도</span><span>최근 ${L.length}일 · 하루 단위</span></div>
    <h4 class="fl-h">쌓인 매매</h4>${both?`<p class="fl-sum">${both}</p>`:''}
    <table class="fl-t"><thead><tr><th></th>${per.map(n=>`<th>${n}일</th>`).join('')}</tr></thead><tbody>
@@ -3401,6 +3414,8 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  let CBC=null;const cbAll=()=>{CBC=new Map(S.filter(x=>!x.cash&&!x.e).map(x=>[x.c,cbParts(x)]));return CBC;};
  const cbList=()=>{if(!CBC)cbAll();return S.filter(x=>CBC.has(x.c)&&CBC.get(x.c).sc>0).sort((a,b)=>CBC.get(b.c).sc-CBC.get(a.c).sc);};
  window.cvCbList=cbList;
+ /* 전략 탭이 쓰는 추천 점수와 3개월(63거래일) 상승률 */
+ window.cvCb=c=>{if(!CBC)cbAll();const r=CBC.get(c),x=r&&r.sc>0&&S.find(z=>z.c===c);return x?{sc:r.sc,r3:x.r3}:null;};
  const pct=v=>(v*100).toFixed(0)+'%',sg=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%';
  const prHtml=x=>{const p=PRB.get(x.c);if(!p||!p.all)return `<span class="pr none">상승 확률 계산 중…</span>`;const a=p.all,o=p.own,b=p.base,ed=a.up-b.up,cl=ed>=.08?'hi':ed<=-.05?'lo':'mid';
   return `<span class="pr ${cl}"><span class="pr1"><b>${pct(a.up)}</b><small>20거래일 뒤 오를 확률</small><em>기준 ${pct(b.up)} ${ed>=0?'▲':'▼'}${Math.abs(ed*100).toFixed(0)}%p</em></span><span class="pr2">평균 ${sg(a.avg)} · 중간 ${sg(a.med)} · +10% 먼저 ${pct(a.hu)} / −7% 먼저 ${pct(a.hd)} · 비슷한 과거 ${a.m}번${o&&o.m>=5?` · 이 종목만 보면 ${pct(o.up)} (${o.m}번)`:''}</span></span>`;};
@@ -3437,7 +3452,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  window.cvPrRun=()=>{const go=()=>{prBusy=null;return prRun();};return prBusy?prBusy.then(go):go();};
 
  document.addEventListener('click',e=>{const b=e.target.closest('#combo [data-c]');if(b){setScope('combo');goTab('chart');setTimeout(()=>cvShow(b.dataset.c),60);return;}const so=e.target.closest('#comboSo [data-so]');if(so){$('comboSo').dataset.so=so.dataset.so;[...$('comboSo').children].forEach(q=>q.setAttribute('aria-pressed',q===so));drawCombo();return;}const m=e.target.closest('#comboMk [data-k]');if(m){$('comboMk').dataset.mk=m.dataset.k;[...$('comboMk').children].forEach(q=>q.setAttribute('aria-pressed',q===m));drawCombo();}});
- setTimeout(()=>{drawCombo();const E=$('combo');let go=0;const run=()=>{if(go)return;go=1;ebAll();ebBusy.then(()=>{CBC=null;window.cvPrRun();drawCombo();});};if(E&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run();}});io.observe(E);}else run();},400);
+ setTimeout(()=>{drawCombo();const E=$('combo');let go=0;const run=()=>{if(go)return;go=1;ebAll();ebBusy.then(()=>{CBC=null;window.cvPrRun();drawCombo();});};window.cvCbGo=()=>{run();return ebBusy;};if(E&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run();}});io.observe(E);}else run();},400);
  const ebKey=r=>r?(r.n-(r.filt.length?1.5*r.filt.length:0)):-99;
  window.cvEbList=()=>{if(!ebBusy)ebAll();return S.filter(x=>!x.cash).concat(EXL).filter(x=>EBR[x.c]&&EBR[x.c].n>=2).sort((a,b)=>ebKey(EBR[b.c])-ebKey(EBR[a.c])||EBR[b.c].n-EBR[a.c].n);};
  window.cvEbSub=x=>{const r=EBR[x.c];return r?`근거 ${r.n}종 (${r.cats.join('·')})${r.filt.length?' · 관망 '+r.filt.map(f=>f[0]).join(','):''}`:'';};
@@ -3523,5 +3538,5 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
 <script src="live.js?v=0f0b6400"></script>
-<script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=67461321"></script>
+<script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=64ab8efc"></script>
 </body></html>
