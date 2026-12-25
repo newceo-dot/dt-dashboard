@@ -2389,7 +2389,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   for(let i=i0;i<=i1;i++){const b=R[i];ac(b[2]);ac(b[3]);}
   if(!isFinite(lo)){lo=0;hi=1;}const pad=(hi-lo)*0.06||Math.abs(hi)*0.02||1;lo-=pad+(CV.pn.vol?(hi-lo)*0.12:0);hi+=pad;
   if(!auto&&man){lo=man.lo;hi=man.hi;}G.lo=lo;G.hi=hi;
-  const pw=G.pw,bw=G.bw;ctx.font='11px system-ui,sans-serif';ctx.lineWidth=1;
+  const pw=G.pw,bw=G.bw;LBO=[];ctx.font='11px system-ui,sans-serif';ctx.lineWidth=1;
   /* 시간 격자·라벨 */
   const every=Math.max(1,Math.ceil(84/bw)),marks=[];let lastX=-1e9;
   for(let i=Math.max(0,i0);i<=i1;i++){const t=String(B[i][0]),pt=i>0?String(B[i-1][0]):'';let lab=null,strong=false;
@@ -2403,8 +2403,8 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    for(let i=Math.max(0,i0-1);i<=i1;i++){const r=R[i],k=K[i];const t=r!=null&&k!=null?(r<=30&&k<=20?'os':r>=70&&k>=80?'ob':null):null;
     if(t&&cur0&&cur0.t===t&&cur0.e===i-1)cur0.e=i;else if(t){cur0={t,s:i,e:i};runs.push(cur0);}}
    ctx.save();ctx.beginPath();ctx.rect(0,0,pw,H-BA);ctx.clip();
-   runs.forEach(z=>{const x0=xOfI(z.s)-bwx/2,x1=xOfI(z.e)+bwx/2;ctx.fillStyle=z.t==='os'?'rgba(0,210,255,.20)':'rgba(255,23,68,.16)';ctx.fillRect(x0,0,x1-x0,H-BA);
-    if(x1-x0>=8){ctx.font='bold 10.5px system-ui,sans-serif';const t=z.t==='os'?'과매도 강세↑':'과매수 약세↓',w=ctx.measureText(t).width+8,lx=Math.min(Math.max(2,x0),pw-w-2);ctx.fillStyle=z.t==='os'?'#00a8d6':'#e0002a';ctx.fillRect(lx,2,w,15);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,lx+4,9.5);}});
+   let obR=-1e9;runs.forEach(z=>{const x0=xOfI(z.s)-bwx/2,x1=xOfI(z.e)+bwx/2;ctx.fillStyle=z.t==='os'?'rgba(0,210,255,.20)':'rgba(255,23,68,.16)';ctx.fillRect(x0,0,x1-x0,H-BA);
+    if(x1-x0>=8){const t=z.t==='os'?'과매도':'과매수',w=lbW(t,0),lx=Math.min(Math.max(2,x0),pw-w-2);if(lx>obR+4){lbDraw(t,lx,9.5,LBG,0);obR=lx+w;}}});
    ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';}
   mtDraw(i0,i1,pw,mh0);
   /* 메인 */
@@ -2431,10 +2431,10 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   if(I.ich){pline(I.ich.t,'#29b6f6',1.1,null,yOfP,i0,i1);pline(I.ich.k,'#ff7043',1.1,null,yOfP,i0,i1);pline(I.ich.chk,'#9ccc65',1,null,yOfP,i0,i1);pline(I.ich.sa,'rgba(224,38,47,.7)',1,null,yOfP,i0,i1+26);pline(I.ich.sb,'rgba(29,95,216,.7)',1,null,yOfP,i0,i1+26);}
   MA.forEach(([k])=>{if(CV.ma[k])pline(I[k],maC(k),maW(k),k==='vw'?[5,3]:null,yOfP,i0,i1);});
   if(CV.type!=='line'&&CV.type!=='area'&&i1>i0){let hI=i0,lI=i0;for(let i=i0;i<=i1;i++){if(B[i][2]>B[hI][2])hI=i;if(B[i][3]<B[lI][3])lI=i;}const lc=B[n-1][4];
-   const hl=(i,v,top)=>{const x=xOfI(i),y=yOfP(v)+(top?-3:3),p=(lc/v-1)*100,t=`${top?'최고':'최저'} ${pf(v)} (${p>=0?'+':''}${p.toFixed(1)}%)`;ctx.font='bold 11.5px system-ui,sans-serif';const tw=ctx.measureText(t).width,rt=x+tw+22<pw;
-    ctx.fillStyle=top?UP:DN;ctx.textBaseline=top?'bottom':'top';ctx.textAlign=rt?'left':'right';ctx.fillText(rt?'← '+t:t+' →',rt?x+2:x-2,y);ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';};
+   const hl=(i,v,top)=>{const x=xOfI(i),y=yOfP(v)+(top?-3:3),p=(lc/v-1)*100,t=`${top?'최고':'최저'} ${pf(v)} (${p>=0?'+':''}${p.toFixed(1)}%)`;ctx.font='500 10px system-ui,sans-serif';const tw=ctx.measureText(t).width,rt=x+tw+22<pw;
+    LBO.push([rt?x+2:x-tw-16,top?y-12:y,tw+16,12]);ctx.fillStyle=LBG;ctx.textBaseline=top?'bottom':'top';ctx.textAlign=rt?'left':'right';ctx.fillText(rt?'← '+t:t+' →',rt?x+2:x-2,y);ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';};
    hl(hI,B[hI][2],1);hl(lI,B[lI][3],0);}
-  if(cur){ctx.textAlign='center';ctx.textBaseline='top';ctx.font='bold 11px system-ui,sans-serif';
+  if(cur){ctx.textAlign='center';ctx.textBaseline='top';ctx.font='500 9px system-ui,sans-serif';
    for(let i=i0;i<=i1;i++){const b=B[i],rv=rvAt(i);if(!(rv>=RV2)||b[4]<b[1])continue;const big=rv>=RV3,x=xOfI(i),y=yOfP(b[3])+4,s=Math.max(3.5,Math.min(6,bw*0.35));ctx.fillStyle=big?TV5:TV3;
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-s,y+s*1.6);ctx.lineTo(x+s,y+s*1.6);ctx.closePath();ctx.fill();if(bw>=30)ctx.fillText(rv.toFixed(1)+'배',x,y+s*1.6+2);}
    ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';}
@@ -2457,7 +2457,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=AX;tk.forEach(([v,y])=>{if(y>6&&y<mh0-6)ctx.fillText(pf(v),pw+6,y);});
   if(!hideD)myD().forEach(d=>{if(d.ty==='hl'||d.ty==='hr'){const y=yOfP(d.pts[0].p);if(y>0&&y<mh0)axLab(y,pf(d.pts[0].p),d.c||COL[d.ty],'#05080a');}});
   const L=B[n-1],lyy=yOfP(L[4]),lc=L[4]>=L[1]?UP:DN;
-  if(lyy>0&&lyy<mh0){ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh0);ctx.clip();ctx.strokeStyle=lc;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(0,Math.round(lyy)+.5);ctx.lineTo(pw,Math.round(lyy)+.5);ctx.stroke();ctx.setLineDash([]);ctx.restore();axLab(lyy,pf(L[4]),lc,'#05080a');}
+  if(lyy>0&&lyy<mh0){ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh0);ctx.clip();ctx.strokeStyle=lc;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(0,Math.round(lyy)+.5);ctx.lineTo(pw,Math.round(lyy)+.5);ctx.stroke();ctx.setLineDash([]);ctx.restore();axLab(lyy,pf(L[4]),lc,'#fff');}
   {const hd=cur&&window.cvHOLD&&window.cvHOLD[cur.c];if(hd&&hd.p>0&&!hideD){const hc='#f59e0b',yy=yOfP(hd.p),r=(L[4]/hd.p-1)*100,t='진입 '+pf(hd.p)+'  '+(r>=0?'+':'')+r.toFixed(1)+'%';
    ctx.save();ctx.font='bold 11.5px system-ui,sans-serif';const tw=ctx.measureText(t).width+12;
    if(yy>0&&yy<mh0){ctx.beginPath();ctx.rect(0,0,pw,mh0);ctx.clip();ctx.strokeStyle=hc;ctx.lineWidth=1.6;ctx.setLineDash([7,4]);ctx.beginPath();ctx.moveTo(0,Math.round(yy)+.5);ctx.lineTo(pw,Math.round(yy)+.5);ctx.stroke();ctx.setLineDash([]);
@@ -2491,6 +2491,15 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    if(hover.y<mh0){const hp=pOfY(hover.y);axLab(hover.y,pf(hp),'#363c47','#eef0f3');const lc0=B.length&&B[B.length-1][4];if(lc0>0&&hp>0){const q=(hp/lc0-1)*100,t=`지금 대비 ${q>=0?'+':''}${q.toFixed(2)}%`;ctx.font='bold 12px system-ui,sans-serif';const tw=ctx.measureText(t).width+12,yy=Math.min(Math.max(hover.y,10),mh0-10);ctx.fillStyle=q>=0?UP:DN;ctx.fillRect(pw-tw-2,yy-10,tw,20);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,pw-tw+4,yy);ctx.font='11px system-ui,sans-serif';}}
    const ix=hi3!=null?hi3:Math.round(iOfX(hover.x));const lab=ix>=0&&ix<n?tl(B[ix][0],true):'';if(lab){const tw=ctx.measureText(lab).width+12;const cx=Math.min(Math.max(hx,tw/2),pw-tw/2);ctx.fillStyle='#363c47';ctx.fillRect(cx-tw/2,AXY,tw,BA);ctx.fillStyle='#eef0f3';ctx.textAlign='center';ctx.fillText(lab,cx,AXY+BA/2);}}
   legend();};
+ /* 차트 글자 세 단계: 0 = 작고 옅게, 1 = 옅은 색(근거 2개), 2 = 진하게(근거 3개 이상). x 왼쪽, y 가운데. 너비를 돌려준다 */
+ const LBF=['500 9.5px system-ui,sans-serif','bold 10px system-ui,sans-serif','bold 11.5px system-ui,sans-serif'],LBG='#475569';let LBO=[];
+ const lbW=(t,lv)=>{ctx.font=LBF[lv];return ctx.measureText(t).width+(lv===2?10:6);};
+ const lbDraw=(t,x,y,col,lv,fg)=>{const w=lbW(t,lv),h=lv===2?17:13;
+  /* 옅은 글자는 이미 그린 글자와 겹치면 그리지 않는다 */
+  if(lv===0&&LBO.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y-h/2<o[1]+o[3]&&y+h/2>o[1]))return w;LBO.push([x,y-h/2,w,h]);ctx.save();ctx.font=LBF[lv];ctx.textAlign='left';ctx.textBaseline='middle';
+  if(lv===2){ctx.fillStyle=col;ctx.fillRect(x,y-h/2,w,h);ctx.fillStyle=fg||'#fff';ctx.fillText(t,x+5,y+.5);}
+  else{ctx.globalAlpha=.8;ctx.fillStyle=BG;ctx.fillRect(x,y-h/2,w,h);if(lv===1){ctx.globalAlpha=.14;ctx.fillStyle=col;ctx.fillRect(x,y-h/2,w,h);}ctx.globalAlpha=lv===1?.85:.68;ctx.fillStyle=col;ctx.fillText(t,x+3,y+.5);}
+  ctx.restore();return w;};
  const axLab=(y,t,bg,fg)=>{ctx.font='bold 11px system-ui,sans-serif';ctx.fillStyle=bg;ctx.fillRect(G.pw,y-9,G.RA,18);ctx.fillStyle=fg;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,G.pw+5,y);ctx.font='11px system-ui,sans-serif';};
  const drawShape=(d,on)=>{const g=geomOf(d),c=d.c||COL[d.ty]||'#29b6f6';ctx.strokeStyle=c;ctx.lineWidth=on?2:1.4;ctx.setLineDash([]);
   if(d.ty==='fib'){const xs=Math.min(g.P[0].x,g.P[1].x);let py=null;FL.forEach(([r,col])=>{if(!(fibPx(d,r)>0))return;const y=yOfP(fibPx(d,r));if(py!=null&&r<=1){ctx.fillStyle=hexA(col,.07);ctx.fillRect(xs,Math.min(y,py),G.pw-xs,Math.abs(y-py));}if(r<=1)py=y;
@@ -2852,7 +2861,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  /* 글자는 봉·거래량 위에 */
  const mtLabel=(pw,mh0)=>{const R=mtRuns;if(!R||!R.length||!CV.ov.mtf)return;const w=Math.max(1,xOfI(1)-xOfI(0));ctx.save();
   ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-  for(let q=R.length-1,rx=1e9;q>=0;q--){const r=R[q],t=r.s<0?`과매도 ${r.m}/5 강세↑`:`과매수 ${r.m}/5 약세↓`,tw=ctx.measureText(t).width+10,x=Math.max(2,Math.min(xOfI(r.b)-w/2,pw-tw-46));if(x+tw+4>rx)continue;rx=x;ctx.fillStyle='#e6ff00';ctx.fillRect(x,mh0-24,tw,17);ctx.strokeStyle=r.s<0?UP:DN;ctx.lineWidth=1;ctx.strokeRect(x+.5,mh0-23.5,tw-1,16);ctx.fillStyle='#111';ctx.fillText(t,x+5,mh0-15);}
+  for(let q=R.length-1,rx=1e9;q>=0;q--){const r=R[q],t=r.s<0?`과매도 ${r.m}/5 강세↑`:`과매수 ${r.m}/5 약세↓`,lv=r.m>=4?2:1,tw=lbW(t,lv),x=Math.max(2,Math.min(xOfI(r.b)-w/2,pw-tw-46));if(x+tw+4>rx)continue;rx=x;lbDraw(t,x,mh0-15,r.s<0?UP:DN,lv);}
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';};
  /* 아래 창: RSI가 구간에 들거나 스토캐스틱 셋이 함께 구간에 들면 형광 노랑 */
  const mtPane=(s,i0,i1,pw)=>{const f=s.k==='rsi'?i=>{const v=I.rsi[i];return v!=null&&(v<=30||v>=70);}:s.k==='sto3'?i=>{const v=[I.sto3.a[i],I.sto3.b[i],I.sto3.c[i]];return v.every(x=>x!=null&&x<=20)||v.every(x=>x!=null&&x>=80);}:null;if(!f)return;const w=Math.max(1,xOfI(1)-xOfI(0));for(let i=Math.max(0,i0);i<=i1;i++)if(f(i)){const x=xOfI(i)-w/2;ctx.fillStyle=BG;ctx.fillRect(x,s.t+1,w+.3,s.h-1);ctx.fillStyle='#f0ff66';ctx.fillRect(x,s.t+1,w+.3,s.h-1);}};
@@ -3010,8 +3019,8 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   /* 작게: 화살표만, 글씨는 최근 3개만 */
   const last=new Set(r.marks.slice(-3));ctx.font='9px system-ui,sans-serif';ctx.textAlign='center';
   r.marks.forEach(m=>{const [i,dir,lab]=m;if(i<i0||i>i1)return;const b=B[i],x=xOfI(i),sh=last.has(m);
-   if(dir>0){const y=yOfP(b[3])+6;ctx.fillStyle=sh?'rgba(224,38,47,.95)':'rgba(224,38,47,.55)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3.5,y+5);ctx.lineTo(x+3.5,y+5);ctx.fill();if(sh){ctx.fillStyle='#3ddc97';ctx.fillText(lab,Math.min(Math.max(x,28),G.pw-28),y+15);}}
-   else{const y=yOfP(b[2])-6;ctx.fillStyle=sh?'rgba(29,95,216,.95)':'rgba(29,95,216,.55)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3.5,y-5);ctx.lineTo(x+3.5,y-5);ctx.fill();if(sh){ctx.fillStyle='#ff6b7f';ctx.fillText(lab,Math.min(Math.max(x,28),G.pw-28),y-8);}}});
+   if(dir>0){const y=yOfP(b[3])+6;ctx.fillStyle=sh?'rgba(224,38,47,.95)':'rgba(224,38,47,.55)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3.5,y+5);ctx.lineTo(x+3.5,y+5);ctx.fill();if(sh){ctx.fillStyle='rgba(71,85,105,.6)';ctx.fillText(lab,Math.min(Math.max(x,28),G.pw-28),y+15);}}
+   else{const y=yOfP(b[2])-6;ctx.fillStyle=sh?'rgba(29,95,216,.95)':'rgba(29,95,216,.55)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3.5,y-5);ctx.lineTo(x+3.5,y-5);ctx.fill();if(sh){ctx.fillStyle='rgba(71,85,105,.6)';ctx.fillText(lab,Math.min(Math.max(x,28),G.pw-28),y-8);}}});
   ctx.textAlign='left';};
  window.cvEbDraw=ebDraw;
  /* ---------- 파동 피보나치 · 미리 보는 근거 자리 ---------- */
@@ -3042,30 +3051,42 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    for(let k=0;k<P.length;k++){const [i,p]=P[k];if(k<P.length-1&&P[k+1][0]<i0-1)continue;const x=xOfI(i),y=yOfP(p);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true;if(i>i1+1)break;}
    ctx.stroke();ctx.font='9px system-ui,sans-serif';ctx.textAlign='center';
    for(let k=2;k<P.length;k++){const [i,p,t]=P[k];if(i<i0||i>i1)continue;const recent=k>=P.length-3;const a=Math.abs(p-P[k-1][1]),b=Math.abs(P[k-1][1]-P[k-2][1]);if(!b)continue;const r=a/b;let nf=null;WFN.forEach(f=>{if(Math.abs(r-f)<=.04&&(nf==null||Math.abs(r-f)<Math.abs(r-nf)))nf=f;});
-    if(nf==null||!recent)continue;const x=Math.min(Math.max(xOfI(i),24),G.pw-24),y=yOfP(p)+(t>0?-30:40);ctx.fillStyle=nf!=null?'#d18a00':'rgba(109,40,217,.95)';ctx.fillText((nf!=null?'★':'')+r.toFixed(3).replace(/^0/,''),x,y);}
+    if(nf==null||!recent)continue;const x=Math.min(Math.max(xOfI(i),24),G.pw-24),y=yOfP(p)+(t>0?-30:40);ctx.fillStyle='rgba(71,85,105,.6)';ctx.fillText((nf!=null?'★':'')+r.toFixed(3).replace(/^0/,''),x,y);}
    let A=P[P.length-3],Bq=P[P.length-2];for(let k=P.length-2;k>=1;k--){if(Math.abs(P[k][1]-P[k-1][1])>=(hi-lo)*.3){A=P[k-1];Bq=P[k];break;}}
    const xs=Math.max(0,xOfI(Bq[0]));
    if(xs<G.pw){ctx.textAlign='left';ctx.font='9px system-ui,sans-serif';let ly=-99;
     [0,.382,.5,.618,.786,1].forEach(f=>{const v=Bq[1]-(Bq[1]-A[1])*f;if(v<lo||v>hi)return;const y=Math.round(yOfP(v))+.5,key=f===.618||f===.786;
      ctx.strokeStyle=key?'rgba(209,138,0,.45)':'rgba(109,40,217,.2)';ctx.setLineDash(key?[]:[3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xs,y);ctx.lineTo(G.pw,y);ctx.stroke();ctx.setLineDash([]);
-     if(f===0||f===1||Math.abs(y-ly)<12)return;ly=y;ctx.fillStyle=key?'rgba(209,138,0,.85)':'rgba(109,40,217,.7)';ctx.fillText(String(f).replace(/^0/,''),Math.max(xs,0)+4,y-3);});}}
+     if(f===0||f===1||Math.abs(y-ly)<12)return;ly=y;ctx.fillStyle=key?'rgba(71,85,105,.6)':'rgba(71,85,105,.45)';ctx.fillText(String(f).replace(/^0/,''),Math.max(xs,0)+4,y-3);});}}
   ctx.restore();ctx.textAlign='left';};
  /* 겹치는 가격대: 크게 */
  /* ---------- 가격축 약자 태그 + 차트 아래 목록 ---------- */
  let MKS=[],mkSig='';const mkAdd=(p,ab,col,ttl,desc,fg)=>{if(p>0)MKS.push({p,ab,col,ttl,desc:desc||'',fg:fg||'#fff'});};window.cvMkAdd=mkAdd;
  window.cvMkReset=()=>{MKS=[];};
  window.cvMkFlush=()=>{if(!B.length)return;const lo=itr(G.lo),hi=itr(G.hi),top=G.mt+9,bot=G.mt+G.mh-9;
-  const vis=MKS.filter(m=>m.p>=lo&&m.p<=hi).map(m=>Object.assign({},m,{y:yOfP(m.p)})).sort((a,b)=>a.y-b.y);
-  let last=-1e9;vis.forEach(m=>{m.ty=Math.max(m.y,last+17,top);last=m.ty;});for(let k=vis.length-1;k>=0;k--){const lim=k===vis.length-1?bot:vis[k+1].ty-17;if(vis[k].ty>lim)vis[k].ty=lim;}
-  ctx.save();vis.forEach(m=>{ctx.font='bold 10.5px system-ui,sans-serif';const w=ctx.measureText(m.ab).width+8,x=G.pw-w-2,y=m.ty;
-   if(Math.abs(y-m.y)>2){ctx.strokeStyle=m.col;ctx.lineWidth=1;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x-6,m.y);ctx.lineTo(x,y);ctx.stroke();}
-   ctx.fillStyle=m.col;ctx.fillRect(x,y-8,w,16);ctx.fillStyle=m.fg;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(m.ab,x+4,y+.5);axLab(y,pf(m.p),m.col,m.fg);});
+  /* 현재가는 제자리에 고정하고 태그는 위·아래로 비켜 놓는다. 근거 1개짜리는 자리가 없으면 아래 목록에만 남긴다 */
+  const lp=B[B.length-1],ny=yOfP(lp[4]),nowIn=lp[4]>=lo&&lp[4]<=hi,GP=18,kd=m=>/^겹/.test(m.ab)?'겹':/^[지저]\d/.test(m.ab)?'지저':/^반등/.test(m.ab)?'반등':/선$/.test(m.ab)?'선':/^박/.test(m.ab)?'박':m.ab,own=m=>+((m.ab.match(/^[겹지저](\d)/)||[])[1]||1);
+  const cand=MKS.filter(m=>m.p>=lo&&m.p<=hi).map(m=>Object.assign({},m,{y:yOfP(m.p)}));
+  cand.forEach(m=>{const near=new Set(cand.filter(q=>q!==m&&kd(q)!==kd(m)&&Math.abs(q.p/m.p-1)<=.01).map(kd));m.nn=own(m)+near.size;m.lv=m.ab==='진입'||m.nn>=3?2:m.nn===2?1:0;});
+  const lay=L=>{L.sort((a,b)=>a.y-b.y);const up=L.filter(m=>!nowIn||m.p>=lp[4]),dn=L.filter(m=>nowIn&&m.p<lp[4]);
+   let lim=nowIn?ny-GP:bot;for(let k=up.length-1;k>=0;k--){up[k].ty=Math.min(up[k].y,lim);lim=up[k].ty-GP;}
+   let lst=top-GP;up.forEach(m=>{m.ty=Math.max(m.ty,lst+GP);lst=m.ty;});
+   lst=ny;dn.forEach(m=>{m.ty=Math.max(m.y,lst+GP);lst=m.ty;});lim=bot;for(let k=dn.length-1;k>=0;k--){dn[k].ty=Math.min(dn[k].ty,lim);lim=dn[k].ty-GP;}
+   return L.filter(m=>!nowIn||(m.p>=lp[4]?m.ty<=ny-GP+1:m.ty>=ny+GP-1));};
+  const vis=lay(cand.filter(m=>m.lv));cand.filter(m=>!m.lv).forEach(m=>{if((!nowIn||Math.abs(m.y-ny)>=GP)&&m.y>=top&&m.y<=bot&&vis.every(q=>Math.abs(q.ty-m.y)>=GP)){m.ty=m.y;vis.push(m);}});
+  const all=nowIn?vis.concat({now:1,y:ny,ty:ny}):vis;
+  ctx.save();ctx.fillStyle=BG;all.forEach(m=>{ctx.fillRect(G.pw+1,m.ty-13,G.RA-1,26);if(m.now)ctx.fillRect(G.pw,m.y-10,G.RA,20);});
+  all.forEach(m=>{if(m.now)axLab(m.ty,pf(lp[4]),lp[4]>=lp[1]?UP:DN,'#fff');});
+  vis.forEach(m=>{const w=lbW(m.ab,m.lv),x=G.pw-w-2,y=m.ty;
+   if(Math.abs(y-m.y)>2){ctx.globalAlpha=m.lv===2?1:.45;ctx.strokeStyle=m.lv?m.col:LBG;ctx.lineWidth=1;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x-6,m.y);ctx.lineTo(x,y);ctx.stroke();ctx.globalAlpha=1;}
+   const c=m.lv?(m.fg==='#fff'||m.lv===2?m.col:'#8a6d00'):LBG;lbDraw(m.ab,x,y,c,m.lv,m.fg);
+   if(m.lv===2)axLab(y,pf(m.p),m.col,m.fg);else{if(m.lv){ctx.globalAlpha=.14;ctx.fillStyle=c;ctx.fillRect(G.pw,y-8,G.RA,16);}ctx.globalAlpha=m.lv?.9:.7;ctx.font=m.lv?'bold 10.5px system-ui,sans-serif':'500 10px system-ui,sans-serif';ctx.fillStyle=c;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(pf(m.p),G.pw+5,y+.5);ctx.globalAlpha=1;}});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';
   const L=[...MKS].sort((a,b)=>b.p-a.p),px=B[B.length-1][4];let rows='',done=false;
   L.forEach(m=>{if(!done&&m.p<px){rows+=`<li class="mk-now"><span>현재가 ${pf(px)}</span></li>`;done=true;}const d=(m.p/px-1)*100;rows+=`<li><i style="background:${m.col};color:${m.fg}">${esc(m.ab)}</i><b>${pf(m.p)}</b><small>${d>=0?'+':''}${d.toFixed(1)}%</small><span><em>${esc(m.ttl)}</em>${m.desc?' · '+esc(m.desc):''}</span></li>`;});
   if(L.length&&!done)rows+=`<li class="mk-now"><span>현재가 ${pf(px)}</span></li>`;
   const A=window.cvAuth||{},st=A.cw===true?'<b class="ok">공통 저장 켜짐</b> 관심종목·그린 선이 가족 모두에게 같이 보여요':A.signed===false?'<b class="no">로그인 안 됨</b> 이 기기에만 저장돼요 · 초대받은 계정으로 로그인하면 공통 저장':A.cw===false?'<b class="no">보기 전용</b> 이 기기에만 저장돼요 · 편집 권한으로 초대받아야 공통 저장':'';
-  const html=(L.length?`<p class="mk-h">차트 표시 설명 <small>가격축 태그 = 약자</small></p><ul class="mk-l">${rows}</ul><p class="mk-k">지·저 = 지지·저항 근거 겹침(숫자 = 겹친 개수) · 겹 = 파동 피보×매물대 겹침 · 지선·저선 = 추세선 지금 위치 · 박상·박하 = 박스권 위·아래 · 반등강·반등약 = 저점 지지 조건(5개 중 맞은 개수)으로 본 반등 가능 가격</p>`:'')+(st?`<p class="mk-st">${st}</p>`:'');
+  const html=(L.length?`<p class="mk-h">차트 표시 설명 <small>가격축 태그 = 약자</small></p><ul class="mk-l">${rows}</ul><p class="mk-k">지·저 = 지지·저항 근거 겹침(숫자 = 겹친 개수) · 진한 태그 = 1% 안에 근거 3개 이상, 옅은 색 = 2개, 회색 = 1개 · 겹 = 파동 피보×매물대 겹침 · 지선·저선 = 추세선 지금 위치 · 박상·박하 = 박스권 위·아래 · 반등강·반등약 = 저점 지지 조건(5개 중 맞은 개수)으로 본 반등 가능 가격</p>`:'')+(st?`<p class="mk-st">${st}</p>`:'');
   if(html!==mkSig){mkSig=html;const el=$('cvLgd');if(el){el.innerHTML=html;el.hidden=!html;}}};
  window.cvMkStat=()=>{mkSig='';if(window.cvMkFlush)draw();};
  const znDraw=()=>{if(CV.eb===0||!B.length)return;if(wfC.B!==B)wfC={B,P:wfZig(B),Z:ebZones(B)};const Z=wfC.Z;if(!Z)return;const lo=itr(G.lo),hi=itr(G.hi);
@@ -3125,13 +3146,13 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const pw=G.pw,mh=G.mt+G.mh,yR=[],TG=[];ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();
   ['dn','up'].forEach(k=>{const w=R[k];if(!w||!bfOn(k))return;const c=BFC[k],x1=xOfI(w.i1),x2=xOfI(w.i2),y1=yOfP(w.p1),y2=yOfP(w.p2),xs=Math.max(0,x1);
    const ya=yOfP(bfPx(w,.5)),yb=yOfP(bfPx(w,.618));ctx.fillStyle=`rgba(${c},.10)`;ctx.fillRect(xs,Math.min(ya,yb),pw-xs,Math.abs(yb-ya));
-   ctx.strokeStyle=`rgba(${c},.9)`;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.fillStyle=`rgb(${c})`;[[x1,y1],[x2,y2]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();});
-   BFL.forEach(f=>{const p=bfPx(w,f);if(!(p>0))return;const y=yOfP(p);if(y<0||y>mh)return;const key=f===.382||f===.5||f===.618;ctx.strokeStyle=`rgba(${c},${key?.9:.55})`;ctx.lineWidth=key?1.6:1;ctx.setLineDash(f>1?[2,4]:key?[]:[6,4]);ctx.beginPath();ctx.moveTo(xs,Math.round(y)+.5);ctx.lineTo(pw,Math.round(y)+.5);ctx.stroke();ctx.setLineDash([]);
+   ctx.strokeStyle=`rgba(${c},.5)`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.fillStyle=`rgba(${c},.6)`;[[x1,y1],[x2,y2]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();});
+   BFL.forEach(f=>{const p=bfPx(w,f);if(!(p>0))return;const y=yOfP(p);if(y<0||y>mh)return;const key=f===.382||f===.5||f===.618;ctx.strokeStyle=`rgba(${c},${key?.45:.28})`;ctx.lineWidth=1;ctx.setLineDash(f>1?[2,4]:key?[]:[6,4]);ctx.beginPath();ctx.moveTo(xs,Math.round(y)+.5);ctx.lineTo(pw,Math.round(y)+.5);ctx.stroke();ctx.setLineDash([]);
     yR.push([k,y,`${BFN[k]} ${f}`,c]);});
-   const t=`큰 ${BFN[k]} ${((w.p2/w.p1-1)*100).toFixed(0).replace('-','−').replace(/^(\d)/,'+$1')}%`;ctx.font='bold 11px system-ui,sans-serif';const tw=ctx.measureText(t).width+10,mx=Math.max(2,Math.min(pw-tw-50,(Math.max(x1,0)+Math.min(x2,pw))/2-tw/2)),my=x2===x1?(y1+y2)/2:y1+(y2-y1)*((mx+tw/2-x1)/(x2-x1));if(x2>0)TG.push([mx,my,tw,t,c]);});
-  ctx.textAlign='left';ctx.textBaseline='middle';TG.forEach(([mx,my,tw,t,c])=>{ctx.fillStyle=`rgb(${c})`;ctx.fillRect(mx,my-9,tw,18);ctx.fillStyle='#fff';ctx.fillText(t,mx+5,my+.5);});
+   const t=`큰 ${BFN[k]} ${((w.p2/w.p1-1)*100).toFixed(0).replace('-','−').replace(/^(\d)/,'+$1')}%`;const tw=lbW(t,1),mx=Math.max(2,Math.min(pw-tw-50,(Math.max(x1,0)+Math.min(x2,pw))/2-tw/2)),my=x2===x1?(y1+y2)/2:y1+(y2-y1)*((mx+tw/2-x1)/(x2-x1));if(x2>0)TG.push([mx,my,tw,t,c]);});
+  ctx.textAlign='left';ctx.textBaseline='middle';TG.forEach(([mx,my,tw,t,c])=>lbDraw(t,mx,Math.max(48,my),`rgb(${c})`,1));
   /* 글자: 하락은 왼쪽, 상승은 오른쪽 */
-  ctx.font='bold 10.5px system-ui,sans-serif';ctx.textBaseline='middle';['dn','up'].forEach(k=>{let ly=-1e9;yR.filter(z=>z[0]===k).sort((a,b)=>a[1]-b[1]).forEach(([,y,t,c])=>{if(y-ly<14)return;ly=y;const tw=ctx.measureText(t).width+6,x=k==='dn'?3:pw-tw-48;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x,y-7,tw,14);ctx.fillStyle=`rgb(${c})`;ctx.textAlign='left';ctx.fillText(t,x+3,y+.5);});});
+  ctx.font='bold 10.5px system-ui,sans-serif';ctx.textBaseline='middle';['dn','up'].forEach(k=>{let ly=-1e9;yR.filter(z=>z[0]===k).sort((a,b)=>a[1]-b[1]).forEach(([,y,t,c])=>{if(y-ly<14)return;ly=y;const tw=lbW(t,0);lbDraw(t,k==='dn'?3:pw-tw-48,y,`rgb(${c})`,0);});});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';
   if(!el)return;const last=B[B.length-1][4],KS=['dn','up'].filter(bfOn);
   const h=KS.map(k=>{const w=R[k];if(!w)return `<section class="bf-${k}"><h4>큰 ${BFN[k]} 파동</h4><p>이 주기에는 뚜렷한 큰 ${BFN[k]}이 없어요.</p></section>`;
@@ -3187,8 +3208,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   Z.forEach(z=>{const x0=Math.max(0,xOfI(z.i)-G.bw/2);if(x0>=pw)return;let y1=yOfP(z.top),y2=yOfP(z.p);if(y2-y1<7){const m=(y1+y2)/2;y1=m-3.5;y2=m+3.5;}
    ctx.fillStyle=z.strong?'rgba(255,238,0,.38)':'rgba(255,238,0,.16)';ctx.fillRect(x0,y1,pw-x0,y2-y1);
    ctx.strokeStyle='rgba(212,184,0,.95)';ctx.lineWidth=z.strong?1.6:1;ctx.setLineDash(z.strong?[]:[5,3]);ctx.strokeRect(x0+.5,y1+.5,pw-x0-1,y2-y1);ctx.setLineDash([]);
-   const t=`${z.strong?'강세':'약세'} ${z.s}/5${z.cf.length?' +겹침'+z.cf.length:''}`;ctx.font='bold 10.5px system-ui,sans-serif';const w=ctx.measureText(t).width+8,lx=Math.min(Math.max(x0+2,2),pw-w-110),ly=y2-y1>=17?y1+1:y1-16;
-   ctx.fillStyle=z.strong?'#d4b800':'rgba(212,184,0,.7)';ctx.fillRect(lx,ly,w,15);ctx.fillStyle='#1a1600';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,lx+4,ly+7.5);
+   const t=`${z.strong?'강세':'약세'} ${z.s}/5${z.cf.length?' +겹침'+z.cf.length:''}`;const lv=z.strong?2:0,w=lbW(t,lv),lx=Math.min(Math.max(x0+2,2),pw-w-110),ly=y2-y1>=17?y1+1:y1-16;lbDraw(t,lx,ly+7.5,lv?'#e6c800':LBG,lv,'#1a1600');
    mkAdd(z.p,z.strong?'반등강':'반등약','#e6c800',`반등 가능 가격 · ${z.strong?'강세':'약세'} ${z.s}/5`,[z.ok.join(', ')||'맞는 조건 없음',z.cf.length?'겹침: '+z.cf.join('·'):''].filter(Boolean).join(' · '),'#1a1600');});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';};
  window.cvRzDraw=rzDraw;
@@ -3213,8 +3233,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   Z.forEach(z=>{if(z.i2<i0-60||z.i1>i1)return;const col=z.bull?DVU:DVD,x1=xOfI(z.i1),x2=xOfI(z.i2),off=z.bull?6:-6,y1=yOfP(z.p1)+off,y2=yOfP(z.p2)+off;
    ctx.strokeStyle=`rgba(${col},${z.strong?1:.75})`;ctx.lineWidth=z.strong?2.4:1.6;ctx.setLineDash(z.strong?[]:[6,4]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
    ctx.fillStyle=`rgb(${col})`;[[x1,y1],[x2,y2]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();});
-   const t=(z.bull?'▲진입 ':'▼청산 ')+(z.bull?'상승':'하락')+'다이버'+(z.strong?' 강':'');ctx.font='bold 10.5px system-ui,sans-serif';const w=ctx.measureText(t).width+8,lx=Math.min(Math.max(x2-w/2,2),pw-w-2),ly=z.bull?y2+5:y2-20;
-   ctx.fillStyle=z.strong?`rgb(${col})`:`rgba(${col},.78)`;ctx.fillRect(lx,ly,w,15);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,lx+4,ly+7.5);
+   const t=(z.bull?'▲진입 ':'▼청산 ')+(z.bull?'상승':'하락')+'다이버'+(z.strong?' 강':'');const lv=z.strong&&n-1-z.i2<=20?2:0,w=lbW(t,lv),lx=Math.min(Math.max(x2-w/2,2),pw-w-2),ly=z.bull?y2+5:Math.max(34,y2-20);lbDraw(t,lx,ly+7.5,`rgb(${col})`,lv);
    if(z.bull)lastB=z;else lastS=z;});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';
   const ago=z=>n-1-z.i2,ds=z=>{const d=B[z.i2][0]+'';return d.length===8?d.slice(4,6)+'/'+d.slice(6):d;};
