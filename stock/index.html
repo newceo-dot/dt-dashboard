@@ -237,7 +237,7 @@ body:not([data-tab=home]):not([data-tab=pick]):not([data-tab=list]):not([data-ta
 /* 패널 */
 .pn[hidden]{display:none!important}
 .pn{animation:pnIn .18s ease-out}
-@keyframes pnIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes pnIn{from{transform:translateY(4px)}to{transform:none}}
 .hero,.secs,.reb,.ask,#rows,.rules,.lab,.stack,footer,.bar{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none}
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 24px;padding:18px 20px;margin-top:12px;border-bottom:1px solid var(--line)}
 .call{font-size:15px;color:var(--ink);line-height:1.6}
