@@ -330,11 +330,11 @@ body[data-tab=chart] .tick{display:none}
 .cv-it small{grid-column:1;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-it em{grid-row:1/3;grid-column:2;font-style:normal;font-size:12.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .cv-it .st{color:#f7c948}
-.cv-btn#cvBfdn[aria-pressed=true]{color:#1d4ed8;border-color:#93b4f5;background:#eef4ff}.cv-btn#cvBfup[aria-pressed=true]{color:#dc2626;border-color:#f3a3a7;background:#fff1f1}
+.cv-btn#cvBfdn[aria-pressed=true],.cv-btn#cvBfup[aria-pressed=true]{color:#0f172a;border-color:#94a3b8;background:#eef1f5}
 .cv-bf{margin:12px 0;font-size:13px}.cv-bf h3{margin:0 0 8px;font-size:15px}.cv-bf small{font-weight:500;color:var(--mut)}
-.cv-bf>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cv-bf section{border:1px solid var(--line);border-top:4px solid #1d4ed8;border-radius:10px;padding:10px;min-width:0}.cv-bf section.bf-up{border-top-color:#dc2626}
+.cv-bf>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}.cv-bf section{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}.cv-bf .sm{font-size:14px;margin:0 0 10px}
 .cv-bf h4{margin:0 0 4px;font-size:13.5px}.cv-bf p{margin:0 0 6px;font-size:12px;line-height:1.5}.cv-bf .ft{margin-top:8px;color:var(--mut)}
-.cv-bf table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px}.cv-bf th,.cv-bf td{padding:4px 2px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.cv-bf th{text-align:left;font-weight:600}.cv-bf h4,.cv-bf p b{color:#1d4ed8}.cv-bf .bf-up h4,.cv-bf .bf-up p b{color:#dc2626}.cv-bf tr.ps>*{opacity:.5}@media(max-width:480px){.cv-bf section{padding:8px 6px}.cv-bf table{font-size:11.5px}.cv-bf th,.cv-bf td{padding:4px 1px}}.cv-bf tr.nr>*{opacity:1;background:#fff3b0;color:#111;font-weight:700}
+.cv-bf table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px}.cv-bf th,.cv-bf td{padding:4px 2px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.cv-bf th{text-align:left;font-weight:600}.cv-bf tr.ps>*{opacity:.5}@media(max-width:480px){.cv-bf>div{grid-template-columns:1fr 1fr}.cv-bf section{padding:8px 6px}.cv-bf table{font-size:11.5px}.cv-bf th,.cv-bf td{padding:4px 1px}}.cv-bf tr.nr>*{opacity:1;background:#fff3b0;color:#111;font-weight:700}
 .cv-mt{margin:4px 0;font-size:12px}
 .cv-mt .mt-r{display:flex;gap:4px;align-items:stretch;width:100%;font:inherit;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:center}
 .mt-r .mt-s{flex:1.5 1 0;display:flex;flex-direction:column;justify-content:center;border-radius:7px;padding:3px 5px;background:var(--soft);line-height:1.25}
@@ -975,9 +975,9 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
      <div class="cv-seg" id="cvTf" role="group" aria-label="봉 주기"></div>
      <select id="cvType" aria-label="차트 형태"><option value="candle">캔들</option><option value="hollow">속 빈 캔들</option><option value="ha">하이킨아시</option><option value="bar">바 (OHLC)</option><option value="line">라인</option><option value="area">영역</option></select>
      <button type="button" class="cv-btn" id="cvInd" aria-expanded="false">지표</button>
-     <button type="button" class="cv-btn" id="cvWf" aria-pressed="true" title="파동 피보나치 (보라 지그재그 = 파동, 숫자 = 앞 파동 대비 되돌림 비율, ★ = 피보 비율 근처)">파동</button>
-     <button type="button" class="cv-btn" id="cvBfdn" aria-pressed="true" title="지금이 하락 파동일 때 1~5파와 피보나치 (파랑)">하락 피보</button>
-     <button type="button" class="cv-btn" id="cvBfup" aria-pressed="true" title="지금이 상승 파동일 때 1~5파와 피보나치 (빨강)">상승 피보</button>
+     <button type="button" class="cv-btn" id="cvWf" aria-pressed="true" title="파동 피보나치 (회색 지그재그 = 파동, 숫자 = 앞 파동 대비 되돌림 비율, ★ = 피보 비율 근처)">파동</button>
+     <button type="button" class="cv-btn" id="cvBfdn" aria-pressed="true" title="하락 파동 1~5파와 피보나치 보이기">하락 피보</button>
+     <button type="button" class="cv-btn" id="cvBfup" aria-pressed="true" title="상승 파동 1~5파와 피보나치 보이기">상승 피보</button>
      <button type="button" class="cv-btn" id="cvEb" aria-pressed="true" title="진입 근거 표시 (빨강 ▲ 롱 근거 · 파랑 ▼ 경고 · 노란 점선 매물대 · 빨강/파랑 띠 = 근거 2종 이상 겹치는 대기 자리)">근거</button>
      <button type="button" class="cv-btn" id="cvCf" aria-pressed="true" title="겹침 구간: 큰 파동(최근 250봉 고저)·작은 파동(최근 60봉 고저)의 피보나치 선과 매물대(최근 120봉 거래량이 몰린 가격대)가 겹치는 곳. 보라 띠 = 3가지 겹침, 연보라 점선 = 2가지 겹침. 오른쪽 회색 막대 = 매물대">겹침</button>
      <button type="button" class="cv-btn" id="cvBx" aria-pressed="true" title="박스권·추세선 자동 작도: 연한 회색 상자 = 최근 고점·저점이 비슷한 높이에서 반복된 박스권, 초록 선 = 최근 두 저점을 이은 지지 추세선, 분홍 선 = 최근 두 고점을 이은 저항 추세선 (점선 = 앞으로 연장)">박스·추세</button>
@@ -2417,6 +2417,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   if(CV.pn.vol){let vm=0;for(let i=i0;i<=i1;i++)vm=Math.max(vm,B[i][5]);const vT=mh0*0.8,vH=mh0*0.2-2,cw=Math.max(1,Math.min(bw*0.72,24));
    for(let i=i0;i<=i1;i++){const b=B[i],x=xOfI(i),h=vm?b[5]/vm*vH:0;const rv=rvAt(i);ctx.fillStyle=rv>=RV3?'rgba(194,24,91,.8)':rv>=RV2?'rgba(240,140,0,.75)':b[4]>=b[1]?'rgba(224,38,47,.32)':'rgba(29,95,216,.32)';ctx.fillRect(x-cw/2,vT+vH-h,cw,h);}
    if(vm)pline(I.vma,'rgba(17,24,39,.35)',1,null,v=>vT+vH-v/vm*vH,i0,i1);}
+  if(window.cvBfBack)window.cvBfBack();if(window.cvCfBack)window.cvCfBack();
   const cw=Math.max(1,Math.min(bw*0.72,24));
   if(CV.type==='line'||CV.type==='area'){if(CV.type==='area'){const gr=ctx.createLinearGradient(0,0,0,mh0);gr.addColorStop(0,'rgba(15,118,110,.28)');gr.addColorStop(1,'rgba(15,118,110,0)');ctx.fillStyle=gr;ctx.beginPath();let f=null,lx=0;for(let i=Math.max(0,i0-1);i<=Math.min(n-1,i1+1);i++){const x=xOfI(i),y=yOfP(B[i][4]);if(f==null){ctx.moveTo(x,mh0);ctx.lineTo(x,y);f=x;}else ctx.lineTo(x,y);lx=x;}ctx.lineTo(lx,mh0);ctx.closePath();ctx.fill();}
    pline(B.map(b=>b[4]),'#0f766e',1.8,null,yOfP,i0,i1);}
@@ -2815,7 +2816,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   return {rbs,eb,names,fav:F};};
  /* 차트 파일이 멈춘 날 뒤의 일봉을 장 마감 뒤 자동 갱신되는 bars.json으로 채운다. 같은 날 종가가 맞을 때만 붙인다 */
  let brP=null;const loadBars=()=>brP||(brP=fetch('https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-strategy/bars.json',{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():{}).then(j=>j.d||{}).catch(()=>{setTimeout(()=>{brP=null;},60000);return {};}));
- const loadD=async c=>{if(cache[c])return cache[c];const [J,R]=await Promise.all([loadD0(c),loadBars()]),a=R[c],d=J&&J.d;
+ const loadD=async c=>{if(cache[c])return cache[c];const [J,R]=await Promise.all([loadD0(c),loadBars()]),a=R[c],d=J&&J.d;if(d)d.forEach(z=>{if(!(z[1]>0&&z[2]>0&&z[3]>0)&&z[4]>0)z[1]=z[2]=z[3]=z[4];});/* 거래정지일 0원 */
   if(a&&d&&d.length&&!J.br){const L=d[d.length-1],o=a.find(z=>z[0]===L[0]);if(o&&Math.abs(o[4]/L[4]-1)<=.006){a.forEach(z=>{if(z[0]>L[0])d.push(z.slice());});J.br=1;}}return J;};
  const loadD0=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
  const loadM=async c=>{if(mcache[c])return mcache[c];const x0=byC(c);if(x0&&x0.u&&kwMinOk(x0)){try{const d=await window.cvKiwoomMin(c);if(d&&d.a&&d.a.length){const M={c,a:[],b:[],f:[],h:[]};applyMin(M,d);return mcache[c]=M;}}catch(e){}if(x0.u)throw new Error('kiwoom');}const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);{const M=await r.json();if(pendMin[c]){try{applyMin(M,pendMin[c]);}catch(e){}delete pendMin[c];}return mcache[c]=M;}};
@@ -3051,7 +3052,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const wfDraw=(i0,i1)=>{if(!B.length)return;if(wfC.B!==B)wfC={B,P:wfZig(B),Z:ebZones(B)};const P=wfC.P,lo=itr(G.lo),hi=itr(G.hi);
   ctx.save();
   if(CV.wf!==0&&P.length>=3){
-   ctx.lineWidth=1;ctx.strokeStyle='rgba(109,40,217,.55)';ctx.beginPath();let st=false;
+   ctx.lineWidth=1;ctx.strokeStyle='rgba(15,23,42,.16)';ctx.beginPath();let st=false;
    for(let k=0;k<P.length;k++){const [i,p]=P[k];if(k<P.length-1&&P[k+1][0]<i0-1)continue;const x=xOfI(i),y=yOfP(p);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true;if(i>i1+1)break;}
    ctx.stroke();ctx.font='9px system-ui,sans-serif';ctx.textAlign='center';
    for(let k=2;k<P.length;k++){const [i,p,t]=P[k];if(i<i0||i>i1)continue;const recent=k>=P.length-3;const a=Math.abs(p-P[k-1][1]),b=Math.abs(P[k-1][1]-P[k-2][1]);if(!b)continue;const r=a/b;let nf=null;WFN.forEach(f=>{if(Math.abs(r-f)<=.04&&(nf==null||Math.abs(r-f)<Math.abs(r-nf)))nf=f;});
@@ -3117,18 +3118,18 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   Z.sort((a,b)=>b.k-a.k||Math.abs(a.p-last)-Math.abs(b.p-last));const out=[];Z.forEach(z=>{if(!out.some(o=>Math.abs(o.p-z.p)<=tol))out.push(z);});
   return {Z:out.slice(0,7),hv,bw,last,big:[bh,bl],sm:[sh,sl]};};
  window.cvCfCalc=cfCalc;
- const cfDraw=()=>{if(CV.cf===0||!B.length)return;if(cfC.B!==B)cfC={B,R:cfCalc(B)};const R=cfC.R;if(!R)return;const lo=itr(G.lo),hi=itr(G.hi),pw=G.pw,mh=G.mt+G.mh;
+ let cfMk=[];const cfDraw=()=>{cfMk=[];if(CV.cf===0||!B.length)return;if(cfC.B!==B)cfC={B,R:cfCalc(B)};const R=cfC.R;if(!R)return;const lo=itr(G.lo),hi=itr(G.hi),pw=G.pw,mh=G.mt+G.mh;
   ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();
   const mx=Math.max(...R.hv.map(b=>b.v))||1;R.hv.forEach(b=>{if(b.hi<lo||b.lo>hi)return;const y1=yOfP(b.hi),y2=yOfP(b.lo),w=b.v/mx*Math.min(90,pw*.18);ctx.fillStyle=b.on?'rgba(120,120,135,.30)':'rgba(120,120,135,.12)';ctx.fillRect(pw-w,Math.min(y1,y2)+.5,w,Math.max(1,Math.abs(y2-y1)-1));});
   const usedY=[];R.Z.forEach(z=>{if(z.hi<lo||z.lo>hi)return;const s3=z.k>=3;let y1=yOfP(z.hi),y2=yOfP(z.lo);if(y1>y2)[y1,y2]=[y2,y1];if(y2-y1<6){const m=(y1+y2)/2;y1=m-3;y2=m+3;}
-   ctx.fillStyle=s3?'rgba(124,58,237,.22)':'rgba(124,58,237,.08)';ctx.fillRect(0,y1,pw,y2-y1);
-   const y=Math.round(yOfP(z.p))+.5;ctx.strokeStyle=s3?'rgba(124,58,237,.95)':'rgba(124,58,237,.6)';ctx.lineWidth=s3?2:1.2;ctx.setLineDash(s3?[]:[4,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.setLineDash([]);
-   mkAdd(z.p,'겹'+z.k,'#7c3aed',`겹침 ${z.k}중`,z.t);});
+   ctx.fillStyle=s3?'rgba(15,23,42,.12)':'rgba(15,23,42,.035)';ctx.fillRect(0,y1,pw,y2-y1);
+   const y=Math.round(yOfP(z.p))+.5;ctx.strokeStyle=s3?'rgba(15,23,42,.5)':'rgba(15,23,42,.16)';ctx.lineWidth=s3?1.6:1;ctx.setLineDash(s3?[]:[4,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.setLineDash([]);
+   cfMk.push(z);});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';};
- window.cvCfDraw=cfDraw;
+ window.cvCfBack=cfDraw;window.cvCfDraw=()=>cfMk.forEach(z=>mkAdd(z.p,'겹'+z.k,'#334155',`겹침 ${z.k}중`,z.t));
  /* ---------- 파동 세기: 시작점부터 1~5파를 세고, 끝난 파동은 버리고 반대 방향 1파부터 다시 센다 ----------
     봉 = [날짜,시,고,저,종,량]. 결과 w: {d:1 상승|-1 하락, pt:[시작,1파끝,2파끝,…], m:끝난 추진파 수(1→1파, 2→3파, 3→5파), T:조정 끝 후보, cor:조정 중, lv:[가격선], past:[정리한 파동]} */
- const wvCalc=B=>{const n=B.length,s=Math.max(0,n-250);if(n<30)return null;
+ const wvCalc=B0=>{const B=B0.map(b=>b[2]>0&&b[3]>0?b:[b[0],b[4],b[4],b[4],b[4],b[5]]),n=B.length,s=Math.max(0,n-250);if(n<30)return null;
   let r=0;const q=Math.min(100,n-1);for(let i=n-q;i<n;i++)r+=(B[i][2]-B[i][3])/(B[i][4]||1);const t0=Math.log(1+Math.min(.2,Math.max(.015,r/q*3)));
   let iH=s,iL=s;for(let i=s;i<n;i++){if(B[i][2]>=B[iH][2])iH=i;if(B[i][3]<=B[iL][3])iL=i;}if(!(B[iL][3]>0)||iH===iL)return null;
   const ln=Math.log,X=(i,d)=>d>0?B[i][2]:B[i][3];
@@ -3150,6 +3151,10 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    return {d,pt,m,e,T:T<0?null:[T,X(T,-d)],cor:T>=0&&len(pe,X(T,-d))>=t0,why};};
   let o=iH<iL?iH:iL,d=iH<iL?-1:1,w=null;const past=[];for(let k=0;k<20;k++){const z=seg(o,d,k===0);if(!z)break;w=z;if(!z.why)break;const nx=seg(z.e,-d);if(!nx)break;past.push({d:z.d,a:z.pt[0],b:z.pt[z.pt.length-1],m:z.m,why:z.why});o=z.e;d=-d;}
   if(!w)return null;w.past=past;
+  /* 큰 흐름: 가진 봉 전체의 최저·최고로 큰 상승(또는 큰 하락)을 잡고, 그 끝에서 나온 반대 파동을 따로 센다 */
+  {let h=0,l=0;for(let i=1;i<n;i++){if(B[i][2]>=B[h][2])h=i;if(B[i][3]<=B[l][3])l=i;}
+   if(h!==l&&B[l][3]>0){const bd=h>l?1:-1,O=[bd>0?l:h,bd>0?B[l][3]:B[h][2]],Z=[bd>0?h:l,bd>0?B[h][2]:B[l][3]],R=Z[1]-O[1],at=p=>(Z[1]-p)/R,v=Z[0]<n-1?seg(Z[0],-bd):null,ok=v&&Math.abs(ln(v.pt[v.pt.length-1][1]/Z[1]))>=t0;
+    w.big={d:bd,O,E:Z,n,in:ok?{d:-bd,pt:v.pt,m:v.m,r:at(v.pt[v.pt.length-1][1]),same:v.pt[0][0]===w.pt[0][0]&&w.d===-bd}:null,now:at(B[n-1][4]),lv:[.382,.5,.618,.786].map(f=>({f,p:Z[1]-R*f}))};}}
   const P=w.pt,L=[],dd=w.d,E=P[P.length-1],l1=Math.abs(P[1][1]-P[0][1]),re=(a,b,F,nm)=>F.forEach(f=>L.push({g:'re',f,p:b+(a-b)*f,t:nm+' '+f})),ex=(b,F,nm)=>F.forEach(f=>L.push({g:'ex',f,p:b+dd*l1*f,t:nm+' '+f}));
   if(w.m===1){re(P[0][1],P[1][1],[.382,.5,.618,.786],'2파');if(w.cor)ex(w.T[1],[1,1.618,2.618],'3파');}
   else if(w.m===2){if(w.cor){re(P[2][1],P[3][1],[.236,.382,.5],'4파');ex(w.T[1],[.618,1,1.618],'5파');}else ex(P[2][1],[1,1.618,2.618],'3파');}
@@ -3158,31 +3163,45 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   w.now=w.cor?(w.m===3?0:w.m*2):w.m*2-1;/* 지금 몇 파인가 (0 = 5파 뒤 조정) */
   return w;};
  window.cvWvCalc=wvCalc;
- const BFC={dn:'29,78,216',up:'220,38,38'},BFN={dn:'하락',up:'상승'};
+ const BFN={dn:'하락',up:'상승'},INK=a=>`rgba(15,23,42,${a})`,dk=d=>d>0?'up':'dn';
  let bfC={},bfSig='';
  const bfGet=()=>{const n=B.length,z=n?B[n-1]:[],k=n+'|'+z[2]+'|'+z[3]+'|'+z[4];if(bfC.B!==B||bfC.k!==k)bfC={B,k,R:wvCalc(B)};return bfC.R;};
  const bfOn=k=>CV['bf'+k]!==0;
- const wvNow=w=>w.now?`${BFN[w.d>0?'up':'dn']} ${w.now}파 ${w.now%2?'진행 중':'조정 중'}`:`${BFN[w.d>0?'up':'dn']} 5파 뒤 조정`;
+ const wvNow=w=>w.now?`${BFN[dk(w.d)]} ${w.now}파 ${w.now%2?'진행 중':'조정 중'}`:`${BFN[dk(w.d)]} 5파 뒤 조정`;
+ /* 지금 파동의 가격선 가운데 아직 닿지 않은 것만 */
+ const bfAhead=w=>{const E=w.pt[w.pt.length-1][1];return w.lv.filter(z=>z.g==='ex'?(z.p-E)*w.d>0:!w.cor||(w.T[1]-z.p)*w.d>0);};
+ /* 봉 뒤 배경: 선과 띠는 모두 검정 반투명 */
+ const bfBack=()=>{const w=B.length?bfGet():null;if(!w)return;const pw=G.pw,mh=G.mt+G.mh,g=w.big;
+  const line=(x0,p,a,ds,lw)=>{const y=Math.round(yOfP(p))+.5;if(y<0||y>mh)return;ctx.strokeStyle=INK(a);ctx.lineWidth=lw||1;ctx.setLineDash(ds||[]);ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.setLineDash([]);};
+  const path=(P,a,lw)=>{ctx.strokeStyle=INK(a);ctx.lineWidth=lw;ctx.lineJoin='round';ctx.beginPath();P.forEach(([i,p],j)=>j?ctx.lineTo(xOfI(i),yOfP(p)):ctx.moveTo(xOfI(i),yOfP(p)));ctx.stroke();};
+  ctx.save();
+  if(g&&bfOn(dk(g.d))){const x0=Math.max(0,xOfI(g.O[0])),a=yOfP(g.lv[1].p),b=yOfP(g.lv[2].p);ctx.fillStyle=INK(.07);ctx.fillRect(x0,Math.min(a,b),pw-x0,Math.abs(b-a));g.lv.forEach(z=>line(x0,z.p,z.f===.5||z.f===.618?.32:.18));path([g.O,g.E],.16,3);}
+  if(g&&g.in&&!g.in.same&&bfOn(dk(g.in.d)))path(g.in.pt,.28,2);
+  if(bfOn(dk(w.d))){const P=w.pt,E=P[P.length-1],xs=Math.max(0,xOfI(E[0]));path(P,.55,2);if(w.cor){ctx.setLineDash([5,4]);path([E,w.T],.55,2);ctx.setLineDash([]);}bfAhead(w).forEach(z=>line(xs,z.p,.42,z.g==='ex'?[2,4]:[6,4]));}
+  ctx.restore();};
+ window.cvBfBack=bfBack;
+ /* 봉 앞: 파동 번호(동그라미)와 가격 글자 */
  const bfDraw=()=>{const el=$('cvBf'),w=B.length?bfGet():null;if(!w||(!bfOn('dn')&&!bfOn('up'))){if(el)el.hidden=true;bfSig='';return;}
-  const pw=G.pw,mh=G.mt+G.mh,k=w.d>0?'up':'dn',c=BFC[k],last=B[B.length-1][4],P=w.pt,E=P[P.length-1],done=z=>z.g==='ex'&&(E[1]-z.p)*w.d>=0;
-  if(bfOn(k)){ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();
-   const xs=Math.max(0,xOfI(P[Math.max(0,P.length-2)][0])),H=w.lv.filter(z=>z.g==='re'&&(z.f===.5||z.f===.618));
-   if(H.length===2){const ya=yOfP(H[0].p),yb=yOfP(H[1].p);ctx.fillStyle=`rgba(${c},.10)`;ctx.fillRect(xs,Math.min(ya,yb),pw-xs,Math.abs(yb-ya));}
-   ctx.strokeStyle=`rgba(${c},.5)`;ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();P.forEach(([i,p],j)=>j?ctx.lineTo(xOfI(i),yOfP(p)):ctx.moveTo(xOfI(i),yOfP(p)));ctx.stroke();
-   if(w.cor){ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(xOfI(E[0]),yOfP(E[1]));ctx.lineTo(xOfI(w.T[0]),yOfP(w.T[1]));ctx.stroke();ctx.setLineDash([]);}
-   ctx.fillStyle=`rgba(${c},.6)`;P.forEach(([i,p])=>{ctx.beginPath();ctx.arc(xOfI(i),yOfP(p),3.5,0,7);ctx.fill();});
-   /* 파동 번호: 끝점 바깥쪽에 */
-   const num=(i,p,j)=>{const x=xOfI(i),t=j+'파',tw=lbW(t,1);if(x<0||x>pw)return;const out=(j%2?1:-1)*w.d;lbDraw(t,Math.max(2,Math.min(pw-tw-2,x-tw/2)),Math.max(48,Math.min(mh-8,yOfP(p)-out*13)),`rgb(${c})`,1);};
-   P.forEach(([i,p],j)=>{if(j)num(i,p,j);});if(w.cor&&w.now)num(w.T[0],w.T[1],w.now);
-   /* 가격선: 이미 지나간 목표는 그리지 않는다. 되돌림은 왼쪽, 목표는 오른쪽 */
-   let ly={re:[],ex:[]};w.lv.forEach(z=>{if(done(z))return;const y=yOfP(z.p);if(y<0||y>mh)return;const key=z.g==='ex'||z.f===.5||z.f===.618;ctx.strokeStyle=`rgba(${c},${key?.45:.28})`;ctx.lineWidth=1;ctx.setLineDash(z.g==='ex'?[2,4]:key?[]:[6,4]);ctx.beginPath();ctx.moveTo(xs,Math.round(y)+.5);ctx.lineTo(pw,Math.round(y)+.5);ctx.stroke();ctx.setLineDash([]);
-    if(ly[z.g].some(v=>Math.abs(v-y)<14))return;ly[z.g].push(y);const t=z.g==='ex'?z.t.replace('파 ','파 목표 '):z.t.replace('파 ','파 되돌림 '),tw=lbW(t,0);lbDraw(t,z.g==='re'?3:pw-tw-48,y,`rgb(${c})`,0);});
-   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';}
-  if(!el)return;const D=i=>tl(B[i][0],true).replace(/^20(?=\d\d\.)/,''),pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%',nmP=j=>j?j+'파 끝':'시작';
-  const rows=P.map(([i,p],j)=>`<tr><th>${nmP(j)}${j===P.length-1&&!w.cor?' (진행 중)':''}</th><td>${pf(p)}</td><td>${D(i)}</td></tr>`).join('')+(w.cor?`<tr><th>${w.now?w.now+'파 끝 후보':'조정 끝 후보'}</th><td>${pf(w.T[1])}</td><td>${D(w.T[0])}</td></tr>`:'');
-  const lv=[...w.lv].sort((a,b)=>b.p-a.p),dt=Math.min(...lv.map(z=>Math.abs(z.p-last))),q=w.past[w.past.length-1];
-  const tb=g=>{const L=lv.filter(z=>z.g===g);return L.length?`<p><b>${g==='re'?(w.now?`${w.now%2?w.now+1:w.now}파가 멈출 수 있는 자리`:'조정이 멈출 수 있는 자리'):`${w.cor?w.now+1:w.now}파 목표 후보`}</b></p><table>${L.map(z=>`<tr class="${Math.abs(z.p-last)===dt?'nr':''}${done(z)||(g==='re'&&w.cor&&(z.p-w.T[1])*w.d>=0)?' ps':''}"><th>${z.f}</th><td>${pf(z.p)}</td><td>${pc((z.p/last-1)*100)}</td></tr>`).join('')}</table>`:'';};
-  const html=`<h3>지금 파동: ${wvNow(w)} <small>${TFS[CV.tf][0]}봉 · 최근 ${Math.min(250,B.length)}봉 · 현재가 ${pf(last)}</small></h3><div><section class="bf-${k}"><h4>${BFN[k]} 파동 순서</h4><table>${rows}</table>${q?`<p>정리한 파동: ${q.d>0?'상승':'하락'} ${pf(q.a[1])} → ${pf(q.b[1])}<br>끝난 근거: ${q.why}</p>`:''}</section><section class="bf-${k}"><h4>피보나치 가격</h4>${tb('re')}${tb('ex')}</section></div><p class="ft">${pf(P[0][1])} ${w.d>0?'아래로 내려가면':'위로 올라가면'} 이 파동은 무효라서 다시 세요. 되돌림은 바로 앞 파동을, 목표는 1파 길이를 기준으로 했어요. 흐린 줄은 이미 지나간 가격, 노란 줄은 현재가에서 가장 가까운 가격이에요. 파동 번호는 자동으로 센 추정이라 새 봉이 나오면 바뀔 수 있어요. 참고용이며 매매 권유가 아니에요.</p>`;
+  const pw=G.pw,mh=G.mt+G.mh,g=w.big,last=B[B.length-1][4],used=[],dots=[],sm=pw<420,F=`600 ${sm?10:11}px system-ui,sans-serif`;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();ctx.textBaseline='middle';
+  const txt=(t,p,right)=>{const y=yOfP(p);if(y<44||y>mh-8)return;ctx.font=F;const tw=ctx.measureText(t).width+8;let x=right?pw-tw-46:4;dots.forEach(o=>{if(x<o[0]+o[2]&&x+tw>o[0]&&Math.abs(o[1]-y)<15)x=right?o[0]-tw-3:o[0]+o[2]+3;});if(used.some(u=>x<u[0]+u[2]&&x+tw>u[0]&&Math.abs(u[1]-y)<16))return;used.push([x,y,tw]);LBO.push([x,y-8,tw,16]);ctx.fillStyle=`rgba(255,255,255,${sm?.7:.82})`;ctx.fillRect(x,y-8,tw,16);ctx.fillStyle=INK(.82);ctx.textAlign='left';ctx.fillText(t,x+4,y+.5);};
+  const dot=(i,p,j,out,st)=>{const x=xOfI(i),rr=st?8.5:7.5,y=Math.max(46,Math.min(mh-rr-2,yOfP(p)-out*(rr+6)));if(x<-2||x>pw+2)return;const cx=Math.max(rr+1,Math.min(pw-rr-1,x));LBO.push([cx-rr,y-rr,rr*2,rr*2]);dots.push([cx-rr,y,rr*2]);ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fillStyle=st===1?INK(.85):'rgba(255,255,255,.92)';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle=INK(st?.85:.5);ctx.setLineDash(st===2?[2,2]:[]);ctx.stroke();ctx.setLineDash([]);ctx.font=`700 ${st?11:10}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle=st===1?'#fff':INK(st?.9:.65);ctx.fillText(j,cx,y+.5);};
+  if(g&&g.in&&!g.in.same&&bfOn(dk(g.in.d)))g.in.pt.forEach(([i,p],j)=>{if(j)dot(i,p,j,(j%2?1:-1)*g.in.d,0);});
+  if(bfOn(dk(w.d))){w.pt.forEach(([i,p],j)=>{if(j)dot(i,p,j,(j%2?1:-1)*w.d,1);});if(w.cor&&w.now)dot(w.T[0],w.T[1],w.now,-w.d,2);}
+  if(bfOn(dk(w.d)))bfAhead(w).forEach(z=>txt(`${z.g==='ex'?(sm?z.t:z.t.replace('파 ','파 목표 ')):z.t} · ${pf(z.p)}`,z.p,true));
+  if(g&&bfOn(dk(g.d)))g.lv.forEach(z=>txt(`${z.f} · ${pf(z.p)}`,z.p,false));
+  ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';
+  if(!el)return;const D=i=>tl(B[i][0],true).replace(/^20(?=\d\d\.)/,''),pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%',N=d=>BFN[dk(d)];
+  const wt=(P,m,cor,T,now)=>`<table>${P.map(([i,p],j)=>`<tr><th>${j?j+'파 끝':'시작'}${j===P.length-1&&cor===false?'?':''}</th><td>${pf(p)}</td><td>${D(i)}</td></tr>`).join('')}${cor?`<tr><th>${now?now+'파 후보':'조정 끝'}</th><td>${pf(T[1])}</td><td>${D(T[0])}</td></tr>`:''}</table>`;
+  const ft=(L,ps)=>{const dt=Math.min(...L.map(z=>Math.abs(z.p-last)));return `<table>${[...L].sort((a,b)=>b.p-a.p).map(z=>`<tr class="${Math.abs(z.p-last)===dt?'nr':''}${ps&&ps(z)?' ps':''}"><th>${z.f}</th><td>${pf(z.p)}</td><td>${pc((z.p/last-1)*100)}</td></tr>`).join('')}</table>`;};
+  const ah=bfAhead(w),re=w.lv.filter(z=>z.g==='re'),ex=w.lv.filter(z=>z.g==='ex'),ps=z=>!ah.includes(z),q=w.past[w.past.length-1];let sum='',s1='',s2='';
+  if(g){sum=`큰 ${N(g.d)} ${pf(g.O[1])} → ${pf(g.E[1])}${g.in?` 중 ${N(g.in.d)} ${g.in.m*2-1}파까지 나와 ${(g.in.r*100).toFixed(0)}%를 되돌렸고`:'이고'}, 지금은 <b>${wvNow(w)}</b>이에요.`;
+   s1=`<section><h4>큰 ${N(g.d)} 전체</h4><p>${D(g.O[0])} ${pf(g.O[1])}<br>→ ${D(g.E[0])} ${pf(g.E[1])}<br><b>${g.d>0?'눌릴 때 지지 후보':'반등할 때 저항 후보'}</b></p>${ft(g.lv)}</section>`;
+   if(g.in&&!g.in.same)s2=`<section><h4>큰 ${N(g.d)} 속 ${N(g.in.d)} 파동 <small>흰 동그라미</small></h4>${wt(g.in.pt,g.in.m)}<p>큰 ${N(g.d)}의 ${(g.in.r*100).toFixed(1)}% 되돌림</p></section>`;}
+  else sum=`지금은 <b>${wvNow(w)}</b>이에요.`;
+  const s3=`<section><h4>지금 ${N(w.d)} 파동 <small>검은 동그라미</small></h4>${wt(w.pt,w.m,w.cor,w.T,w.now)}${g&&g.in&&g.in.same?`<p>큰 ${N(g.d)}의 ${(g.in.r*100).toFixed(1)}% 되돌림</p>`:''}${q?`<p>앞 파동(${N(q.d)} ${pf(q.a[1])} → ${pf(q.b[1])})이 끝난 근거: ${q.why}</p>`:''}</section>`;
+  const s4=`<section><h4>지금 파동의 피보나치</h4>${re.length?`<p><b>${w.now?`${w.now%2?w.now+1:w.now}파가 멈출 수 있는 자리`:'조정이 멈출 수 있는 자리'}</b></p>${ft(re,ps)}`:''}${ex.length?`<p><b>${w.cor?w.now+1:w.now}파 목표 후보</b></p>${ft(ex,ps)}`:''}</section>`;
+  const html=`<h3>지금 파동: ${wvNow(w)} <small>${TFS[CV.tf][0]}봉 · 현재가 ${pf(last)}</small></h3><p class="sm">${sum}</p><div>${s3}${s4}${s2}${s1}</div><p class="ft">큰 흐름은 차트에 있는 ${B.length}봉 전체의 최저·최고로 잡았어요. ${pf(w.pt[0][1])} ${w.d>0?'아래로 내려가면':'위로 올라가면'} 지금 파동은 무효라서 다시 세요. 물음표(?)는 아직 진행 중인 끝점이에요. 흐린 줄은 이미 지나간 가격, 노란 줄은 현재가에서 가장 가까운 가격이에요. 파동 번호는 자동으로 센 추정이라 새 봉이 나오면 바뀔 수 있어요. 참고용이며 매매 권유가 아니에요.</p>`;
   if(html!==bfSig){bfSig=html;el.innerHTML=html;}el.hidden=false;};
  ['dn','up'].forEach(k=>{const b=$('cvBf'+k);b.setAttribute('aria-pressed',bfOn(k));b.addEventListener('click',()=>{CV['bf'+k]=bfOn(k)?0:1;cvSave();b.setAttribute('aria-pressed',bfOn(k));draw();});});
  /* ---------- 박스권 · 추세선 자동 작도 (지그재그 파동의 고점·저점 사용) ---------- */
@@ -3230,9 +3249,9 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const rzDraw=()=>{if(!CV.ov.rbz||!B.length||(CV.tf!=='D'&&CV.tf!=='W'))return;if(rzC.B!==B)rzC={B,R:rzCalc(B)};const Z=rzC.R;if(!Z||!Z.length)return;const pw=G.pw,mh=G.mt+G.mh;
   ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();
   Z.forEach(z=>{const x0=Math.max(0,xOfI(z.i)-G.bw/2);if(x0>=pw)return;let y1=yOfP(z.top),y2=yOfP(z.p);if(y2-y1<7){const m=(y1+y2)/2;y1=m-3.5;y2=m+3.5;}
-   ctx.fillStyle=z.strong?'rgba(255,238,0,.38)':'rgba(255,238,0,.16)';ctx.fillRect(x0,y1,pw-x0,y2-y1);
-   ctx.strokeStyle='rgba(212,184,0,.95)';ctx.lineWidth=z.strong?1.6:1;ctx.setLineDash(z.strong?[]:[5,3]);ctx.strokeRect(x0+.5,y1+.5,pw-x0-1,y2-y1);ctx.setLineDash([]);
-   const t=`${z.strong?'강세':'약세'} ${z.s}/5${z.cf.length?' +겹침'+z.cf.length:''}`;const lv=z.strong?2:0,w=lbW(t,lv),lx=Math.min(Math.max(x0+2,2),pw-w-110),ly=y2-y1>=17?y1+1:y1-16;lbDraw(t,lx,ly+7.5,lv?'#e6c800':LBG,lv,'#1a1600');
+   ctx.fillStyle=z.strong?'rgba(255,238,0,.22)':'rgba(255,238,0,.1)';ctx.fillRect(x0,y1,pw-x0,y2-y1);
+   ctx.strokeStyle='rgba(212,184,0,.55)';ctx.lineWidth=z.strong?1.6:1;ctx.setLineDash(z.strong?[]:[5,3]);ctx.strokeRect(x0+.5,y1+.5,pw-x0-1,y2-y1);ctx.setLineDash([]);
+   const t=`${z.strong?'강세':'약세'} ${z.s}/5${z.cf.length?' +겹침'+z.cf.length:''}`;const lv=z.strong?2:0,w=lbW(t,lv),ly=y2-y1>=17?y1+1:y1-16;let lx=Math.min(Math.max(x0+2,2),pw-w-110);for(const o of LBO)if(lx<o[0]+o[2]&&lx+w>o[0]&&ly<o[1]+o[3]&&ly+17>o[1])lx=Math.min(o[0]+o[2]+4,pw-w-60);lbDraw(t,lx,ly+7.5,lv?'#e6c800':LBG,lv,'#1a1600');
    mkAdd(z.p,z.strong?'반등강':'반등약','#e6c800',`반등 가능 가격 · ${z.strong?'강세':'약세'} ${z.s}/5`,[z.ok.join(', ')||'맞는 조건 없음',z.cf.length?'겹침: '+z.cf.join('·'):''].filter(Boolean).join(' · '),'#1a1600');});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';};
  window.cvRzDraw=rzDraw;
