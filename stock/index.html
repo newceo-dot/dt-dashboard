@@ -979,8 +979,10 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
      <button type="button" class="cv-btn" id="cvBfdn" aria-pressed="true" title="하락 파동 1~5파와 피보나치 보이기">하락 피보</button>
      <button type="button" class="cv-btn" id="cvBfup" aria-pressed="true" title="상승 파동 1~5파와 피보나치 보이기">상승 피보</button>
      <button type="button" class="cv-btn" id="cvEb" aria-pressed="true" title="진입 근거 표시 (빨강 ▲ 롱 근거 · 파랑 ▼ 경고 · 노란 점선 매물대 · 빨강/파랑 띠 = 근거 2종 이상 겹치는 대기 자리)">근거</button>
-     <button type="button" class="cv-btn" id="cvCf" aria-pressed="true" title="겹침 구간: 큰 파동(최근 250봉 고저)·작은 파동(최근 60봉 고저)의 피보나치 선과 매물대(최근 120봉 거래량이 몰린 가격대)가 겹치는 곳. 보라 띠 = 3가지 겹침, 연보라 점선 = 2가지 겹침. 오른쪽 회색 막대 = 매물대">겹침</button>
+     <button type="button" class="cv-btn" id="cvCf" aria-pressed="true" title="겹침 구간: 큰 파동(최근 250봉 고저)·작은 파동(최근 60봉 고저)의 피보나치 선과 매물대(최근 120봉 거래량이 몰린 가격대)가 겹치는 곳. 보라 띠 = 3가지 겹침, 연보라 점선 = 2가지 겹침. ">겹침</button>
      <button type="button" class="cv-btn" id="cvBx" aria-pressed="true" title="박스권·추세선 자동 작도: 연한 회색 상자 = 최근 고점·저점이 비슷한 높이에서 반복된 박스권, 초록 선 = 최근 두 저점을 이은 지지 추세선, 분홍 선 = 최근 두 고점을 이은 저항 추세선 (점선 = 앞으로 연장)">박스·추세</button>
+     <button type="button" class="cv-btn" id="cvVz" aria-pressed="true" title="매물대: 최근 120봉에서 거래가 많이 쌓인 가격대 최대 3곳(주황 띠)과 가장 많이 쌓인 가격(주황 선). 오른쪽 막대 = 가격대별 거래량">매물대</button>
+     <button type="button" class="cv-btn" id="cvBt" aria-pressed="true" title="큰 추세선: 차트에 있는 봉 전체에서 높아지는 저점을 이은 상승 지지선과 낮아지는 고점을 이은 하락 저항선(진한 빨강), 상승선과 나란한 채널(파란 가는 선)">큰 추세선</button>
      <button type="button" class="cv-btn" id="cvLog" aria-pressed="false" title="로그 눈금">로그</button>
      <button type="button" class="cv-btn" id="cvAuto" aria-pressed="true" title="가격 자동 맞춤 (가격축을 끌면 꺼진다)">자동</button>
      <span class="cv-zm"><button type="button" id="cvZo" aria-label="축소">−</button><button type="button" id="cvZi" aria-label="확대">+</button><button type="button" id="cvRst" aria-label="처음 보기로">⟲</button><button type="button" id="cvFs" aria-pressed="false" aria-label="크게 보기">⛶</button></span>
@@ -2455,7 +2457,9 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   if(window.cvZnDraw)window.cvZnDraw();
   if(window.cvCfDraw)window.cvCfDraw();
   if(window.cvBxDraw)window.cvBxDraw();
+  if(window.cvBtDraw)window.cvBtDraw();
   if(window.cvBfDraw)window.cvBfDraw();
+  if(window.cvVzDraw)window.cvVzDraw();
   if(window.cvRzDraw)window.cvRzDraw();
   if(window.cvDvDraw)window.cvDvDraw(i0,i1);
   mtLabel(pw,mh0);
@@ -3078,7 +3082,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  window.cvMkReset=()=>{MKS=[];};
  window.cvMkFlush=()=>{if(!B.length)return;const lo=itr(G.lo),hi=itr(G.hi),top=G.mt+9,bot=G.mt+G.mh-9;
   /* 현재가는 제자리에 고정하고 태그는 위·아래로 비켜 놓는다. 근거 1개짜리는 자리가 없으면 아래 목록에만 남긴다 */
-  const lp=B[B.length-1],ny=yOfP(lp[4]),nowIn=lp[4]>=lo&&lp[4]<=hi,GP=18,kd=m=>/^겹/.test(m.ab)?'겹':/^[지저]\d/.test(m.ab)?'지저':/^반등/.test(m.ab)?'반등':/선$/.test(m.ab)?'선':/^박/.test(m.ab)?'박':m.ab,own=m=>+((m.ab.match(/^[겹지저](\d)/)||[])[1]||1);
+  const lp=B[B.length-1],ny=yOfP(lp[4]),nowIn=lp[4]>=lo&&lp[4]<=hi,GP=18,kd=m=>/^(겹|매물)/.test(m.ab)?'겹':/^[지저]\d/.test(m.ab)?'지저':/^반등/.test(m.ab)?'반등':/선$/.test(m.ab)?'선':/^박/.test(m.ab)?'박':m.ab,own=m=>+((m.ab.match(/^[겹지저](\d)/)||[])[1]||1);
   const cand=MKS.filter(m=>m.p>=lo&&m.p<=hi).map(m=>Object.assign({},m,{y:yOfP(m.p)}));
   cand.forEach(m=>{const near=new Set(cand.filter(q=>q!==m&&kd(q)!==kd(m)&&Math.abs(q.p/m.p-1)<=.01).map(kd));m.nn=own(m)+near.size;m.lv=m.ab==='진입'||m.nn>=3?2:m.nn===2?1:0;});
   const lay=L=>{L.sort((a,b)=>a.y-b.y);const up=L.filter(m=>!nowIn||m.p>=lp[4]),dn=L.filter(m=>nowIn&&m.p<lp[4]);
@@ -3099,7 +3103,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   L.forEach(m=>{if(!done&&m.p<px){rows+=`<li class="mk-now"><span>현재가 ${pf(px)}</span></li>`;done=true;}const d=(m.p/px-1)*100;rows+=`<li><i style="background:${m.col};color:${m.fg}">${esc(m.ab)}</i><b>${pf(m.p)}</b><small>${d>=0?'+':''}${d.toFixed(1)}%</small><span><em>${esc(m.ttl)}</em>${m.desc?' · '+esc(m.desc):''}</span></li>`;});
   if(L.length&&!done)rows+=`<li class="mk-now"><span>현재가 ${pf(px)}</span></li>`;
   const A=window.cvAuth||{},st=A.cw===true?'<b class="ok">공통 저장 켜짐</b> 관심종목·그린 선이 가족 모두에게 같이 보여요':A.signed===false?'<b class="no">로그인 안 됨</b> 이 기기에만 저장돼요 · 초대받은 계정으로 로그인하면 공통 저장':A.cw===false?'<b class="no">보기 전용</b> 이 기기에만 저장돼요 · 편집 권한으로 초대받아야 공통 저장':'';
-  const html=(L.length?`<p class="mk-h">차트 표시 설명 <small>가격축 태그 = 약자</small></p><ul class="mk-l">${rows}</ul><p class="mk-k">지·저 = 지지·저항 근거 겹침(숫자 = 겹친 개수) · 진한 태그 = 1% 안에 근거 3개 이상, 옅은 색 = 2개, 회색 = 1개 · 겹 = 파동 피보×매물대 겹침 · 지선·저선 = 추세선 지금 위치 · 박상·박하 = 박스권 위·아래 · 반등강·반등약 = 저점 지지 조건(5개 중 맞은 개수)으로 본 반등 가능 가격</p>`:'')+(st?`<p class="mk-st">${st}</p>`:'');
+  const html=(L.length?`<p class="mk-h">차트 표시 설명 <small>가격축 태그 = 약자</small></p><ul class="mk-l">${rows}</ul><p class="mk-k">지·저 = 지지·저항 근거 겹침(숫자 = 겹친 개수) · 진한 태그 = 1% 안에 근거 3개 이상, 옅은 색 = 2개, 회색 = 1개 · 겹 = 파동 피보×매물대 겹침 · 매물1~3 = 거래가 많이 쌓인 가격대 순위 · 큰지선·큰저선 = 큰 추세선 지금 위치 · 지선·저선 = 짧은 추세선 지금 위치 · 박상·박하 = 박스권 위·아래 · 반등강·반등약 = 저점 지지 조건(5개 중 맞은 개수)으로 본 반등 가능 가격</p>`:'')+(st?`<p class="mk-st">${st}</p>`:'');
   if(html!==mkSig){mkSig=html;const el=$('cvLgd');if(el){el.innerHTML=html;el.hidden=!html;}}};
  window.cvMkStat=()=>{mkSig='';if(window.cvMkFlush)draw();};
  const znDraw=()=>{if(CV.eb===0||!B.length)return;if(wfC.B!==B)wfC={B,P:wfZig(B),Z:ebZones(B)};const Z=wfC.Z;if(!Z)return;const lo=itr(G.lo),hi=itr(G.hi);
@@ -3133,13 +3137,43 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  window.cvCfCalc=cfCalc;
  let cfMk=[];const cfDraw=()=>{cfMk=[];if(CV.cf===0||!B.length)return;if(cfC.B!==B)cfC={B,R:cfCalc(B)};const R=cfC.R;if(!R)return;const lo=itr(G.lo),hi=itr(G.hi),pw=G.pw,mh=G.mt+G.mh;
   ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();
-  const mx=Math.max(...R.hv.map(b=>b.v))||1;R.hv.forEach(b=>{if(b.hi<lo||b.lo>hi)return;const y1=yOfP(b.hi),y2=yOfP(b.lo),w=b.v/mx*Math.min(90,pw*.18);ctx.fillStyle=b.on?'rgba(120,120,135,.30)':'rgba(120,120,135,.12)';ctx.fillRect(pw-w,Math.min(y1,y2)+.5,w,Math.max(1,Math.abs(y2-y1)-1));});
   const usedY=[];R.Z.forEach(z=>{if(z.hi<lo||z.lo>hi)return;const s3=z.k>=3;let y1=yOfP(z.hi),y2=yOfP(z.lo);if(y1>y2)[y1,y2]=[y2,y1];if(y2-y1<6){const m=(y1+y2)/2;y1=m-3;y2=m+3;}
    ctx.fillStyle=s3?'rgba(15,23,42,.12)':'rgba(15,23,42,.035)';ctx.fillRect(0,y1,pw,y2-y1);
    const y=Math.round(yOfP(z.p))+.5;ctx.strokeStyle=s3?'rgba(15,23,42,.5)':'rgba(15,23,42,.16)';ctx.lineWidth=s3?1.6:1;ctx.setLineDash(s3?[]:[4,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.setLineDash([]);
    cfMk.push(z);});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';};
- window.cvCfBack=cfDraw;window.cvCfDraw=()=>cfMk.forEach(z=>mkAdd(z.p,'겹'+z.k,'#334155',`겹침 ${z.k}중`,z.t));
+ /* ---------- 매물대: 거래가 많이 쌓인 가격대 (겹침과 같은 최근 120봉 막대를 쓴다) ---------- */
+ const vzCalc=hv=>{const Z=[];let c=null;hv.forEach(b=>{if(!b.on){c=null;return;}if(!c)Z.push(c={lo:b.lo,hi:b.hi,sh:0,v:0,p:0});c.hi=b.hi;c.sh+=b.sh;if(b.v>c.v){c.v=b.v;c.p=(b.lo+b.hi)/2;}});
+  const L=Z.filter(z=>z.sh>=5).sort((x,y)=>y.sh-x.sh).slice(0,3),poc=hv.reduce((x,y)=>y.v>x.v?y:x);return {L,poc:(poc.lo+poc.hi)/2};};
+ window.cvVzCalc=vzCalc;let vzR=null;
+ const vzBack=()=>{vzR=null;if(CV.vz===0||!B.length)return;if(cfC.B!==B)cfC={B,R:cfCalc(B)};const R=cfC.R;if(!R)return;vzR=vzCalc(R.hv);const pw=G.pw,mh=G.mt+G.mh,x0=Math.max(0,xOfI(Math.max(0,B.length-120)));
+  ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();const inZ=b=>vzR.L.some(z=>b.lo>=z.lo-1e-9&&b.hi<=z.hi+1e-9),mx=Math.max(...R.hv.map(b=>b.v))||1;
+  vzR.L.forEach(z=>{const y1=yOfP(z.hi),y2=yOfP(z.lo);ctx.fillStyle='rgba(200,134,10,.09)';ctx.fillRect(x0,Math.min(y1,y2),pw-x0,Math.abs(y2-y1));});
+  R.hv.forEach(b=>{const y1=yOfP(b.hi),y2=yOfP(b.lo),w=b.v/mx*Math.min(90,pw*.18);ctx.fillStyle=inZ(b)?'rgba(200,134,10,.34)':'rgba(120,120,135,.16)';ctx.fillRect(pw-w,Math.min(y1,y2)+.5,w,Math.max(1,Math.abs(y2-y1)-1));});
+  const y=Math.round(yOfP(vzR.poc))+.5;ctx.strokeStyle='rgba(200,134,10,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.restore();};
+ const vzFront=()=>{if(!vzR)return;const pw=G.pw,mh=G.mt+G.mh,px=B[B.length-1][4];ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';
+  vzR.L.forEach((z,k)=>{const st=px>z.hi?'아래에서 받칠 후보':px<z.lo?'위에서 막힐 후보':'지금 이 안에 있음';mkAdd(z.p,'매물'+(k+1),'#a86f08',`매물대 ${k+1}위 (거래량 ${z.sh.toFixed(0)}%)`,`${pf(z.lo)}~${pf(z.hi)} · ${st}`);
+   const y=yOfP(z.p),t=`매물대 ${z.sh.toFixed(0)}%`;if(y<44||y>mh-8)return;ctx.font='600 10px system-ui,sans-serif';const w=ctx.measureText(t).width+6;
+   const hit=x=>LBO.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y-7<o[1]+o[3]&&y+7>o[1]),x=[.46,.36,.56,.26,.66,.16].map(f=>pw*f).find(v=>v+w<pw-46&&!hit(v));if(x==null)return;
+   LBO.push([x,y-7,w,14]);ctx.fillStyle='rgba(255,255,255,.72)';ctx.fillRect(x,y-7,w,14);ctx.fillStyle='rgba(146,94,4,.95)';ctx.fillText(t,x+3,y+.5);});ctx.restore();};
+ window.cvVzDraw=vzFront;
+ /* ---------- 큰 추세선: 비트코인 차트와 같은 규칙. 봉 전체에서 저점 2개(높아짐)·고점 2개(낮아짐)를 잇고, 그 뒤 종가가 3% 넘게 벗어난 선은 버린다 ---------- */
+ const btCalc=B0=>{const n=B0.length;if(n<40)return null;const d=B0.map(b=>b[2]>0&&b[3]>0?b:[b[0],b[4],b[4],b[4],b[4],b[5]]),pr=d[n-1][4],k=Math.max(5,Math.min(20,Math.round(n/40)));
+  const H=[],L=[];for(let i=k;i<n-k;i++){let h=true,l=true;for(let j=i-k;j<=i+k;j++){if(d[j][2]>d[i][2])h=false;if(d[j][3]<d[i][3])l=false;}if(h)H.push(i);if(l)L.push(i);}
+  const find=(P,c,up)=>{for(let a=P.length-1;a>=1;a--)for(let b=a-1;b>=0&&b>=a-5;b--){const i1=P[b],i2=P[a];if(i2-i1<k*2)continue;const p1=d[i1][c],p2=d[i2][c],sl=(p2-p1)/(i2-i1);if(up?p2<=p1:p2>=p1)continue;
+    let bad=0;for(let j=i1+1;j<n;j++){const v=p1+sl*(j-i1);if(up?d[j][4]<v*.998:d[j][4]>v*1.002)bad++;}if(bad>Math.max(2,(n-i1)*.03))continue;const now=p1+sl*(n-1-i1);if(now<=0||Math.abs(now/pr-1)>.25)continue;
+    return {i1,i2,p1,p2,sl,now,up,brk:up?pr<now*.998:pr>now*1.002};}return null;};
+  const s=find(L,3,true),r=find(H,2,false);let ch=0;if(s)for(let j=s.i1;j<n;j++)ch=Math.max(ch,d[j][2]-(s.p1+s.sl*(j-s.i1)));return {s,r,ch,n};};
+ window.cvBtCalc=btCalc;let btC={B:null,R:null};
+ const btBack=()=>{if(CV.bt===0||!B.length)return;if(btC.B!==B)btC={B,R:btCalc(B)};const R=btC.R;if(!R)return;const pw=G.pw,mh=G.mt+G.mh,E=R.n-1+Math.max(5,Math.round(R.n*.06));
+  ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();ctx.setLineDash([]);
+  const put=(t,off)=>{ctx.beginPath();let on=false;for(let q=0;q<=60;q++){const i=t.i1+(E-t.i1)*q/60,v=t.p1+t.sl*(i-t.i1)+off;if(v<=0)break;const x=xOfI(i),y=yOfP(v);on?ctx.lineTo(x,y):ctx.moveTo(x,y);on=true;}ctx.stroke();};
+  if(R.s&&R.ch>0){ctx.strokeStyle='rgba(30,110,230,.22)';ctx.lineWidth=1;[1,2,3,4].forEach(q=>put(R.s,R.ch*q/4));}
+  ctx.strokeStyle='rgba(183,28,28,.62)';ctx.lineWidth=2.4;[R.s,R.r].forEach(t=>{if(t)put(t,0);});
+  ctx.fillStyle='rgba(183,28,28,.62)';[R.s,R.r].forEach(t=>{if(t)[[t.i1,t.p1],[t.i2,t.p2]].forEach(([i,p])=>{ctx.beginPath();ctx.arc(xOfI(i),yOfP(p),3,0,7);ctx.fill();});});ctx.restore();};
+ window.cvBtDraw=()=>{if(CV.bt===0||btC.B!==B||!btC.R)return;const D=i=>tl(B[i][0],true).replace(/^20(?=\d\d\.)/,'');[btC.R.s,btC.R.r].forEach(t=>{if(t)mkAdd(t.now,t.up?'큰지선':'큰저선','#b71c1c',t.up?'큰 상승 추세선 지금 위치':'큰 하락 추세선 지금 위치',`${D(t.i1)} ${pf(t.p1)} → ${D(t.i2)} ${pf(t.p2)}${t.brk?(t.up?' · 아래로 이탈':' · 위로 돌파'):''}`);});};
+ [['cvVz','vz'],['cvBt','bt']].forEach(([id,k])=>{const b=$(id),f=()=>b.setAttribute('aria-pressed',CV[k]!==0);f();b.addEventListener('click',()=>{CV[k]=CV[k]===0?1:0;cvSave();f();draw();});});
+ window.cvCfBack=()=>{vzBack();cfDraw();btBack();};window.cvCfDraw=()=>cfMk.forEach(z=>mkAdd(z.p,'겹'+z.k,'#334155',`겹침 ${z.k}중`,z.t));
  /* ---------- 파동 세기: 시작점부터 1~5파를 세고, 끝난 파동은 버리고 반대 방향 1파부터 다시 센다 ----------
     봉 = [날짜,시,고,저,종,량]. 결과 w: {d:1 상승|-1 하락, pt:[시작,1파끝,2파끝,…], m:끝난 추진파 수(1→1파, 2→3파, 3→5파), T:조정 끝 후보, cor:조정 중, lv:[가격선], past:[정리한 파동]} */
  const wvCalc=B0=>{const B=B0.map(b=>b[2]>0&&b[3]>0?b:[b[0],b[4],b[4],b[4],b[4],b[5]]),n=B.length,s=Math.max(0,n-250);if(n<30)return null;
