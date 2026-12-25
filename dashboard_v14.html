@@ -5033,10 +5033,11 @@ const stoch=(c,h,l,k=10,s1=5)=>{const n=c.length,f=new Array(n).fill(null);for(l
 const macdH=c=>{const a=ema(c,12),b=ema(c,26),m=a.map((v,i)=>v-b[i]),s=ema(m,9);return m.map((v,i)=>v-s[i]);};
 const zig=d=>{try{return dtWfZig(d)||[];}catch(e){return[];}};
 const C=new WeakMap();
-const calc=d=>{const IP=window.dtIP(),key=JSON.stringify(IP);if(C.has(d)&&C.get(d).key===key)return C.get(d);const n=d.length,c=d.map(x=>x.close),h=d.map(x=>x.high),l=d.map(x=>x.low),v=d.map(x=>x.volume||0);const R=rsi(c,IP.rsi),K=stoch(c,h,l,IP.stK,IP.stS),M=(()=>{const a=ema(c,IP.mF),b=ema(c,IP.mS),m=a.map((v,i)=>v-b[i]),s=ema(m,IP.mG);return m.map((v,i)=>v-s[i]);})();
-  const r={n,c,h,l,v,R,K,M,key,IP};C.set(d,r);return r;};
+const calc=d=>{const IP=window.dtIP(),key=JSON.stringify(IP);if(C.has(d)&&C.get(d).key===key)return C.get(d);const n=d.length,c=d.map(x=>x.close),h=d.map(x=>x.high),l=d.map(x=>x.low),v=d.map(x=>x.volume||0);const R=rsi(c,IP.rsi),K=stoch(c,h,l,IP.stK,IP.stS),K5=stoch(c,h,l,5,3),K20=stoch(c,h,l,IP.s2K,IP.s2S),M=(()=>{const a=ema(c,IP.mF),b=ema(c,IP.mS),m=a.map((v,i)=>v-b[i]),s=ema(m,IP.mG);return m.map((v,i)=>v-s[i]);})();
+  const r={n,c,h,l,v,R,K,K5,K20,M,key,IP};C.set(d,r);return r;};
 /* 과매수·과매도 겹침 */
-const obosRuns=X=>{const {n,R,K}=X,o=[];let cur=null;for(let i=0;i<n;i++){const P=X.IP,t=R[i]!=null&&K[i]!=null?(R[i]<=P.rsiLo&&K[i]<=P.stLo?-1:R[i]>=P.rsiHi&&K[i]>=P.stHi?1:0):0;if(t&&(!cur||cur.t!==t)){cur={t,i0:i,i1:i};o.push(cur);}else if(t&&cur)cur.i1=i;else cur=null;}return o;};
+/* RSI + 스토캐스틱 슬로우 5,3,3 · 10,5,5 · 20,10,10 이 같은 봉에서 모두 과매도(또는 모두 과매수)일 때만 */
+const obosRuns=X=>{const {n,R,K,K5,K20}=X,o=[];let cur=null;for(let i=0;i<n;i++){const P=X.IP,ks=[K[i],K5[i],K20[i]],t=R[i]!=null&&ks.every(k=>k!=null)?(R[i]<=P.rsiLo&&ks.every(k=>k<=P.stLo)?-1:R[i]>=P.rsiHi&&ks.every(k=>k>=P.stHi)?1:0):0;if(t&&(!cur||cur.t!==t)){cur={t,i0:i,i1:i};o.push(cur);}else if(t&&cur)cur.i1=i;else cur=null;}return o;};
 /* 다이버전스 */
 const dvCalc=X=>{const {n,h,l,R,M}=X,KK=5,out=[];if(n<40)return out;
   const isL=i=>{for(let j=i-KK;j<=i+KK;j++)if(j!==i&&j>=0&&j<n&&l[j]<l[i])return false;return true;},isH=i=>{for(let j=i-KK;j<=i+KK;j++)if(j!==i&&j>=0&&j<n&&h[j]>h[i])return false;return true;};
@@ -5088,8 +5089,8 @@ function draw(id,d){if(!isDual(id)||!d||d.length<40)return;const s=st(id),cs=S.s
   try{ch.priceScale('right').applyOptions({mode:CV.log?1:0});}catch(e){}
   /* 1. 과매수·과매도 겹침 배경 */
   if(CV.obos){const runs=obosRuns(X),os=runs.filter(r=>r.t<0),ob=runs.filter(r=>r.t>0);
-   band(id,id,'os',d,os,'rgba(0,210,255,.20)',1);band(id,id,'ob',d,ob,'rgba(255,40,80,.15)',1);
-   ['rsi','stoch','macd','st2','st3','adx'].forEach(k=>{if(S.charts[pre+k]){band(id,pre+k,'os',d,os,'rgba(0,210,255,.20)',0);band(id,pre+k,'ob',d,ob,'rgba(255,40,80,.15)',0);}});}
+   band(id,id,'os',d,os,'rgba(230,255,0,.55)',1);band(id,id,'ob',d,ob,'rgba(230,255,0,.55)',1);  /* 형광 노랑 */
+   ['rsi','stoch','macd','st2','st3','adx'].forEach(k=>{if(S.charts[pre+k]){band(id,pre+k,'os',d,os,'rgba(230,255,0,.40)',0);band(id,pre+k,'ob',d,ob,'rgba(230,255,0,.40)',0);}});}
   /* 2. 다이버전스 */
   const dvAt={};if(CV.dv){const Z=dvCalc(X),lastU=Z.filter(z=>z.bull).slice(-3),lastD=Z.filter(z=>!z.bull).slice(-3);
    Z.forEach((z,j)=>{const col=z.bull?'#e0262f':'#2563eb',strong=z.mc,w=strong?2.4:1.6,stl=strong?0:2;
@@ -5145,7 +5146,7 @@ if(typeof dtWfDraw==='function'){const _wf=dtWfDraw;dtWfDraw=function(id,d){cons
 const redraw=()=>{['L','R'].forEach(sd=>{const d=S.candles&&S.candles['dual_'+sd];if(d)try{drawDualIndicators('c'+sd,d);draw('c'+sd,d);}catch(e){}});};
 window.dtCvRedraw=redraw;
 /* ---- 설정 창 ---- */
-const ITEMS=[['obos','과매수·과매도 겹침 배경 (RSI·스토캐스틱 10,5,5) — 과매도 형광 파랑 · 과매수 형광 빨강'],['dv','상승·하락 다이버전스 — ▲진입(빨강)·▼청산(파랑), RSI·MACD 칸에도 선'],['rbz','반등 가능 가격 (저점 지지 조건 5개 조합) — 노랑 선'],['bx','박스권 자동 표시 (회색) — 박상·박하'],['cf','겹침 구간 (큰 파동·작은 파동 피보 × 매물대) — 보라 겹2·겹3'],['hl','최고·최저 표시 (최근 250봉, 지금 가격과의 차이)'],['ichC','일목 구름대 (선행스팬 A·B 사이 색칠, 26봉 앞까지)'],['ich','일목 선들 (전환선 파랑 · 기준선 빨강 · 후행스팬 초록)'],['env','엔벨로프 20 (±6%)'],['dc','돈치안 채널 20'],['psar','파라볼릭 SAR'],['log','로그 가격축']];
+const ITEMS=[['obos','과매수·과매도 겹침 배경 — RSI와 스토캐스틱 5,3,3 · 10,5,5 · 20,10,10이 모두 과매도(또는 모두 과매수)인 봉만 형광 노랑'],['dv','상승·하락 다이버전스 — ▲진입(빨강)·▼청산(파랑), RSI·MACD 칸에도 선'],['rbz','반등 가능 가격 (저점 지지 조건 5개 조합) — 노랑 선'],['bx','박스권 자동 표시 (회색) — 박상·박하'],['cf','겹침 구간 (큰 파동·작은 파동 피보 × 매물대) — 보라 겹2·겹3'],['hl','최고·최저 표시 (최근 250봉, 지금 가격과의 차이)'],['ichC','일목 구름대 (선행스팬 A·B 사이 색칠, 26봉 앞까지)'],['ich','일목 선들 (전환선 파랑 · 기준선 빨강 · 후행스팬 초록)'],['env','엔벨로프 20 (±6%)'],['dc','돈치안 채널 20'],['psar','파라볼릭 SAR'],['log','로그 가격축']];
 const MAN={e5:'EMA 5',e20:'EMA 20',e50:'EMA 50',e120:'EMA 120',e200:'EMA 200',s10:'MA 10 (추가)',s60:'MA 60 (추가)'};
 const WS=[[1,'가늘게'],[1.5,'보통'],[2,'조금 굵게'],[2.5,'굵게'],[3.5,'아주 굵게']];
 function panel(){let p=document.getElementById('cv-pan');if(!p){p=document.createElement('div');p.id='cv-pan';p.setAttribute('role','dialog');p.setAttribute('aria-label','차트 지표 설정');document.body.appendChild(p);
@@ -5177,6 +5178,12 @@ setTimeout(redraw,1500);
 const CV=window.dtCvGet&&window.dtCvGet();if(!CV)return;
 const sv=()=>{try{localStorage.setItem('dt-cv',JSON.stringify(CV));}catch(e){}};
 CV.ex=Object.assign({bb:1,vwma:1,vwap:1,poc:1,fib:1,piv:1,ent:1,tf:1,yf:1},CV.ex||{});
+/* v15: 차트 최소화 (한 번만 적용) — 매물대·추세선·과매수과매도 배경만 남기고 나머지는 끔. ⚙ 설정에서 다시 켤 수 있음 */
+if(!CV.m15){Object.assign(CV,{rbz:0,dv:0,bx:0,cf:0,hl:0,ich:0,ichC:0,env:0,dc:0,psar:0,obos:1});
+  ['e5','e20','e120','s10','s60'].forEach(k=>{if(CV.ma&&CV.ma[k])CV.ma[k].on=0;});['e50','e200'].forEach(k=>{if(CV.ma&&CV.ma[k])CV.ma[k].w=1;});
+  Object.assign(CV.ex,{bb:0,vwma:0,vwap:0,fib:0,piv:0,ent:0,tf:0,yf:0,poc:1});
+  try{localStorage.setItem('dt-eb-mk','0');localStorage.setItem('dt-wf','0');localStorage.setItem('dt-tr','1');}catch(e){}
+  CV.m15=1;}
 CV.pn=Object.assign({rsi:1,stoch:1,macd:1,adx:1,st2:1,st3:1},CV.pn||{});CV.pnV=Object.assign({rsi:1,stoch:1,macd:0,adx:0,st2:0,st3:0},CV.pnV||{});
 const isV=()=>document.body.dataset.lay==='v',PN=()=>CV.pn;
 if(CV.hr==null)CV.hr=.6;if(CV.dvEb==null)CV.dvEb=1;sv();
