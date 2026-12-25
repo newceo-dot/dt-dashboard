@@ -1,0 +1,45 @@
+name: stock-strategy
+# 장 마감 뒤 전략 탭의 지난 봉과 종가 신호를 갱신해 stock-strategy 가지에 올린다. 예약이 빠질 때가 있어 여러 번 잡아 두고, 이미 최신이면 바로 끝난다.
+on:
+  schedule:
+    - cron: '12 7 * * 1-5'
+    - cron: '47 7 * * 1-5'
+    - cron: '23 8 * * 1-5'
+    - cron: '37 9 * * 1-5'
+    - cron: '7 12 * * 1-5'
+    - cron: '41 15 * * 1-5'
+    - cron: '17 21 * * 0-4'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stock-strategy.yml', 'stock/live/build_strategy.js', 'stock/strategy-core.js']
+permissions:
+  contents: write
+concurrency:
+  group: stock-strategy
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            stock/data.json
+            stock/strategy-core.js
+            stock/live
+          sparse-checkout-cone-mode: false
+      - name: 지난 봉과 종가 신호 만들기
+        run: |
+          curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/state.json" -o /tmp/prev.json
+          node stock/live/build_strategy.js /tmp/prev.json /tmp/state.json
+      - name: stock-strategy 가지에 올리기
+        run: |
+          [ -f /tmp/state.json ] || exit 0
+          cd /tmp && rm -rf pub && mkdir pub && cd pub
+          git init -q -b stock-strategy
+          cp /tmp/state.json .
+          git config user.name "stock-live-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state.json && git commit -q -m "strategy $(date -u +%F)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" stock-strategy
