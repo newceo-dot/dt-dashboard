@@ -976,8 +976,8 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
      <select id="cvType" aria-label="차트 형태"><option value="candle">캔들</option><option value="hollow">속 빈 캔들</option><option value="ha">하이킨아시</option><option value="bar">바 (OHLC)</option><option value="line">라인</option><option value="area">영역</option></select>
      <button type="button" class="cv-btn" id="cvInd" aria-expanded="false">지표</button>
      <button type="button" class="cv-btn" id="cvWf" aria-pressed="true" title="파동 피보나치 (보라 지그재그 = 파동, 숫자 = 앞 파동 대비 되돌림 비율, ★ = 피보 비율 근처)">파동</button>
-     <button type="button" class="cv-btn" id="cvBfdn" aria-pressed="true" title="최근 큰 하락 파동의 피보나치 (파랑, 반등할 때 저항 후보)">하락 피보</button>
-     <button type="button" class="cv-btn" id="cvBfup" aria-pressed="true" title="최근 큰 상승 파동의 피보나치 (빨강, 눌릴 때 지지 후보)">상승 피보</button>
+     <button type="button" class="cv-btn" id="cvBfdn" aria-pressed="true" title="지금이 하락 파동일 때 1~5파와 피보나치 (파랑)">하락 피보</button>
+     <button type="button" class="cv-btn" id="cvBfup" aria-pressed="true" title="지금이 상승 파동일 때 1~5파와 피보나치 (빨강)">상승 피보</button>
      <button type="button" class="cv-btn" id="cvEb" aria-pressed="true" title="진입 근거 표시 (빨강 ▲ 롱 근거 · 파랑 ▼ 경고 · 노란 점선 매물대 · 빨강/파랑 띠 = 근거 2종 이상 겹치는 대기 자리)">근거</button>
      <button type="button" class="cv-btn" id="cvCf" aria-pressed="true" title="겹침 구간: 큰 파동(최근 250봉 고저)·작은 파동(최근 60봉 고저)의 피보나치 선과 매물대(최근 120봉 거래량이 몰린 가격대)가 겹치는 곳. 보라 띠 = 3가지 겹침, 연보라 점선 = 2가지 겹침. 오른쪽 회색 막대 = 매물대">겹침</button>
      <button type="button" class="cv-btn" id="cvBx" aria-pressed="true" title="박스권·추세선 자동 작도: 연한 회색 상자 = 최근 고점·저점이 비슷한 높이에서 반복된 박스권, 초록 선 = 최근 두 저점을 이은 지지 추세선, 분홍 선 = 최근 두 고점을 이은 저항 추세선 (점선 = 앞으로 연장)">박스·추세</button>
@@ -994,7 +994,7 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
       <div class="cv-sel" id="cvSel" hidden></div><div class="cv-msg" id="cvMsg">불러오는 중…</div></div>
     </div>
     <div class="cv-fbp" id="cvFibP" hidden></div>
-    <section class="cv-bf" id="cvBf" aria-label="큰 파동 피보나치 가격" hidden></section>
+    <section class="cv-bf" id="cvBf" aria-label="지금 파동과 피보나치 가격" hidden></section>
     <div class="cv-ft" id="cvFt"></div>
     <div class="cv-lgd" id="cvLgd" hidden></div>
     <section class="cv-co cv-an" id="cvAn" aria-label="기업분석 요점" hidden></section>
@@ -2813,7 +2813,11 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const F=[...FAV].filter(c=>/^[0-9]{6}$/.test(c));if(F.some(c=>!byC(c)))try{await loadUni();}catch(e){}
   for(const c of F){const u=byC(c);if(u&&u.n)names[c]=u.n;try{const J=await loadD(c),d=J&&J.d;const Z=d?ebZones(d):null;if(Z&&Z.L)eb[c]=Z.L.map(z=>({p:Math.round(z.p),k:z.cats.length,t:z.cats.join('·')}));}catch(e){}}
   return {rbs,eb,names,fav:F};};
- const loadD=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
+ /* 차트 파일이 멈춘 날 뒤의 일봉을 장 마감 뒤 자동 갱신되는 bars.json으로 채운다. 같은 날 종가가 맞을 때만 붙인다 */
+ let brP=null;const loadBars=()=>brP||(brP=fetch('https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-strategy/bars.json',{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():{}).then(j=>j.d||{}).catch(()=>{setTimeout(()=>{brP=null;},60000);return {};}));
+ const loadD=async c=>{if(cache[c])return cache[c];const [J,R]=await Promise.all([loadD0(c),loadBars()]),a=R[c],d=J&&J.d;
+  if(a&&d&&d.length&&!J.br){const L=d[d.length-1],o=a.find(z=>z[0]===L[0]);if(o&&Math.abs(o[4]/L[4]-1)<=.006){a.forEach(z=>{if(z[0]>L[0])d.push(z.slice());});J.br=1;}}return J;};
+ const loadD0=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
  const loadM=async c=>{if(mcache[c])return mcache[c];const x0=byC(c);if(x0&&x0.u&&kwMinOk(x0)){try{const d=await window.cvKiwoomMin(c);if(d&&d.a&&d.a.length){const M={c,a:[],b:[],f:[],h:[]};applyMin(M,d);return mcache[c]=M;}}catch(e){}if(x0.u)throw new Error('kiwoom');}const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);{const M=await r.json();if(pendMin[c]){try{applyMin(M,pendMin[c]);}catch(e){}delete pendMin[c];}return mcache[c]=M;}};
  let token=0;
  const setBars=()=>{B=build();calc();resetView();tbState();showMsg(B.length?'':'이 주기의 데이터가 없다.');fit();draw();fibPanel();selBar();if(window.cvChkRun)window.cvChkRun();};
@@ -3052,12 +3056,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    ctx.stroke();ctx.font='9px system-ui,sans-serif';ctx.textAlign='center';
    for(let k=2;k<P.length;k++){const [i,p,t]=P[k];if(i<i0||i>i1)continue;const recent=k>=P.length-3;const a=Math.abs(p-P[k-1][1]),b=Math.abs(P[k-1][1]-P[k-2][1]);if(!b)continue;const r=a/b;let nf=null;WFN.forEach(f=>{if(Math.abs(r-f)<=.04&&(nf==null||Math.abs(r-f)<Math.abs(r-nf)))nf=f;});
     if(nf==null||!recent)continue;const x=Math.min(Math.max(xOfI(i),24),G.pw-24),y=yOfP(p)+(t>0?-30:40);ctx.fillStyle='rgba(71,85,105,.6)';ctx.fillText((nf!=null?'★':'')+r.toFixed(3).replace(/^0/,''),x,y);}
-   let A=P[P.length-3],Bq=P[P.length-2];for(let k=P.length-2;k>=1;k--){if(Math.abs(P[k][1]-P[k-1][1])>=(hi-lo)*.3){A=P[k-1];Bq=P[k];break;}}
-   const xs=Math.max(0,xOfI(Bq[0]));
-   if(xs<G.pw){ctx.textAlign='left';ctx.font='9px system-ui,sans-serif';let ly=-99;
-    [0,.382,.5,.618,.786,1].forEach(f=>{const v=Bq[1]-(Bq[1]-A[1])*f;if(v<lo||v>hi)return;const y=Math.round(yOfP(v))+.5,key=f===.618||f===.786;
-     ctx.strokeStyle=key?'rgba(209,138,0,.45)':'rgba(109,40,217,.2)';ctx.setLineDash(key?[]:[3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xs,y);ctx.lineTo(G.pw,y);ctx.stroke();ctx.setLineDash([]);
-     if(f===0||f===1||Math.abs(y-ly)<12)return;ly=y;ctx.fillStyle=key?'rgba(71,85,105,.6)':'rgba(71,85,105,.45)';ctx.fillText(String(f).replace(/^0/,''),Math.max(xs,0)+4,y-3);});}}
+  }
   ctx.restore();ctx.textAlign='left';};
  /* 겹치는 가격대: 크게 */
  /* ---------- 가격축 약자 태그 + 차트 아래 목록 ---------- */
@@ -3127,39 +3126,64 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    mkAdd(z.p,'겹'+z.k,'#7c3aed',`겹침 ${z.k}중`,z.t);});
   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';};
  window.cvCfDraw=cfDraw;
- /* ---------- 큰 파동 피보나치: 최근 250봉의 마지막 큰 하락·큰 상승을 따로 ---------- */
- const bfCalc=B=>{const n=B.length,s=Math.max(0,n-250);if(n<20)return null;let H=-Infinity,L=Infinity;for(let i=s;i<n;i++){H=Math.max(H,B[i][2]);L=Math.min(L,B[i][3]);}if(!(L>0&&H>L))return null;
-  const zig=q=>{const th=Math.pow(H/L,q),P=[];let d=0,hi=s,lo=s;for(let i=s+1;i<n;i++){const h=B[i][2],l=B[i][3];
-    if(d===0){if(h>B[hi][2])hi=i;if(l<B[lo][3])lo=i;if(hi>lo&&B[hi][2]/B[lo][3]>=th){P.push([lo,B[lo][3],-1]);d=1;}else if(lo>hi&&B[hi][2]/B[lo][3]>=th){P.push([hi,B[hi][2],1]);d=-1;}}
-    else if(d>0){if(h>=B[hi][2])hi=i;else if(B[hi][2]/l>=th){P.push([hi,B[hi][2],1]);d=-1;lo=i;}}
-    else{if(l<=B[lo][3])lo=i;else if(h/B[lo][3]>=th){P.push([lo,B[lo][3],-1]);d=1;hi=i;}}}
-   if(d>0)P.push([hi,B[hi][2],1]);else if(d<0)P.push([lo,B[lo][3],-1]);return P;};
-  let o={};for(const q of [.382,.25,.15]){const P=zig(q);o={};for(let k=P.length-1;k>0;k--){const a=P[k-1],b=P[k],key=b[2]<0?'dn':'up';if(!o[key])o[key]={i1:a[0],p1:a[1],i2:b[0],p2:b[1],live:k===P.length-1};}if(o.dn&&o.up)break;}
-  return o;};
- window.cvBfCalc=bfCalc;
- const BFL=[.236,.382,.5,.618,.786,1.272,1.618],BFC={dn:'29,78,216',up:'220,38,38'},BFN={dn:'하락',up:'상승'};
- const bfPx=(w,f)=>f<1?w.p2+(w.p1-w.p2)*f:w.p1+(w.p2-w.p1)*f;
+ /* ---------- 파동 세기: 시작점부터 1~5파를 세고, 끝난 파동은 버리고 반대 방향 1파부터 다시 센다 ----------
+    봉 = [날짜,시,고,저,종,량]. 결과 w: {d:1 상승|-1 하락, pt:[시작,1파끝,2파끝,…], m:끝난 추진파 수(1→1파, 2→3파, 3→5파), T:조정 끝 후보, cor:조정 중, lv:[가격선], past:[정리한 파동]} */
+ const wvCalc=B=>{const n=B.length,s=Math.max(0,n-250);if(n<30)return null;
+  let r=0;const q=Math.min(100,n-1);for(let i=n-q;i<n;i++)r+=(B[i][2]-B[i][3])/(B[i][4]||1);const t0=Math.log(1+Math.min(.2,Math.max(.015,r/q*3)));
+  let iH=s,iL=s;for(let i=s;i<n;i++){if(B[i][2]>=B[iH][2])iH=i;if(B[i][3]<=B[iL][3])iL=i;}if(!(B[iL][3]>0)||iH===iL)return null;
+  const ln=Math.log,X=(i,d)=>d>0?B[i][2]:B[i][3];
+  const seg=(o,d,first)=>{const p0=X(o,-d);let e=o;for(let i=o+1;i<n;i++)if(e===o||(X(i,d)-X(e,d))*d>=0)e=i;if(e===o)return null;
+   /* 시작점과 끝점 사이의 되돌림들 */
+   const C=[];let x=o+1,y=-1;for(let i=o+2;i<=e;i++){if((X(i,d)-X(x,d))*d>=0){if(y>x){const z=Math.abs(ln(X(y,-d)/X(x,d)));C.push({x,y,z});}x=i;y=-1;}else if(y<0||(X(i,-d)-X(y,-d))*d<0)y=i;}
+   const len=(a,b)=>Math.abs(ln(b/a)),K=C.filter(c=>c.z>=t0&&c.z>=.2*len(p0,X(c.x,d))).sort((a,b)=>b.z-a.z).slice(0,8);
+   let best=null;for(let a=0;a<K.length;a++)for(let b=a+1;b<K.length;b++){const [u,v]=K[a].x<K[b].x?[K[a],K[b]]:[K[b],K[a]],e1=X(u.x,d),c1=X(u.y,-d),e2=X(v.x,d),c2=X(v.y,-d),e3=X(e,d);
+     if((c2-e1)*d<=0)continue;const w1=len(p0,e1),w3=len(c1,e2),w5=len(c2,e3);if(w3<w1&&w3<w5)continue;if(!best||u.z+v.z>best.z)best={z:u.z+v.z,c:[u,v]};}
+   const cs=best?best.c:K.slice(0,1),pt=[[o,p0]];cs.forEach(c=>pt.push([c.x,X(c.x,d)],[c.y,X(c.y,-d)]));pt.push([e,X(e,d)]);const m=cs.length+1;
+   /* 끝점 뒤의 반대 움직임 */
+   let T=-1,far=null;for(let i=e+1;i<n;i++){if(T<0||(X(i,-d)-X(T,-d))*d<0)T=i;if(far==null||(B[i][4]-far)*d<0)far=B[i][4];}
+   const pe=X(e,d),back=far==null?0:(pe-far)/(pe-p0);let why='';
+   /* 5파 뒤: 5파 안의 어떤 되돌림보다 큰 반대 움직임이 나오면 반대 1파로 본다 */
+   const bk=T<0?0:len(pe,X(T,-d)),in5=m===3?Math.max(t0,...C.filter(c=>c.x>pt[4][0]).map(c=>c.z)):0;
+   if(m===3&&bk>in5)why=`5파 뒤 ${d>0?'하락':'상승'} 1파`;
+   else if(m===2&&far!=null&&(far-pt[1][1])*d<0)why=`4파가 1파 ${d>0?'고점':'저점'}과 겹침`;
+   else if(m===1&&first&&back>=.786)why='1파의 78.6% 되돌림';
+   return {d,pt,m,e,T:T<0?null:[T,X(T,-d)],cor:T>=0&&len(pe,X(T,-d))>=t0,why};};
+  let o=iH<iL?iH:iL,d=iH<iL?-1:1,w=null;const past=[];for(let k=0;k<20;k++){const z=seg(o,d,k===0);if(!z)break;w=z;if(!z.why)break;const nx=seg(z.e,-d);if(!nx)break;past.push({d:z.d,a:z.pt[0],b:z.pt[z.pt.length-1],m:z.m,why:z.why});o=z.e;d=-d;}
+  if(!w)return null;w.past=past;
+  const P=w.pt,L=[],dd=w.d,E=P[P.length-1],l1=Math.abs(P[1][1]-P[0][1]),re=(a,b,F,nm)=>F.forEach(f=>L.push({g:'re',f,p:b+(a-b)*f,t:nm+' '+f})),ex=(b,F,nm)=>F.forEach(f=>L.push({g:'ex',f,p:b+dd*l1*f,t:nm+' '+f}));
+  if(w.m===1){re(P[0][1],P[1][1],[.382,.5,.618,.786],'2파');if(w.cor)ex(w.T[1],[1,1.618,2.618],'3파');}
+  else if(w.m===2){if(w.cor){re(P[2][1],P[3][1],[.236,.382,.5],'4파');ex(w.T[1],[.618,1,1.618],'5파');}else ex(P[2][1],[1,1.618,2.618],'3파');}
+  else{if(w.cor)re(P[0][1],E[1],[.236,.382,.5,.618],'되돌림');else ex(P[4][1],[.618,1,1.618],'5파');}
+  w.lv=L.filter(z=>z.p>0);
+  w.now=w.cor?(w.m===3?0:w.m*2):w.m*2-1;/* 지금 몇 파인가 (0 = 5파 뒤 조정) */
+  return w;};
+ window.cvWvCalc=wvCalc;
+ const BFC={dn:'29,78,216',up:'220,38,38'},BFN={dn:'하락',up:'상승'};
  let bfC={},bfSig='';
- const bfGet=()=>{const n=B.length,z=n?B[n-1]:[],k=n+'|'+z[2]+'|'+z[3];if(bfC.B!==B||bfC.k!==k)bfC={B,k,R:bfCalc(B)};return bfC.R;};
+ const bfGet=()=>{const n=B.length,z=n?B[n-1]:[],k=n+'|'+z[2]+'|'+z[3]+'|'+z[4];if(bfC.B!==B||bfC.k!==k)bfC={B,k,R:wvCalc(B)};return bfC.R;};
  const bfOn=k=>CV['bf'+k]!==0;
- const bfDraw=()=>{const el=$('cvBf'),R=B.length?bfGet():null;if(!R){if(el)el.hidden=true;bfSig='';return;}
-  const pw=G.pw,mh=G.mt+G.mh,yR=[],TG=[];ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();
-  ['dn','up'].forEach(k=>{const w=R[k];if(!w||!bfOn(k))return;const c=BFC[k],x1=xOfI(w.i1),x2=xOfI(w.i2),y1=yOfP(w.p1),y2=yOfP(w.p2),xs=Math.max(0,x1);
-   const ya=yOfP(bfPx(w,.5)),yb=yOfP(bfPx(w,.618));ctx.fillStyle=`rgba(${c},.10)`;ctx.fillRect(xs,Math.min(ya,yb),pw-xs,Math.abs(yb-ya));
-   ctx.strokeStyle=`rgba(${c},.5)`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.fillStyle=`rgba(${c},.6)`;[[x1,y1],[x2,y2]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();});
-   BFL.forEach(f=>{const p=bfPx(w,f);if(!(p>0))return;const y=yOfP(p);if(y<0||y>mh)return;const key=f===.382||f===.5||f===.618;ctx.strokeStyle=`rgba(${c},${key?.45:.28})`;ctx.lineWidth=1;ctx.setLineDash(f>1?[2,4]:key?[]:[6,4]);ctx.beginPath();ctx.moveTo(xs,Math.round(y)+.5);ctx.lineTo(pw,Math.round(y)+.5);ctx.stroke();ctx.setLineDash([]);
-    yR.push([k,y,`${BFN[k]} ${f}`,c]);});
-   const t=`큰 ${BFN[k]} ${((w.p2/w.p1-1)*100).toFixed(0).replace('-','−').replace(/^(\d)/,'+$1')}%`;const tw=lbW(t,1),mx=Math.max(2,Math.min(pw-tw-50,(Math.max(x1,0)+Math.min(x2,pw))/2-tw/2)),my=x2===x1?(y1+y2)/2:y1+(y2-y1)*((mx+tw/2-x1)/(x2-x1));if(x2>0)TG.push([mx,my,tw,t,c]);});
-  ctx.textAlign='left';ctx.textBaseline='middle';TG.forEach(([mx,my,tw,t,c])=>lbDraw(t,mx,Math.max(48,my),`rgb(${c})`,1));
-  /* 글자: 하락은 왼쪽, 상승은 오른쪽 */
-  ctx.font='bold 10.5px system-ui,sans-serif';ctx.textBaseline='middle';['dn','up'].forEach(k=>{let ly=-1e9;yR.filter(z=>z[0]===k).sort((a,b)=>a[1]-b[1]).forEach(([,y,t,c])=>{if(y-ly<14)return;ly=y;const tw=lbW(t,0);lbDraw(t,k==='dn'?3:pw-tw-48,y,`rgb(${c})`,0);});});
-  ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';
-  if(!el)return;const last=B[B.length-1][4],KS=['dn','up'].filter(bfOn);
-  const h=KS.map(k=>{const w=R[k];if(!w)return `<section class="bf-${k}"><h4>큰 ${BFN[k]} 파동</h4><p>이 주기에는 뚜렷한 큰 ${BFN[k]}이 없어요.</p></section>`;
-   const L=BFL.map(f=>[f,bfPx(w,f)]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]);let near=0;L.forEach((z,i)=>{if(Math.abs(z[1]-last)<Math.abs(L[near][1]-last))near=i;});
-   return `<section class="bf-${k}"><h4>큰 ${BFN[k]} 파동 <small>${k==='up'?'+':''}${((w.p2/w.p1-1)*100).toFixed(1)}%${w.live?' · 진행 중':''}</small></h4><p>${tl(B[w.i1][0],true)} ${k==='dn'?'고점':'저점'} ${pf(w.p1)}<br>→ ${tl(B[w.i2][0],true)} ${k==='dn'?'저점':'고점'} ${pf(w.p2)}<br><b>${k==='dn'?'반등할 때 저항 후보':'눌릴 때 지지 후보'}</b></p><table>${L.map(([f,p],i)=>`<tr class="${i===near?'nr':''}${f<1&&(k==='up'?p>last:p<last)?' ps':''}"><th>${f}${f>1?(k==='up'?' ↗':' ↘'):''}</th><td>${pf(p)}</td><td>${p>=last?'+':''}${((p/last-1)*100).toFixed(1)}%</td></tr>`).join('')}</table></section>`;}).join('');
-  const html=h?`<h3>큰 파동 피보나치 <small>${TFS[CV.tf][0]}봉 · 최근 ${Math.min(250,B.length)}봉 · 현재가 ${pf(last)}</small></h3><div>${h}</div><p class="ft">되돌림은 파동 끝점이 0, 시작점이 1이에요. 1.272·1.618은 같은 방향으로 더 갈 때의 가격이에요. 흐린 줄은 현재가가 이미 지나친 선이라 지지·저항이 반대로 바뀔 수 있어요. 노란 줄은 현재가에서 가장 가까운 선이에요. 참고용이며 매매 권유가 아니에요.</p>`:'';
-  if(html!==bfSig){bfSig=html;el.innerHTML=html;}el.hidden=!html;};
+ const wvNow=w=>w.now?`${BFN[w.d>0?'up':'dn']} ${w.now}파 ${w.now%2?'진행 중':'조정 중'}`:`${BFN[w.d>0?'up':'dn']} 5파 뒤 조정`;
+ const bfDraw=()=>{const el=$('cvBf'),w=B.length?bfGet():null;if(!w||(!bfOn('dn')&&!bfOn('up'))){if(el)el.hidden=true;bfSig='';return;}
+  const pw=G.pw,mh=G.mt+G.mh,k=w.d>0?'up':'dn',c=BFC[k],last=B[B.length-1][4],P=w.pt,E=P[P.length-1],done=z=>z.g==='ex'&&(E[1]-z.p)*w.d>=0;
+  if(bfOn(k)){ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();
+   const xs=Math.max(0,xOfI(P[Math.max(0,P.length-2)][0])),H=w.lv.filter(z=>z.g==='re'&&(z.f===.5||z.f===.618));
+   if(H.length===2){const ya=yOfP(H[0].p),yb=yOfP(H[1].p);ctx.fillStyle=`rgba(${c},.10)`;ctx.fillRect(xs,Math.min(ya,yb),pw-xs,Math.abs(yb-ya));}
+   ctx.strokeStyle=`rgba(${c},.5)`;ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();P.forEach(([i,p],j)=>j?ctx.lineTo(xOfI(i),yOfP(p)):ctx.moveTo(xOfI(i),yOfP(p)));ctx.stroke();
+   if(w.cor){ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(xOfI(E[0]),yOfP(E[1]));ctx.lineTo(xOfI(w.T[0]),yOfP(w.T[1]));ctx.stroke();ctx.setLineDash([]);}
+   ctx.fillStyle=`rgba(${c},.6)`;P.forEach(([i,p])=>{ctx.beginPath();ctx.arc(xOfI(i),yOfP(p),3.5,0,7);ctx.fill();});
+   /* 파동 번호: 끝점 바깥쪽에 */
+   const num=(i,p,j)=>{const x=xOfI(i),t=j+'파',tw=lbW(t,1);if(x<0||x>pw)return;const out=(j%2?1:-1)*w.d;lbDraw(t,Math.max(2,Math.min(pw-tw-2,x-tw/2)),Math.max(48,Math.min(mh-8,yOfP(p)-out*13)),`rgb(${c})`,1);};
+   P.forEach(([i,p],j)=>{if(j)num(i,p,j);});if(w.cor&&w.now)num(w.T[0],w.T[1],w.now);
+   /* 가격선: 이미 지나간 목표는 그리지 않는다. 되돌림은 왼쪽, 목표는 오른쪽 */
+   let ly={re:[],ex:[]};w.lv.forEach(z=>{if(done(z))return;const y=yOfP(z.p);if(y<0||y>mh)return;const key=z.g==='ex'||z.f===.5||z.f===.618;ctx.strokeStyle=`rgba(${c},${key?.45:.28})`;ctx.lineWidth=1;ctx.setLineDash(z.g==='ex'?[2,4]:key?[]:[6,4]);ctx.beginPath();ctx.moveTo(xs,Math.round(y)+.5);ctx.lineTo(pw,Math.round(y)+.5);ctx.stroke();ctx.setLineDash([]);
+    if(ly[z.g].some(v=>Math.abs(v-y)<14))return;ly[z.g].push(y);const t=z.g==='ex'?z.t.replace('파 ','파 목표 '):z.t.replace('파 ','파 되돌림 '),tw=lbW(t,0);lbDraw(t,z.g==='re'?3:pw-tw-48,y,`rgb(${c})`,0);});
+   ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui,sans-serif';}
+  if(!el)return;const D=i=>tl(B[i][0],true).replace(/^20(?=\d\d\.)/,''),pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%',nmP=j=>j?j+'파 끝':'시작';
+  const rows=P.map(([i,p],j)=>`<tr><th>${nmP(j)}${j===P.length-1&&!w.cor?' (진행 중)':''}</th><td>${pf(p)}</td><td>${D(i)}</td></tr>`).join('')+(w.cor?`<tr><th>${w.now?w.now+'파 끝 후보':'조정 끝 후보'}</th><td>${pf(w.T[1])}</td><td>${D(w.T[0])}</td></tr>`:'');
+  const lv=[...w.lv].sort((a,b)=>b.p-a.p),dt=Math.min(...lv.map(z=>Math.abs(z.p-last))),q=w.past[w.past.length-1];
+  const tb=g=>{const L=lv.filter(z=>z.g===g);return L.length?`<p><b>${g==='re'?(w.now?`${w.now%2?w.now+1:w.now}파가 멈출 수 있는 자리`:'조정이 멈출 수 있는 자리'):`${w.cor?w.now+1:w.now}파 목표 후보`}</b></p><table>${L.map(z=>`<tr class="${Math.abs(z.p-last)===dt?'nr':''}${done(z)||(g==='re'&&w.cor&&(z.p-w.T[1])*w.d>=0)?' ps':''}"><th>${z.f}</th><td>${pf(z.p)}</td><td>${pc((z.p/last-1)*100)}</td></tr>`).join('')}</table>`:'';};
+  const html=`<h3>지금 파동: ${wvNow(w)} <small>${TFS[CV.tf][0]}봉 · 최근 ${Math.min(250,B.length)}봉 · 현재가 ${pf(last)}</small></h3><div><section class="bf-${k}"><h4>${BFN[k]} 파동 순서</h4><table>${rows}</table>${q?`<p>정리한 파동: ${q.d>0?'상승':'하락'} ${pf(q.a[1])} → ${pf(q.b[1])}<br>끝난 근거: ${q.why}</p>`:''}</section><section class="bf-${k}"><h4>피보나치 가격</h4>${tb('re')}${tb('ex')}</section></div><p class="ft">${pf(P[0][1])} ${w.d>0?'아래로 내려가면':'위로 올라가면'} 이 파동은 무효라서 다시 세요. 되돌림은 바로 앞 파동을, 목표는 1파 길이를 기준으로 했어요. 흐린 줄은 이미 지나간 가격, 노란 줄은 현재가에서 가장 가까운 가격이에요. 파동 번호는 자동으로 센 추정이라 새 봉이 나오면 바뀔 수 있어요. 참고용이며 매매 권유가 아니에요.</p>`;
+  if(html!==bfSig){bfSig=html;el.innerHTML=html;}el.hidden=false;};
  ['dn','up'].forEach(k=>{const b=$('cvBf'+k);b.setAttribute('aria-pressed',bfOn(k));b.addEventListener('click',()=>{CV['bf'+k]=bfOn(k)?0:1;cvSave();b.setAttribute('aria-pressed',bfOn(k));draw();});});
  /* ---------- 박스권 · 추세선 자동 작도 (지그재그 파동의 고점·저점 사용) ---------- */
  let bxC={B:null};
