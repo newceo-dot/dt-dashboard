@@ -5200,7 +5200,7 @@ setTimeout(redraw,1500);
 const CV=window.dtCvGet&&window.dtCvGet();if(!CV)return;
 const sv=()=>{try{localStorage.setItem('dt-cv',JSON.stringify(CV));}catch(e){}};
 CV.ex=Object.assign({bb:1,vwma:1,vwap:1,poc:1,fib:1,piv:1,ent:1,tf:1,yf:1},CV.ex||{});
-CV.pn=Object.assign({rsi:1,stoch:1,macd:1,adx:1,st2:1,st3:1},CV.pn||{});CV.pnV=Object.assign({rsi:1,stoch:1,macd:0,adx:0,st2:0,st3:0},CV.pnV||{});
+CV.pn=Object.assign({rsi:1,stoch:1,macd:1,adx:0,st2:0,st3:0},CV.pn||{});CV.pnV=Object.assign({rsi:1,stoch:1,macd:1,adx:0,st2:0,st3:0},CV.pnV||{});/* 저장된 설정도 한 번만 RSI·스토캐스틱 10·MACD로 정리 (이후 ⚙에서 바꾸면 그대로 유지) */if(!localStorage.getItem('dt-pn3')){[CV.pn,CV.pnV].forEach(o=>Object.assign(o,{rsi:1,stoch:1,macd:1,adx:0,st2:0,st3:0}));try{localStorage.setItem('dt-pn3','1');}catch(e){}sv();}
 const isV=()=>document.body.dataset.lay==='v',PN=()=>CV.pn;
 if(CV.hr==null)CV.hr=.6;if(CV.dvEb==null)CV.dvEb=1;sv();
 /* 1) 기존 선 묶음 켜고 끄기: 그린 뒤 꺼져 있으면 바로 지움 */
