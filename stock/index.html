@@ -581,6 +581,14 @@ body.cvfs .bnav,body.cvfs .bg-top{visibility:hidden}
 .nw .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .nw .src a{font-size:12px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
 .nw .src a:hover{border-color:var(--acc);color:var(--acc)}
+.nw-t{display:flex;align-items:center;gap:8px}.nw-t time{font-size:12.5px;color:var(--mut)}
+.nw ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:15px;line-height:1.55;color:#374151}
+.nw-r{display:grid;gap:6px;margin-top:4px}.nw-r>b{font-size:13px;color:var(--mut)}
+.nw-r button{font:inherit;text-align:left;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:10px 12px;min-height:44px;cursor:pointer;display:grid;gap:3px;min-width:0}
+.nw-r button:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.nw-r .r1{display:flex;align-items:center;gap:7px;min-width:0}.nw-r strong{font-size:15px}.nw-r small{font-size:13px;color:var(--mut);line-height:1.45}
+.nw-r i{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:#e5e7eb;color:#4b5563;flex:none}.nw-r i.g{background:#fde8e8;color:#c81e1e}.nw-r i.b{background:#e1effe;color:#1a56db}
+.nw-r [data-nwp]{margin-left:auto}.nw-r em{font-style:normal;font-weight:800;font-size:14px}.nw-r em.up{color:#c81e1e}.nw-r em.dn{color:#1a56db}
 .nw-l{display:flex;flex-wrap:wrap;gap:8px}
 .nw-l a{font-size:13.5px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center}
 .nw-l a:hover{border-color:var(--acc)}
@@ -976,9 +984,10 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
  <div class="info-link" style="display:none;justify-content:center;margin-top:14px"><button type="button" onclick="goTab('info')" class="pick-more-b">점수 매기는 법 · 계좌별 안내 보기</button></div>
  </div>
  <div class="pn" data-p="news" role="tabpanel" hidden>
-  <h2>주요 뉴스 <span class="mut">12/18(금) 오후 기준 · 여러 보도를 요약한 스냅샷 · 갱신은 채팅에서 요청</span></h2>
+  <h2>주요 뉴스 <span class="mut"><span id="nwAt"></span> · 자동으로 바뀌지 않아요</span></h2>
   <div class="nw-f chips scroll" id="nwF" role="group" aria-label="뉴스 분류"></div>
   <div class="nw" id="nw"></div>
+  <p class="sub" style="margin:10px 0 18px">관련 종목을 누르면 차트가 열려요. 호재·악재는 뉴스 내용만 보고 나눈 것이고, 주가가 그렇게 움직인다는 뜻은 아니에요. 등락률은 가장 최근 거래일 기준(대체거래소 가격 포함)이에요. 소문이나 이름만 엮인 테마주는 넣지 않았어요.</p>
   <h2>실시간 뉴스 바로가기</h2>
   <div class="nw-l"><a href="https://finance.naver.com/news/mainnews.naver" target="_blank" rel="noopener">네이버 증권 주요뉴스 ↗</a><a href="https://finance.yahoo.com/topic/stock-market-news/" target="_blank" rel="noopener">야후 파이낸스 ↗</a><a href="https://www.cnbc.com/markets/" target="_blank" rel="noopener">CNBC 마켓 ↗</a><a href="https://www.coindesk.com/markets" target="_blank" rel="noopener">코인데스크 ↗</a><a href="https://www.tradingview.com/news/" target="_blank" rel="noopener">트레이딩뷰 뉴스 ↗</a></div>
   <p class="sub" style="margin-top:10px">요약은 보도를 바탕으로 다시 쓴 것이고 원문과 다를 수 있다. 출처마다 숫자가 엇갈린 항목(환율 등)은 넣지 않았다. 투자 판단 전에 원문을 확인할 것.</p>
@@ -2182,10 +2191,15 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
 
 
  /* 뉴스 */
- {const N=[{"t": "국내", "h": "코스피 5,150 약보합 마감…장중 5,236까지 올랐다가 외국인 매도에 상승분 반납", "b": "12/18 코스피는 0.06% 내린 5,150.48. 오전엔 +1.6%까지 올랐지만 외국인이 9,135억 원어치를 팔면서 밀렸고, 기관(7,524억)·개인이 받았다. 코스닥은 0.47% 오른 746.92.", "src": [["아주경제", "https://www.ajunews.com/view/20261218153832275"], ["필드뉴스", "http://www.fieldnews.kr/news/articleView.html?idxno=34053"]]}, {"t": "반도체", "h": "미국 반도체 급등에도 국내 반도체는 숨 고르기…비반도체로 순환매", "b": "삼성전자 −0.5%, SK하이닉스 +0.1%, LG에너지솔루션 −1.7%. 마이크론 실적 발표 뒤 반도체주가 쉬어 가고 다른 업종으로 돈이 돌았다는 분석.", "src": [["포이코노미", "https://www.foeconomy.co.kr/id/Q2P9WYmkmi4Duk5SaQr3"]]}, {"t": "미국", "h": "S&P500 +3.2%, 나스닥 +4.1%…엔비디아 +11.8%가 이끈 기술주 반등", "b": "12/17 S&P500 7,196.60, 나스닥 종합 24,420.18. 11개 업종이 모두 올랐다. 저사양 AI 칩의 중국 판매를 허용할 수 있다는 트럼프 대통령 발언이 계기로 거론된다. AMD도 +11.6%.", "src": [["Yahoo Finance", "https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html"], ["Swingfolio", "https://swingfolio.com/daily/us/2026-12-17/afternoon"]]}, {"t": "반도체", "h": "마이크론 실적 발표 뒤 시간외 약세…나스닥100 선물도 밀려", "b": "장 마감 뒤 나온 마이크론 실적에 주가가 시간외에서 밀리며 나스닥100 선물을 끌어내렸다. 올해 크게 오른 상태에서 나온 실적이라 기대치 부담이 컸다는 해석.", "src": [["CNBC", "https://cnbc.com/2026/12/17/stock-market-today-live-updates.html"]]}, {"t": "금리", "h": "연준 추가 인상 시사에 경기 둔화 걱정…1월 인상 가능성 계속 반영", "b": "내년 추가 인상 신호와 최근 지표가 1월 인상 가능성을 키운다는 시장 해석. 연준의 새 공식 발표가 나온 것은 아니다.", "src": [["Nasdaq.com", "https://www.nasdaq.com/articles/stock-market-news-dec-17-2026"]]}, {"t": "코인", "h": "양자 보안 충격 이후 비트코인 약세 지속…이번엔 알트코인보다 더 빠져", "b": "12/3 미국 기관들의 양자 내성 암호 전환 권고 이후 급락했고, 12/16 무렵 4만 3천 달러대. 보통은 비트코인이 덜 빠지는데 이번엔 반대라는 코인데스크 분석. JP모건은 포지션이 극단적 약세라고 봤고, 스탠다드차타드는 연말 전망을 6만 달러로 낮췄다.", "src": [["CoinDesk", "https://www.coindesk.com/markets/2026/12/16/for-the-first-time-in-three-years-bitcoin-is-falling-harder-than-other-coins"], ["Crypto Briefing", "https://cryptobriefing.com/jpmorgan-bitcoin-positioning-turns-extremely-bearish-amid-quantum-fears/"], ["Babypips", "https://www.babypips.com/news/headline-bitcoin-price-drop-december-2026-quantum-encryption-liquidations"]]}, {"t": "코인", "h": "공개키가 드러난 비트코인 686만 개(34%)…양자 위험 노출 규모 추정", "b": "크립토퀀트는 공개키가 이미 블록체인에 보이는 주소에 있는 물량을 전체의 34.1%로 추정했다. 아직 비트코인 암호를 깰 만한 양자컴퓨터가 공개적으로 시연된 적은 없다.", "src": [["Crypto Briefing", "https://cryptobriefing.com/cryptoquant-bitcoin-price-quantum-resistant-cryptography/"]]}];let nf='전체';const T=['전체',...new Set(N.map(x=>x.t))];
-  const dn=()=>{$('nwF').innerHTML=T.map(t=>`<button type="button" data-t="${t}" aria-pressed="${nf===t}">${t}<span class="n">${t==='전체'?N.length:N.filter(x=>x.t===t).length}</span></button>`).join('');
-   $('nw').innerHTML=N.filter(x=>nf==='전체'||x.t===nf).map(x=>`<article><span class="tg2">${esc(x.t)}</span><h3>${esc(x.h)}</h3><p>${esc(x.b)}</p><div class="src">${x.src.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div></article>`).join('');};
-  $('nwF').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;nf=b.dataset.t;dn();});dn();}
+ {let N=[],nf='전체',nOk=0;const DN={'+':['호재','g'],'-':['악재','b'],'0':['중립','z']},okU=u=>/^https?:\/\//.test(u);
+  const pc=c=>{const L=(window.DTLIVE||{})[c];return L&&L.p&&L.cp!=null?`<em class="${L.cp>0?'up':L.cp<0?'dn':''}">${L.cp>0?'+':''}${L.cp.toFixed(2)}%</em>`:'';};
+  const dn=()=>{const T=['전체',...new Set(N.map(x=>x.t))];$('nwF').innerHTML=T.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${nf===t}">${esc(t)}<span class="n">${t==='전체'?N.length:N.filter(x=>x.t===t).length}</span></button>`).join('');
+   $('nw').innerHTML=nOk<0?'<p>뉴스를 불러오지 못했어요. 새로고침해 주세요.</p>':N.filter(x=>nf==='전체'||x.t===nf).map(x=>`<article><div class="nw-t"><span class="tg2">${esc(x.t)}</span><time>${esc(x.d)}</time></div><h3>${esc(x.h)}</h3><ul>${x.b.map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="nw-r"><b>관련 종목</b>${x.rel.map(([c,n,d,w])=>`<button type="button" data-cv="${esc(c)}" aria-label="${esc(n)} 차트 보기"><span class="r1"><strong>${esc(n)}</strong><i class="${DN[d][1]}">${DN[d][0]}</i><span data-nwp="${esc(c)}">${pc(c)}</span></span><small>${esc(w)}</small></button>`).join('')}</div><div class="src">${x.src.filter(z=>okU(z[1])).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div></article>`).join('');};
+  window.nwCodes=()=>[...new Set(N.flatMap(x=>x.rel.map(r=>r[0])))];
+  window.nwTick=()=>document.querySelectorAll('[data-nwp]').forEach(e=>{const h=pc(e.dataset.nwp);if(h&&e.innerHTML!==h)e.innerHTML=h;});
+  $('nwF').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;nf=b.dataset.t;dn();});
+  $('nw').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;goTab('chart');if(window.cvShow)window.cvShow(b.dataset.cv);scrollTo(0,0);});
+  fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{N=j.list;nOk=1;$('nwAt').textContent=j.at+' 기준';dn();}).catch(()=>{nOk=-1;dn();});}
  /* ===== 차트 ===== */
  {
  const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}};
@@ -3632,6 +3646,6 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const so=document.getElementById('sort');if(so)so.addEventListener('change',upd);set(open);upd();
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
-<script src="live.js?v=310c5d6a"></script>
+<script src="live.js?v=7d550e21"></script>
 <script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=fb2776fb"></script>
 </body></html>
