@@ -589,9 +589,6 @@ body.cvfs .bnav,body.cvfs .bg-top{visibility:hidden}
 .nw-r .r1{display:flex;align-items:center;gap:7px;min-width:0}.nw-r strong{font-size:15px}.nw-r small{font-size:13px;color:var(--mut);line-height:1.45}
 .nw-r i{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:#e5e7eb;color:#4b5563;flex:none}.nw-r i.g{background:#fde8e8;color:#c81e1e}.nw-r i.b{background:#e1effe;color:#1a56db}
 .nw-r [data-nwp]{margin-left:auto}.nw-r em{font-style:normal;font-weight:800;font-size:14px}.nw-r em.up{color:#c81e1e}.nw-r em.dn{color:#1a56db}
-.nw-l{display:flex;flex-wrap:wrap;gap:8px}
-.nw-l a{font-size:13.5px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center}
-.nw-l a:hover{border-color:var(--acc)}
 .pick-more-b{font:inherit;font-weight:800;font-size:14px;min-height:42px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 @media(max-width:760px){.nw{grid-template-columns:minmax(0,1fr)}}
 /* 모바일: 탭을 아래 고정 메뉴로 */
@@ -627,7 +624,7 @@ body{font-size:16px;letter-spacing:-.01em}
 .hero,.secs,.reb,.ask,#rows,.rules,.lab,.stack,footer,.bar,.tick .ix,.tick .sm,.nw article,.cv-side,.cv-main,.cv-chk,.cv-critd{box-shadow:0 1px 2px rgba(17,24,39,.04)}
 .chips button[aria-pressed=true],.rng button[aria-pressed=true],.cv-seg button[aria-pressed=true],.cv-scp button[aria-pressed=true],.cv-seg select.on{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
 .phase .on{background:var(--ink);color:#fff}
-.rb:hover,.cv-nav:hover,.nw-l a:hover,.nw .src a:hover{border-color:var(--ink)}
+.rb:hover,.cv-nav:hover,.nw .src a:hover{border-color:var(--ink)}
 .rb .h strong{color:var(--up)}
 .t1{background:color-mix(in srgb,var(--up) 10%,transparent);color:var(--up)}
 .nw .tg2{background:var(--soft);color:var(--ink)}
@@ -984,12 +981,10 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
  <div class="info-link" style="display:none;justify-content:center;margin-top:14px"><button type="button" onclick="goTab('info')" class="pick-more-b">점수 매기는 법 · 계좌별 안내 보기</button></div>
  </div>
  <div class="pn" data-p="news" role="tabpanel" hidden>
-  <h2>주요 뉴스 <span class="mut"><span id="nwAt"></span> · 자동으로 바뀌지 않아요</span></h2>
+  <h2>주요 뉴스 <span class="mut"><span id="nwAt"></span> · 매일 아침 7시쯤 자동으로 바뀌어요</span></h2>
   <div class="nw-f chips scroll" id="nwF" role="group" aria-label="뉴스 분류"></div>
   <div class="nw" id="nw"></div>
   <p class="sub" style="margin:10px 0 18px">관련 종목을 누르면 차트가 열려요. 호재·악재는 뉴스 내용만 보고 나눈 것이고, 주가가 그렇게 움직인다는 뜻은 아니에요. 등락률은 가장 최근 거래일 기준(대체거래소 가격 포함)이에요. 소문이나 이름만 엮인 테마주는 넣지 않았어요.</p>
-  <h2>실시간 뉴스 바로가기</h2>
-  <div class="nw-l"><a href="https://finance.naver.com/news/mainnews.naver" target="_blank" rel="noopener">네이버 증권 주요뉴스 ↗</a><a href="https://finance.yahoo.com/topic/stock-market-news/" target="_blank" rel="noopener">야후 파이낸스 ↗</a><a href="https://www.cnbc.com/markets/" target="_blank" rel="noopener">CNBC 마켓 ↗</a><a href="https://www.coindesk.com/markets" target="_blank" rel="noopener">코인데스크 ↗</a><a href="https://www.tradingview.com/news/" target="_blank" rel="noopener">트레이딩뷰 뉴스 ↗</a></div>
   <p class="sub" style="margin-top:10px">요약은 보도를 바탕으로 다시 쓴 것이고 원문과 다를 수 있다. 출처마다 숫자가 엇갈린 항목(환율 등)은 넣지 않았다. 투자 판단 전에 원문을 확인할 것.</p>
  </div>
  <div class="pn" data-p="pick" role="tabpanel" hidden>
@@ -2199,7 +2194,11 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   window.nwTick=()=>document.querySelectorAll('[data-nwp]').forEach(e=>{const h=pc(e.dataset.nwp);if(h&&e.innerHTML!==h)e.innerHTML=h;});
   $('nwF').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;nf=b.dataset.t;dn();});
   $('nw').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;goTab('chart');if(window.cvShow)window.cvShow(b.dataset.cv);scrollTo(0,0);});
-  fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{N=j.list;nOk=1;$('nwAt').textContent=j.at+' 기준';dn();}).catch(()=>{nOk=-1;dn();});}
+  {const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>j&&Array.isArray(j.list)&&j.list.length?j:null);
+   const put=j=>{if(!j||nOk>0&&(j.ts||0)<=nOk)return;N=j.list;nOk=j.ts||1;const o=Math.floor((Date.now()/1000-(j.ts||0))/86400);$('nwAt').textContent=j.at+' 기준'+(j.ts&&o>=2?` (${o}일 전 뉴스)`:'');if(!N.some(x=>x.t===nf))nf='전체';dn();};
+   const pull=()=>get('https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-news/news.json?t='+Math.floor(Date.now()/3e5)).then(put);
+   Promise.all([get('news.json').then(put),pull()]).then(()=>{if(!nOk){nOk=-1;dn();}});
+   setInterval(()=>{if(!document.hidden)pull();},6e5);}}
  /* ===== 차트 ===== */
  {
  const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}};

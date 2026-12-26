@@ -1,0 +1,48 @@
+name: stock-news
+# 매일 아침 예약 작업이 claude/ 가지에 올린 뉴스 초안(stock/news-draft.json)을 검사해, 통과하면 stock-news 가지에 올린다. 초안 말고 다른 파일은 쓰지 않는다.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['stock/news-draft.json']
+permissions:
+  contents: write
+concurrency:
+  group: stock-news
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            stock/data.json
+            stock/charts/u/index.json
+            stock/live
+          sparse-checkout-cone-mode: false
+      - name: 초안 검사
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          curl -sfL --retry 3 --max-filesize 300000 "https://raw.githubusercontent.com/$REPO/$SHA/stock/news-draft.json" -o /tmp/draft.json
+          python3 stock/live/check_news.py /tmp/draft.json /tmp/news.json | tee -a "$GITHUB_STEP_SUMMARY"
+          test -s /tmp/news.json
+      - name: stock-news 가지에 올리기
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir /tmp/pub && cd /tmp/pub && git init -q -b stock-news && cp /tmp/news.json .
+          git config user.name "stock-live-bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "news $(date -u +%F)"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$REPO.git" stock-news
+      - name: 다 쓴 초안 가지 지우기
+        if: success() && startsWith(github.ref_name, 'claude/stock-news-')
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+        run: cd /tmp/pub && git push -q "https://x-access-token:$TOKEN@github.com/$REPO.git" --delete "$REF" || true
