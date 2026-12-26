@@ -5176,7 +5176,7 @@ function panel(){let p=document.getElementById('cv-pan');if(!p){p=document.creat
   const render=()=>{p.innerHTML=`<div class="cv-hd"><b>⚙ 차트 지표 설정</b><button type="button" data-x aria-label="닫기">✕</button></div><div class="cv-bd">
    <fieldset id="cv-ln">${lnH('')}</fieldset>
    <fieldset><legend>가격 위 표시 <small>주식 대시보드와 같은 계산</small></legend>${ITEMS.map(([k,t])=>`<label class="cv-ck"><input type="checkbox" data-k="${k}" ${CV[k]?'checked':''}> ${t}</label>`).join('')}</fieldset>
-   <p class="cv-nt">듀얼 차트 왼쪽·오른쪽에 함께 적용되고 이 브라우저에만 저장돼요. 기존 버튼(근거·추세선·파동피보)은 그대로 따로 켜고 끕니다. 과거 가격으로 계산한 참고 표시이며 매매 신호가 아닙니다.</p></div>`;};
+   <p class="cv-nt">듀얼 차트 왼쪽·오른쪽에 함께 적용되고 이 브라우저에 저장돼요. 다른 기기에는 맨 위 '설정 옮기기'로 옮겨요. 기존 버튼(근거·추세선·파동피보)은 그대로 따로 켜고 끕니다. 과거 가격으로 계산한 참고 표시이며 매매 신호가 아닙니다.</p></div>`;};
   render();p.classList.toggle('on');}
 window.dtCvToggle=panel;
 const css=document.createElement('style');css.textContent=`#cv-btn.on{background:#1971c2;color:#fff}
@@ -5708,6 +5708,38 @@ window.dtSpAll=all;
 window.dtSpToggle=k=>{P[k]=!P[k];localStorage.setItem(k==='vz'?'dtVzOn':'dtWvOn',P[k]?'1':'0');btns();all();};
 function boot(){if(typeof S==='undefined'||!S.charts){setTimeout(boot,800);return;}btns();all();MT.tick();setInterval(()=>{if(!document.hidden){MT.tick();all();}},1000);}
 boot();
+})();
+</script>
+<script>
+/* ===== v15: 설정 옮기기 — 지표 설정을 링크로 복사해 다른 기기·주소에서 그대로 쓰기 =====
+   링크는 남이 만든 것일 수도 있어서 정해 둔 항목만, 정해 둔 모양일 때만 받는다. AI 키·그린 선·복기노트·관심 종목은 담지 않는다. */
+(function(){
+const PUB='https://newceo-dot.github.io/dt-dashboard/dashboard_v15.html';
+const FL=['dt-eb-mk','dt-wf','dt-tr','dt-clean','dtMtOn','dtLess','dtOvl','dtLiqOn','dtVzOn','dtWvOn'],ON=['obos','rbz','dv','bx','cf','hl','ich','ichC','env','dc','psar','log','dvEb'],
+ EX=['bb','vwma','vwap','poc','fib','piv','ent','tf','yf'],PN=['rsi','stoch','macd','adx','st2','st3'],IP={rsi:[2,100],rsiHi:[50,95],rsiLo:[5,50],stK:[2,100],stS:[1,30],stHi:[50,95],stLo:[5,50],mF:[2,100],mS:[3,200],mG:[1,50],adx:[2,100],s2K:[2,200],s2S:[1,60],s3K:[2,300],s3S:[1,100],bbP:[2,200],bbM:[.5,5],ichT:[2,100],ichK:[2,200],ichB:[2,300]};
+const TF=/^(1m|3m|5m|15m|30m|1h|2h|4h|6h|12h|1d|1w|1M|t(150|300|500|720|900|1200))$/,num=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const bits=(K,o)=>{const r={};o=obj(o);K.forEach(k=>{if(o[k]!=null)r[k]=o[k]?1:0;});return r;},nums=(K,o)=>{const r={};o=obj(o);Object.keys(K).forEach(k=>{if(num(o[k],...K[k]))r[k]=o[k];});return r;};
+const clean=o=>{o=obj(o);const c=obj(o.cv),cv={...bits(ON,c),ex:bits(EX,c.ex),pn:bits(PN,c.pn),...(c.pnV?{pnV:bits(PN,c.pnV)}:{}),ip:nums(IP,c.ip),pw:nums(Object.fromEntries(PN.map(k=>[k,[.001,1000]])),c.pw)};if(num(c.hr,.25,.9))cv.hr=c.hr;
+  if(Array.isArray(c.ln))cv.ln=c.ln.slice(0,20).filter(z=>z&&['ema','sma','vwma'].includes(z.t)&&Number.isInteger(z.n)&&num(z.n,2,400)&&typeof z.c==='string'&&/^#[0-9a-f]{6}$/i.test(z.c)).map(z=>({t:z.t,n:z.n,c:z.c,w:num(z.w,.5,6)?z.w:1,s:[0,1,2].includes(z.s)?z.s:0,on:z.on?1:0}));
+  const ls={},l=obj(o.ls);FL.forEach(k=>{if(l[k]==='0'||l[k]==='1')ls[k]=l[k];});if(l['dt-lay']==='v'||l['dt-lay']==='h')ls['dt-lay']=l['dt-lay'];const t=obj(o.tf),tf={};['L','R'].forEach(s=>{if(typeof t[s]==='string'&&TF.test(t[s]))tf[s]=t[s];});
+  return{v:1,cv,ls,tf};};
+const cur=()=>{const ls={};FL.concat('dt-lay').forEach(k=>{const v=localStorage.getItem(k);if(v!=null)ls[k]=v;});return clean({cv:window.dtCvGet&&dtCvGet(),ls,tf:S.dualTF});};
+const enc=o=>btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=t=>{const m=/(?:#|&)cfg=([A-Za-z0-9_-]{20,8000})/.exec(t);if(!m)return null;try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));if(!o||o.v!==1||!o.cv)return null;return clean(o);}catch(e){return null;}};
+const put=o=>{localStorage.setItem('dt-cv',JSON.stringify(o.cv));FL.concat('dt-lay').forEach(k=>o.ls[k]!=null?localStorage.setItem(k,o.ls[k]):localStorage.removeItem(k));if(o.tf.L&&o.tf.R)localStorage.setItem('dt-tfs',JSON.stringify(o.tf));};
+const go=()=>{history.replaceState(null,'',location.pathname+location.search);location.reload();};
+const apply=o=>{localStorage.setItem('dt-cfg-bak',JSON.stringify(cur()));put(o);go();};
+/* 링크로 열었을 때: 묻고 나서 바꾼다 */
+function ask(){if(!/#.*cfg=/.test(location.hash))return;const o=dec(location.hash),d=document.createElement('div');d.id='cfg-ask';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','설정 옮기기');d.innerHTML=o?'<b>링크에 담긴 지표 설정을 이 기기에 적용할까요?</b><span>지금 설정은 따로 보관해서 ⚙ 지표에서 되돌릴 수 있어요.</span><div><button type="button" data-y>적용하기</button><button type="button" data-n>그대로 두기</button></div>':'<b>설정 링크를 읽지 못했어요.</b><span>링크가 중간에 잘렸을 수 있어요. 다시 복사해 주세요.</span><div><button type="button" data-n>닫기</button></div>';document.body.appendChild(d);
+  d.onclick=e=>{if(e.target.dataset.y!=null)apply(o);else if(e.target.dataset.n!=null){history.replaceState(null,'',location.pathname+location.search);d.remove();}};}
+const t0=window.dtCvToggle;window.dtCvToggle=function(){t0();const bd=document.querySelector('#cv-pan.on .cv-bd');if(!bd||bd.querySelector('#cfg-box'))return;const f=document.createElement('fieldset');f.id='cfg-box';
+  f.innerHTML=`<legend>설정 옮기기 <small>다른 기기·주소에서 똑같이 쓰기</small></legend><button type="button" class="cv-b" data-cfg="copy">설정 링크 복사</button>${localStorage.getItem('dt-cfg-bak')?' <button type="button" class="cv-b" data-cfg="back">적용 전 설정으로 되돌리기</button>':''}<p class="cv-nt" id="cfg-msg" role="status" style="margin:5px 0">복사한 링크를 휴대폰이나 다른 컴퓨터에서 열면 돼요. 지표·선·봉 주기만 담기고, 그린 선은 담기지 않아요.</p><div class="cfg-in"><input id="cfg-tx" type="text" placeholder="받은 설정 링크 붙여넣기" aria-label="받은 설정 링크"><button type="button" class="cv-b" data-cfg="in">적용</button></div>`;bd.prepend(f);};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cfg]');if(!b)return;const m=document.getElementById('cfg-msg'),i=document.getElementById('cfg-tx'),k=b.dataset.cfg;
+  if(k==='copy'){const u=PUB+'#cfg='+enc(cur());let ok=false;try{await navigator.clipboard.writeText(u);ok=true;}catch(_){i.value=u;i.focus();i.select();try{ok=document.execCommand('copy');}catch(__){}if(ok)i.value='';}m.textContent=ok?'복사했어요. 다른 기기에서 이 링크를 열어 주세요.':'자동 복사가 막혀 있어요. 아래 칸의 링크를 직접 복사해 주세요.';}
+  else if(k==='in'){const o=dec(i.value.trim());if(!o){m.textContent='설정 링크가 아니거나 중간에 잘렸어요. 링크 전체를 붙여넣어 주세요.';return;}apply(o);}
+  else if(k==='back'){let o=null;try{o=clean(JSON.parse(localStorage.getItem('dt-cfg-bak')));}catch(_){}if(o){localStorage.removeItem('dt-cfg-bak');put(o);go();}}});
+const css=document.createElement('style');css.textContent='#cfg-ask{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:10050;width:min(340px,calc(100vw - 32px));background:#fff;border:1px solid #cfd6e4;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:16px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#222}#cfg-ask span{color:#555;font-size:12px}#cfg-ask div{display:flex;gap:8px;margin-top:4px}#cfg-ask button{flex:1;min-height:40px;border-radius:8px;border:1px solid #cfd6e4;background:#fff;font:inherit;font-weight:700;cursor:pointer}#cfg-ask [data-y]{background:#2962ff;border-color:#2962ff;color:#fff}.cfg-in{display:flex;gap:6px}.cfg-in input{flex:1;min-width:0;border:1px solid #cfd6e4;border-radius:6px;padding:5px 8px;font:inherit;font-size:12px}';document.head.appendChild(css);
+ask();addEventListener('hashchange',ask);
 })();
 </script>
 </body>
