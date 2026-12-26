@@ -4062,7 +4062,7 @@ function dtTrBtn(){const b=document.getElementById('tr-btn');if(b){b.classList.t
 /* 자동 추세선: 최근 150봉에서 낮아지는 고점 2개를 이은 하락 저항선(주황), 높아지는 저점 2개를 이은 상승 지지선(청록)을 현재 봉까지 연장. 종가가 선을 많이 넘은 선은 버림 */
 function dtTrDraw(id,d){S.trSer=S.trSer||{};S.trLn=S.trLn||{};const ch=S.charts[id];if(!ch||!d||d.length<40)return;let o=S.trSer[id];
   const LS=(c,w,st)=>ch.addLineSeries({color:c,lineWidth:w,lineStyle:st||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
-  if(!o){o={s:LS('#111111',1.5),r:LS('#111111',1.5),ms:LS('#b71c1c',3),mr:LS('#b71c1c',3),g:[1,2,3,4].map(()=>LS('rgba(30,110,230,.35)',1))};S.trSer[id]=o;} /* 큰 추세선 진한 빨강 굵게 · 단기 추세선 검정 · 모두 오른쪽으로 연장 */
+  if(!o){o={s:LS('#111111',1),r:LS('#111111',1),ms:LS('#b71c1c',1),mr:LS('#b71c1c',1),g:[1,2,3,4].map(()=>LS('rgba(30,110,230,.35)',1))};S.trSer[id]=o;} /* 큰 추세선 진한 빨강 가늘게 · 단기 추세선 검정 · 모두 오른쪽으로 연장 */
   [o.s,o.r,o.ms,o.mr,...o.g].forEach(x=>x.setData([]));
   const ser=S.series[id];if(ser){(S.trLn[id]||[]).forEach(l=>{try{ser.removePriceLine(l);}catch(e){}});}S.trLn[id]=[];
   if(!dtTrOn())return;
