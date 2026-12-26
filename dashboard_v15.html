@@ -812,7 +812,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <button id="lay-btn" onclick="dtLayToggle()" title="차트 배열: 가로형(나란히) / 세로형(위아래)">▥ 가로형</button>
     <button id="tr-btn" onclick="dtTrToggle()" title="자동 추세선 — 장기 상승 지지(빨강)+평행 채널(파랑), 하락 저항(분홍), 단기(초록 점선), 추세 피보(노랑 F)">╱ 추세선</button>
     <button id="wf-btn" onclick="dtWfToggle()" title="파동 피보나치 — 주식 대시보드와 같은 분석 (켜기/끄기)">〽 파동피보</button>
-    <button id="vz-btn" onclick="dtSpToggle('vz')" title="핵심 매물대: 최근 30일 거래량과 추정 청산이 함께 몰린 가격(피보나치·추세가 겹치면 가산). 가장 강한 1곳 + 현재가 반대편 1곳까지만">매물대</button>
+    <button id="vz-btn" onclick="dtSpToggle('vz')" title="매물대: 최근 30일 2시간봉에서 크게 꺾인 자리 중 거래량·추정 청산·피보나치·추세가 많이 겹치는 곳. 위 저항(빨강)·아래 지지(초록) 각 3곳까지">매물대</button>
     <button id="wv-btn" onclick="dtSpToggle('wv')" title="파동 1~5파와 피보나치 (검정 반투명) — 주식 차트와 같은 계산. 자동으로 센 추정">1~5파</button>
     <button id="lq-btn" onclick="dtLqToggle()" title="추정 청산 히트맵">🔥 청산맵</button>
     <!-- 구분선 -->
@@ -5638,7 +5638,7 @@ function axisDraw(id,x,ch,se,o,pw,W,mh){const L=ch.__pl||[],only=localStorage.ge
   if(se.options().lastValueVisible)se.applyOptions({lastValueVisible:false});
   const Y=p=>se.priceToCoordinate(p),ys=[];x.textAlign='left';x.textBaseline='middle';
   const num=(p,col,b)=>{const y=Y(p);if(y==null||y<7||y>mh-6||ys.some(v=>Math.abs(v-y)<13))return false;ys.push(y);x.fillStyle='#fff';x.fillRect(pw+1,y-7,W-pw-1,14);x.font=`${b?800:600} ${b?12:11}px system-ui,sans-serif`;x.fillStyle=col;x.fillText(pf(p),pw+6,y+.5);return true;};
-  num(px,'#0f172a',true);(o.kz||[]).forEach((z,i)=>num(z.p,'#8a5a04',!i));
+  num(px,'#0f172a',true);(o.kz||[]).forEach(z=>num(z[0],z[1],true));
   let c=0;G.forEach(g=>{const top=only&&c>=6;if(top)return;const ok=num(g.p,g.p>=px?'#c0392b':'#0a7a6a',g.k>=3);if(ok){c++;keep.add(g.m[0]);}else if(only){const y=Y(g.p);if(y==null||y<0||y>mh)keep.add(g.m[0]);}});
   L.forEach(z=>{const v=!only||keep.has(z);if(z.vis!==v){z.vis=v;z.l.applyOptions({lineVisible:v});}});}
 /* ---------- 여러 봉 과매수·과매도 겹침: 주봉·일봉·8·4·2시간봉 ----------
@@ -5667,9 +5667,10 @@ const MT=window.DT_MT=(()=>{const TF=[['주봉',t=>Math.floor((t/86400+3)/7)],['
   /* 차트 봉마다 상태: 2시간보다 짧은 봉은 이미 끝난 2시간봉 값만, 마지막 봉은 지금 값 */
   M.bars=(id,B)=>{const r=M.r;if(!r)return null;const tf=dtTfOf(id)||'',sub=/^t/.test(tf)||(DT_IVMS[tf]||0)<72e5,n=B.length,a=new Int8Array(n);let j=-1;for(let i=0;i<n;i++){const t=B[i][0],nx=i<n-1?B[i+1][0]:Infinity,j0=j;while(j+1<r.T.length&&(sub?r.T[j+1]+7200<=t:r.T[j+1]<nx))j++;if(j>=0&&(sub||j>j0))a[i]=r.N[j];}a[n-1]=r.N[r.N.length-1];return a;};
   return M;})();
-/* ---------- 핵심 매물대: 거래량과 추정 청산이 함께 몰린 가격 ----------
-   최근 30일 1시간봉 거래량(가격별) × 30일 추정 청산(가격별)의 곱(기하평균)이 큰 곳. 둘 중 하나만 많으면 뽑히지 않는다.
-   같은 자리에 피보나치(1시간봉 파동)·추세(자동 추세선, 50·200 EMA)가 있으면 점수를 더한다. 두 차트가 같은 값을 쓴다. */
+/* ---------- 매물대: 가격이 실제로 꺾였던 자리 ----------
+   최근 30일 2시간봉에서 크게 꺾인 고점·저점의 꼬리~몸통 구간을 묶어 얇은 띠로 만든다.
+   여러 번 꺾일수록, 그 자리에 거래량과 추정 청산이 함께 몰릴수록, 피보나치·추세가 겹칠수록 점수가 높다.
+   현재가 위(저항)·아래(지지)에서 점수가 높은 3곳까지만 보여 준다. 두 차트가 같은 값을 쓴다. */
 const KZ=P.kz=(()=>{
   const trend=B=>{const n=B.length,px=B[n-1][4],out=[];if(n<200)return out;
     [50,200].forEach(m=>{const k=2/(m+1);let e=B[0][4];for(let i=1;i<n;i++)e+=k*(B[i][4]-e);out.push({p:e,t:m+'EMA'});});
@@ -5685,14 +5686,20 @@ const KZ=P.kz=(()=>{
     if(L)for(let j=0;j<nb;j++){const k=(mid(j)-L.pmin)/L.step-.5,i=Math.floor(k);if(i>=0&&i<L.nb-1)Q[j]=L.v[i]*(1-k+i)+L.v[i+1]*(k-i);}
     const sm=(A,s)=>{const w=Math.ceil(s*3),K=[];for(let d=-w;d<=w;d++)K.push(Math.exp(-d*d/2/s/s));const o=A.map((_,j)=>{let t=0,k=0;for(let d=-w;d<=w;d++){const i=j+d;if(i<0||i>=nb)continue;t+=A[i]*K[d+w];k+=K[d+w];}return t/k;}),m=Math.max(...o)||1;return o.map(v=>v/m);};
     const v=sm(V,atr*.6/st),l=L?sm(Q,atr*.6/st):null,w=wvCalc(B),F=[];if(w){w.lv.forEach(z=>F.push({p:z.p,t:'피보 '+z.f}));if(w.big)w.big.lv.forEach(z=>F.push({p:z.p,t:'피보 '+z.f}));}
-    const T=trend(B),near=(A,p)=>A.filter(z=>Math.abs(z.p-p)<=atr*.8).sort((a,b)=>Math.abs(a.p-p)-Math.abs(b.p-p)),c=v.map((a,j)=>l?Math.sqrt(a*l[j]):a),
-     s=c.map((a,j)=>a*(1+.15*Math.min(2,near(F,mid(j)).length)+.15*Math.min(2,near(T,mid(j)).length)));
-    const K=[];for(let j=1;j<nb-1;j++)if(s[j]>s[j-1]&&s[j]>=s[j+1]&&(l?v[j]>=.3&&l[j]>=.3:v[j]>=.6)){let a=j,b=j;const h=Math.round(atr*.6/st);while(a>0&&j-a<h&&s[a-1]>=s[j]*.85)a--;while(b<nb-1&&b-j<h&&s[b+1]>=s[j]*.85)b++;
-      const f=near(F,mid(j))[0],t=near(T,mid(j))[0];K.push({p:mid(j),lo:mid(a)-st/2,hi:mid(b)+st/2,s:s[j],v:v[j],l:l?l[j]:null,why:['거래',...(l?['청산']:[]),...(f?[f.t]:[]),...(t?[t.t]:[])]});}
-    K.sort((a,b)=>b.s-a.s);const m=K[0];if(!m)return{L:[],liq:!!l,atr};
-    /* 가장 강한 곳 1개 + 현재가 반대편에서 그 60% 이상인 곳 1개 */
-    const o=K.find(z=>(z.p-px)*(m.p-px)<0&&z.s>=m.s*.6&&Math.abs(z.p-m.p)>atr*2);return{L:o?[m,o]:[m],all:K,liq:!!l,atr};};
-  const M={calc,r:null,coin:null,B:[],at:0,lq:null,busy:0};
+    const T=trend(B),near=(A,a,b)=>A.filter(z=>z.p>=a-atr*.5&&z.p<=b+atr*.5)[0],top=(A,a,b)=>{let m=0;for(let j=Math.max(0,Math.floor((a-lo)/st));j<nb&&j<=(b-lo)/st;j++)m=Math.max(m,A[j]);return m;};
+    /* 2시간봉으로 묶고 꺾인 점 찾기: 앞뒤 3봉보다 높거나 낮고, 양쪽으로 1.5 ATR 이상 움직인 곳 */
+    const D=[];B.forEach(b=>{const t=Math.floor(b[0]/7200),c=D[D.length-1];if(c&&c.t===t){c.h=Math.max(c.h,b[2]);c.l=Math.min(c.l,b[3]);c.c=b[4];}else D.push({t,o:b[1],h:b[2],l:b[3],c:b[4]});});
+    const m=D.length;let ar=0;D.slice(-100).forEach(d=>ar+=d.h-d.l);ar/=Math.min(100,m);const V2=[];
+    for(let i=3;i<m-3;i++)[1,-1].forEach(s=>{const e=s>0?D[i].h:D[i].l;for(let j=i-3;j<=i+3;j++)if(j!==i&&((s>0?D[j].h:D[j].l)-e)*s>0)return;
+      const mv=d=>{let x=0;for(let j=i+d,k=0;j>=0&&j<m&&k<24;j+=d,k++){if(((s>0?D[j].h:D[j].l)-e)*s>0)break;x=Math.max(x,(e-(s>0?D[j].l:D[j].h))*s);}return x/ar;},r=Math.min(mv(-1),mv(1));if(r<1.5)return;
+      const bd=s>0?Math.max(D[i].o,D[i].c):Math.min(D[i].o,D[i].c),w=Math.max(ar*.25,Math.min(ar*.6,Math.abs(e-bd)));V2.push({e,lo:s>0?e-w:e,hi:s>0?e:e+w,s,r:Math.min(1,r/4)*(.5+.5*i/m)});});
+    /* 가까운 꺾임끼리 묶기 (띠 폭은 1 ATR까지) */
+    V2.sort((a,b)=>b.r-a.r);const G=[];V2.forEach(z=>{const g=G.find(q=>Math.max(q.hi,z.hi)-Math.min(q.lo,z.lo)<=ar&&z.lo<=q.hi+ar*.15&&z.hi>=q.lo-ar*.15);if(g){g.lo=Math.min(g.lo,z.lo);g.hi=Math.max(g.hi,z.hi);g.n++;g.r+=z.r;g.k|=z.s>0?1:2;}else G.push({lo:z.lo,hi:z.hi,n:1,r:z.r,k:z.s>0?1:2});});
+    const K=G.filter(g=>g.lo>lo&&g.hi<px*1.12).map(g=>{const a=top(v,g.lo,g.hi),b=l?top(l,g.lo,g.hi):null,x=b==null?a:Math.sqrt(a*b),f=near(F,g.lo,g.hi),t=near(T,g.lo,g.hi);
+      return{p:(g.lo+g.hi)/2,lo:g.lo,hi:g.hi,n:g.n,v:a,l:b,s:g.r/(g.r+.8)+.7*x+(f?.1:0)+(t?.1:0)+(g.k===3?M.fl:0),x,k:g.k,why:[g.k===3?'지지·저항 전환':g.n+'번 꺾임',...(a>=.4?['거래']:[]),...(b>=.4?['청산']:[]),...(f?[f.t]:[]),...(t?[t.t]:[])]};}).filter(z=>z.x>=M.mx).sort((a,b)=>b.s-a.s);
+    const Z=[];[1,-1].forEach(s=>{const o=[];K.forEach(z=>{if((s>0?z.hi>px&&z.p>=px:z.lo<px&&z.p<px)&&o.length<M.k&&!o.some(q=>z.lo<q.hi+ar*M.gap&&z.hi>q.lo-ar*M.gap))o.push(z);});o.forEach((z,i)=>Z.push({...z,top:!i}));});
+    return{L:Z,all:K,liq:!!l,atr};};
+  const M={calc,fl:.25,mx:.5,k:3,gap:1,r:null,coin:null,B:[],at:0,lq:null,busy:0};
   M.tick=async()=>{const u=S.coin&&S.coin.usdt;if(!P.vz||!u||M.busy)return;const q=window.DT_LQ,L=q&&q.M&&q.M.sym===u?q.M:null;if(M.coin!==u){M.coin=u;M.r=null;M.B=[];M.at=0;M.lq=null;}
     if(Date.now()-M.at<(M.B.length?60000:15000)&&L===M.lq)return;M.busy=1;
     try{if(Date.now()-M.at>=15000){M.at=Date.now();const d=await fetchCandles(u,'1h',720);if(S.coin.usdt===u&&d.length)M.B=d.map(x=>[x.time,x.open,x.high,x.low,x.close,x.volume||0]);}
@@ -5715,12 +5722,12 @@ function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.c
   const ob=window.dtObNow&&dtObNow(o.d);
   if(ob){const f=v=>v==null?'-':Math.round(v),t=`${ob.lo>=ob.hi?'과매도 '+ob.lo:'과매수 '+ob.hi}/4 · RSI ${f(ob.r)} · 스토 ${ob.k.map(f).join('/')}`,on=Math.max(ob.lo,ob.hi)>=3,y=P.wv?23:4;x.font='700 11px system-ui,sans-serif';const tw=x.measureText(t).width+10;x.fillStyle=on?(ob.lo>=3?'#0891b2':'#e11d48'):'rgba(255,255,255,.85)';x.fillRect(4,y,tw,17);x.fillStyle=on?'#fff':INK(.7);x.textAlign='left';x.textBaseline='middle';x.fillText(t,9,y+9);used.push([4,y,tw,17]);}
   if(MT.on){const r=MT.r,y=(P.wv?23:4)+(ob?19:0),lo=r&&r.os>=r.ob,k=r?(lo?r.os:r.ob):0,on=k>=3,t=!r?'여러 봉 겹침 계산 중…':!k?'여러 봉 겹침 0/5':`여러 봉 ${lo?'과매도':'과매수'} ${k}/5 · ${r.R.filter(q=>q.s===(lo?-1:1)).map(q=>q.n).join('·')}`;x.font='700 11px system-ui,sans-serif';const tw=x.measureText(t).width+10;x.fillStyle=on?'#e6ff00':'rgba(255,255,255,.85)';x.fillRect(4,y,tw,17);x.fillStyle=k?(lo?'#0b7285':'#c2183c'):INK(.55);x.textAlign='left';x.textBaseline='middle';x.fillText(t,9,y+9);used.push([4,y,tw,17]);}
-  /* 핵심 매물대만: 띠 + 그 안의 거래량 막대. 화면 밖이면 위·아래 끝에 가격만 알린다 */
-  const V=P.vz&&KZ.r&&KZ.coin===(S.coin&&S.coin.usdt)?KZ.r:null,kzT=[];o.kz=V?V.L:[];
-  if(V)V.L.forEach((z,i)=>{const a=Y(z.hi),b=Y(z.lo);if(a==null||b==null)return;const t=Math.min(a,b),e=Math.max(a,b),nm=i?'매물대':'핵심 매물대';
-    if(e<0||t>mh){const up=e<0;kzT.push([`${up?'↑':'↓'} ${nm} ${pf(z.p)}`,up?12:mh-40,i]);return;}
-    x.fillStyle=`rgba(200,134,10,${i?.13:.26})`;x.fillRect(0,t,pw,Math.max(3,e-t));x.strokeStyle=`rgba(168,111,8,${i?.45:.9})`;x.lineWidth=i?1:1.5;[t,e].forEach(y=>{x.beginPath();x.moveTo(0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();});
-    kzT.push([`${nm} · ${z.why.slice(0,sm?3:5).join('+')}`,Math.max(12,Math.min(mh-12,(t+e)/2)),i]);});
+  /* 매물대: 위(저항) 빨강 · 아래(지지) 초록 띠 + 경계선 + 가격. 화면 밖이면 가장 가까운 곳만 끝에 알린다 */
+  const V=P.vz&&KZ.r&&KZ.coin===(S.coin&&S.coin.usdt)?KZ.r:null,kzT=[],kpx=o.B[n-1][4];o.kz=[];
+  if(V){const out={};V.L.forEach(z=>{const a=Y(z.hi),b=Y(z.lo);if(a==null||b==null)return;const t=Math.min(a,b),e=Math.max(a,b),up=z.p>=kpx,C=up?'190,30,45':'22,130,70',rg=`${pf(z.lo)} ~ ${pf(z.hi)}`;
+    if(e<0||t>mh){const k=e<0?'u':'d',d=Math.abs(z.p-kpx);if(!out[k]||d<out[k].d)out[k]={d,q:[`${e<0?'↑ 저항':'↓ 지지'} ${rg}`,e<0?12:mh-40,C]};return;}
+    o.kz.push([z.hi,`rgb(${C})`],[z.lo,`rgb(${C})`]);x.fillStyle=`rgba(${C},${z.top?.26:.17})`;x.fillRect(0,t,pw,Math.max(3,e-t));x.strokeStyle=`rgba(${C},.95)`;x.lineWidth=z.top?1.5:1;[t,e].forEach(y=>{x.beginPath();x.moveTo(0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();});
+    kzT.push([`${up?'저항':'지지'} ${rg}${sm?'':' · '+z.why.join('·')}`,Math.max(12,Math.min(mh-12,(t+e)/2)),C]);});Object.values(out).forEach(z=>kzT.push(z.q));}
   const w=P.wv?o.w:null;
   if(w){const g=w.big,hl=(x0,p,a,ds)=>{const y=Y(p);if(y==null||y<0||y>mh)return;x.strokeStyle=INK(a);x.lineWidth=1;x.setLineDash(ds||[]);x.beginPath();x.moveTo(x0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();x.setLineDash([]);};
     const path=(Q,a,lw,ds)=>{x.strokeStyle=INK(a);x.lineWidth=lw;x.lineJoin='round';x.setLineDash(ds||[]);x.beginPath();let on=false;Q.forEach(([i,p])=>{const a1=X(i),b1=Y(p);if(a1==null||b1==null)return;on?x.lineTo(a1,b1):x.moveTo(a1,b1);on=true;});x.stroke();x.setLineDash([]);};
@@ -5738,7 +5745,7 @@ function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.c
     const own=typeof DS!=='undefined'&&!DS.hide&&DS.drawings.some(q=>q.chartId===id&&(q.tool==='fib'||q.tool==='wfib'));
     if(!own)nr(A).forEach(z=>txt(`${z.g==='ex'?z.t.replace('파 ','파 목표 '):z.t} · ${pf(z.p)}`,z.p,INK(.82),[.62,.45,.3]));
     if(g&&!own)nr(g.lv).forEach(z=>txt(`${z.f} · ${pf(z.p)}`,z.p,INK(.75),[0,.15]));}
-  kzT.forEach(([t,y,i])=>{x.font=`${i?600:800} ${sm?10:11}px system-ui,sans-serif`;const w=x.measureText(t).width+8,l=[.5,.65,.35,.8,.2].map(f=>4+(pw-w-8)*f).find(v=>free(v,y-8,w,16));if(l==null)return;used.push([l,y-8,w,16]);x.fillStyle=i?'rgba(255,255,255,.85)':'#a86f08';x.fillRect(l,y-8,w,16);x.fillStyle=i?'#8a5a04':'#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,l+4,y+.5);});
+  kzT.forEach(([t,y,C])=>{x.font=`800 ${sm?10:11}px system-ui,sans-serif`;const w=x.measureText(t).width+8,xs=[.5,.65,.35,.8,.2,1,0].map(f=>4+(pw-w-8)*f);let l;for(const q of [0,18,36,54,-18]){l=xs.find(v=>free(v,y+q-8,w,16));if(l!=null){y+=q;break;}}if(l==null)return;used.push([l,y-8,w,16]);x.fillStyle=`rgb(${C})`;x.fillRect(l,y-8,w,16);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,l+4,y+.5);});
   x.restore();axisDraw(id,x,ch,se,o,pw,W,mh);}
 const all=()=>IDS.forEach(id=>{if(S.charts[id]&&S.series[id])queue(id);});
 const btns=()=>[['vz-btn',P.vz],['wv-btn',P.wv]].forEach(([i,on])=>{const b=document.getElementById(i);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}});
