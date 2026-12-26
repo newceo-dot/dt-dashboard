@@ -819,6 +819,8 @@ body.big .cv-hd,body.big .cv-ft,body.big .cv-co,body.big .cv-chk{zoom:1.12}
 .ig-hm button{font:inherit;border:0;border-radius:8px;padding:9px 6px;text-align:left;cursor:pointer;min-height:54px;display:flex;flex-direction:column;justify-content:space-between}
 .ig-hm b{font-size:12.5px;font-weight:700;line-height:1.25;word-break:keep-all}.ig-hm span{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 .ig-tot{font-size:14px;margin:0 0 8px}.ig-tot b{font-size:17px}
+#igFav summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}#igFav summary::-webkit-details-marker{display:none}#igFav summary h3{margin:0}#igFav summary span{flex:1;font-size:13.5px;color:var(--mut)}#igFav summary em{font-style:normal;font-weight:800;margin-left:4px}#igFav summary>b{font-size:18px;color:var(--mut)}#igFav[open] summary>b{transform:rotate(180deg)}
+.fav-l button{font:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto 5.6em;gap:10px;align-items:center;width:100%;min-height:60px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}.fav-l .nm{min-width:0}.fav-l .nm b{display:block;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.fav-l .nm small{font-size:12.5px;color:var(--mut)}.fav-l .pr{font-size:16px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.fav-l em{font-style:normal;font-size:16px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .ig-hd{display:flex;flex-direction:column}
 .ig-hd button{font:inherit;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}
 .ig-hd button:last-child{border-bottom:0}
@@ -975,6 +977,7 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
  <div class="mkbar"><div class="chips scroll" id="fMk" role="group" aria-label="시장"></div></div>
  <div id="tabStock">
  <div class="pn" data-p="home" role="tabpanel">
+ <div class="homeIg" id="homeMine" style="margin-bottom:12px"></div>
  <section class="hero">
   <div>
    <h1>국내·미국 주식,<br>강한 곳과 바닥인 곳</h1>
@@ -987,13 +990,6 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
    <p class="sub" id="asof"></p>
   </div>
  </section>
- <details class="sc-card" id="scCard"><summary>📲 휴대폰 홈 화면에 바로가기 만들기</summary>
-  <p>한 번 만들어 두면 누를 때마다 <b>항상 최신 버전</b>으로 열려요.</p>
-  <div class="sc-os"><b>아이폰</b><ol><li><b>사파리</b>로 이 페이지를 열어요.</li><li>아래쪽 <b>공유 버튼(네모에 ↑)</b>을 눌러요.</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 눌러요.</li></ol></div>
-  <div class="sc-os"><b>갤럭시 · 안드로이드</b><ol><li><b>크롬</b>으로 이 페이지를 열어요.</li><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 눌러요.</li></ol></div>
-  <p class="sc-l">바로가기 주소: <code id="scUrl">https://claude.ai/artifact/868bmAGfMK3EyjpE1bZbGp</code> <button type="button" id="scCopy">주소 복사</button></p>
-  <p class="sc-n">Claude 앱 안에서 보고 있으면 위 메뉴가 안 보일 수 있어요. 그럴 땐 주소를 복사해서 사파리나 크롬에 붙여 넣은 뒤 만드세요. 열어 둔 상태에서 새 버전이 나오면 잠시 뒤 자동으로 바뀌어요.</p>
- </details>
  <div class="homeIg" id="homeIg"></div>
  <div class="homeBrief" id="homeBrief"></div>
 
@@ -1002,6 +998,13 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
  <p class="sub" style="margin-top:8px">반등 점수(10점) = 1년 범위에서 낮은 위치 3 + 바닥 신호 평균 3 + 1개월 흐름이 3개월보다 나은 정도 2 + 20일선 위 종목 비율 2. 섹터 안 종목 2개 이상만. 누르면 그 섹터 종목으로 이동.</p>
 
  <div class="info-link" style="display:none;justify-content:center;margin-top:14px"><button type="button" onclick="goTab('info')" class="pick-more-b">점수 매기는 법 · 계좌별 안내 보기</button></div>
+ <details class="sc-card" id="scCard"><summary>📲 휴대폰 홈 화면에 바로가기 만들기</summary>
+  <p>한 번 만들어 두면 누를 때마다 <b>항상 최신 버전</b>으로 열려요.</p>
+  <div class="sc-os"><b>아이폰</b><ol><li><b>사파리</b>로 이 페이지를 열어요.</li><li>아래쪽 <b>공유 버튼(네모에 ↑)</b>을 눌러요.</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 눌러요.</li></ol></div>
+  <div class="sc-os"><b>갤럭시 · 안드로이드</b><ol><li><b>크롬</b>으로 이 페이지를 열어요.</li><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 눌러요.</li></ol></div>
+  <p class="sc-l">바로가기 주소: <code id="scUrl">https://claude.ai/artifact/868bmAGfMK3EyjpE1bZbGp</code> <button type="button" id="scCopy">주소 복사</button></p>
+  <p class="sc-n">Claude 앱 안에서 보고 있으면 위 메뉴가 안 보일 수 있어요. 그럴 땐 주소를 복사해서 사파리나 크롬에 붙여 넣은 뒤 만드세요. 열어 둔 상태에서 새 버전이 나오면 잠시 뒤 자동으로 바뀌어요.</p>
+ </details>
  </div>
  <div class="pn" data-p="news" role="tabpanel" hidden>
   <h2>주요 뉴스 <span class="mut"><span id="nwAt"></span> · 매일 아침 7시쯤 자동으로 바뀌어요</span></h2>
@@ -1722,16 +1725,15 @@ function buildMarket(){
  sr.appendChild(tpl.content.cloneNode(true));addCss(sr);
  try{initMarket(sr);}catch(e){console.error(e);}
  const mm=sr.querySelector('.mb main');
- /* 홈: 오늘의 브리핑(국면 한 줄·충격 지도·원인·핵심 자산) */
+ /* 홈: 오늘의 브리핑(국면 한 줄·충격 지도·원인). 핵심 자산은 마켓에만 둔다 */
  const hb=document.getElementById('homeBrief');const hs=hb.attachShadow({mode:'open'});
  sr.querySelectorAll('style').forEach(x=>hs.appendChild(x.cloneNode(true)));
  const w=document.createElement('div');w.className='mb';w.innerHTML='<main></main>';hs.appendChild(w);const hm=w.firstChild;
  const h=document.createElement('h2');h.textContent='오늘의 시장 브리핑';hm.appendChild(h);
  const asof=mm.querySelector('.asof');if(asof)hm.appendChild(asof);
  ['.regime','.top'].forEach(q=>{const el=mm.querySelector(q);if(el)hm.appendChild(el);});
- const core=sr.getElementById('core');if(core){const ch=core.previousElementSibling;if(ch&&ch.tagName==='H2')hm.appendChild(ch);hm.appendChild(core);}
  /* 마켓: 하위 탭 */
- const G=[['regime','국면·연동',t=>/^국면 진단|^같은 악재/.test(t)],['assets','자산별 레벨',null],['sector','섹터·추적',t=>/^지금 투자할 섹터|^추천 성과/.test(t)],['tools','계산기',t=>/^도구/.test(t)],['cal','일정',t=>/^다가오는 일정/.test(t)]];
+ const G=[['regime','국면·연동',t=>/^국면 진단|^같은 악재/.test(t)],['assets','자산별 레벨',t=>/^핵심 자산/.test(t)],['sector','섹터·추적',t=>/^지금 투자할 섹터|^추천 성과/.test(t)],['tools','계산기',t=>/^도구/.test(t)],['cal','일정',t=>/^다가오는 일정/.test(t)]];
  const groups={};G.forEach(([k])=>{const d=document.createElement('div');d.className='mg';d.dataset.g=k;groups[k]=d;});
  let cur=null;[...mm.children].forEach(el=>{
   if(el.tagName==='H1'){el.remove();return;}
@@ -2186,11 +2188,13 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const favRows=()=>[...(window.cvFAV||[])].map(c=>{const x=S.find(z=>z.c===c),u=!x&&window.cvByC?window.cvByC(c):null,L=window.DTLIVE&&window.DTLIVE[c];
    let p=null,cp=null,lv=false;if(L&&L.p){p=L.p;cp=L.cp;lv=true;}else{p=igPrice(c);const cl=x&&Array.isArray(x.cl)?x.cl:null;const pv=cl&&cl.length>1?cl[cl.length-2]:igPv[c];if(p!=null&&pv>0)cp=(p/pv-1)*100;}
    const us=(x&&x.mk==='US')||(u&&u.mk==='US')||!/^[0-9]{6}$/.test(c);return {c,n:(x&&x.n)||(u&&u.n)||c,s:(x&&x.s)||(u&&u.s)||'',p,cp,lv,us};}).sort((a,b)=>(b.cp??-999)-(a.cp??-999));
- const favCard=()=>{const R=favRows(),n=R.length;if(!n)return `<section class="ig-c ig-w" id="igFav"><h3>관심 종목 현황</h3><p class="ig-n">차트 탭에서 종목을 열고 <b>☆ 관심</b>을 누르면 여기서 현재가와 오늘 등락을 한눈에 볼 수 있어요.</p></section>`;
+ const favOpen=()=>{try{return localStorage.getItem('etfdash-favopen')!=='0';}catch(e){return true;}};
+ const favWrap=(sub,body)=>`<details class="ig-c ig-w" id="igFav"${favOpen()?' open':''}><summary><h3>관심 종목 현황</h3><span>${sub}</span><b aria-hidden="true">▾</b></summary>${body}</details>`;
+ const favCard=()=>{const R=favRows(),n=R.length;if(!n)return favWrap('담은 종목 없음',`<p class="ig-n">차트 탭에서 종목을 열고 <b>☆ 관심</b>을 누르면 여기서 현재가와 오늘 등락을 한눈에 볼 수 있어요.</p>`);
   const up=R.filter(z=>z.cp>0).length,dn=R.filter(z=>z.cp<0).length,mx=Math.max(3,...R.filter(z=>z.cp!=null).map(z=>Math.abs(z.cp)));
-  return `<section class="ig-c ig-w" id="igFav"><h3>관심 종목 현황 <small>${n}종목 · 오른 ${up} · 내린 ${dn} · 오늘 등락 순</small></h3>
-   <div class="ig-hd">${R.map(z=>`<button type="button" data-ig-c="${esc(z.c)}"><span class="nm"><b>${esc(z.n)}</b><small>${esc(z.s||z.c)}${z.p!=null?' · '+(z.us?'$'+(+z.p).toFixed(2):Math.round(z.p).toLocaleString()+'원'):''}${z.lv?' <i class="lvdot" title="실시간"></i>':''}</small></span><span class="br"><i style="${z.cp==null?'':`${z.cp>=0?'left:50%':'right:50%'};width:${Math.abs(z.cp)/mx*50}%;background:var(--${z.cp>=0?'up':'dn'})`}"></i></span><em class="${z.cp==null?'mut':z.cp>0?'up':z.cp<0?'dn':'mut'}">${z.cp==null?'불러오는 중':(z.cp>0?'+':'')+z.cp.toFixed(2)+'%'}</em></button>`).join('')}</div>
-   <p class="ig-n" style="margin-top:6px">실시간 표시(●)가 있는 종목은 몇 초마다 바뀌어요. 누르면 차트로 가요.</p></section>`;};
+  return favWrap(`${n}종목 · <em class="up">▲ ${up}</em> <em class="dn">▼ ${dn}</em>`,`
+   <div class="fav-l">${R.map(z=>`<button type="button" data-ig-c="${esc(z.c)}"><span class="nm"><b>${window.cvDvMk?window.cvDvMk(S.find(x=>x.c===z.c)):''}${esc(z.n)}</b><small>${esc(z.s||z.c)}${z.lv?' <i class="lvdot" title="실시간"></i>':''}</small></span><span class="pr">${z.p!=null?(z.us?'$'+(+z.p).toFixed(2):Math.round(z.p).toLocaleString()+'원'):''}</span><em class="${z.cp==null?'mut':z.cp>0?'up':z.cp<0?'dn':'mut'}">${z.cp==null?'…':(z.cp>0?'+':'')+z.cp.toFixed(2)+'%'}</em></button>`).join('')}</div>
+   <p class="ig-n" style="margin-top:8px">오늘 등락 순 · 초록 점은 실시간 · 누르면 차트</p>`);};
  let favSig='';window.cvFavTick=()=>{const el=document.getElementById('igFav');if(!el||document.body.dataset.tab!=='home')return;const h=favCard();if(h!==favSig){favSig=h;el.outerHTML=h;}};
  const gauge=v=>{const a=Math.PI*(1-v/100),cx=90,cy=86,r=70,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);
   const arc=(f,t,col)=>{const a1=Math.PI*(1-f/100),a2=Math.PI*(1-t/100);return `<path d="M${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy-r*Math.sin(a1)).toFixed(1)} A${r} ${r} 0 0 1 ${(cx+r*Math.cos(a2)).toFixed(1)} ${(cy-r*Math.sin(a2)).toFixed(1)}" stroke="${col}" stroke-width="14" fill="none"/>`;};
@@ -2205,6 +2209,12 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const hmx=Math.max(10,...hr.filter(z=>z.r!=null).map(z=>Math.abs(z.r)));
   const tq=hr.filter(z=>z.r!=null&&z.h.q>0),cost=tq.reduce((a,z)=>a+z.h.p*z.h.q,0),val=tq.reduce((a,z)=>a+z.px*z.h.q,0);
   const mkT=fm==='US'?'미국':fm==='KR'?'국내':'국내·미국';
+  const holdCard=`<section class="ig-c ig-w"><h3>내 보유 종목 <small>${hk.length?hk.length+'종목 · 마지막 종가 기준':'차트 탭 💼 보유 버튼으로 추가'}</small></h3>
+    ${hk.length?`${tq.length?`<p class="ig-tot">수량을 넣은 ${tq.length}종목 합계 <b class="${val>=cost?'up':'dn'}">${val>=cost?'+':'−'}${Math.round(Math.abs(val-cost)).toLocaleString()}</b> <span class="${val>=cost?'up':'dn'}">(${cost?((val/cost-1)*100>=0?'+':'')+((val/cost-1)*100).toFixed(2):'0'}%)</span></p>`:''}
+    <div class="ig-hd">${hr.map(z=>`<button type="button" data-ig-c="${esc(z.c)}"><span class="nm"><b>${esc(z.n)}</b><small>진입 ${Number(z.h.p).toLocaleString()}${z.px!=null?' → '+Number(z.px).toLocaleString():''}</small></span><span class="br"><i style="${z.r==null?'':`${z.r>=0?'left:50%':'right:50%'};width:${Math.abs(z.r)/hmx*50}%;background:var(--${z.r>=0?'up':'dn'})`}"></i></span><em class="${z.r==null?'mut':z.r>=0?'up':'dn'}">${z.r==null?'불러오는 중':(z.r>=0?'+':'')+z.r.toFixed(1)+'%'}</em></button>`).join('')}</div>`
+    :`<p class="ig-n">차트 탭에서 종목을 열고 <b>💼 보유</b>를 눌러 진입가를 넣으면 여기서 손익을 한눈에 볼 수 있어요.</p>`}</section>`;
+  $('homeMine').innerHTML=`<div class="ig">${hk.length?holdCard:''}
+   ${favCard()}</div>`;
   el.innerHTML=`<div class="ig">${fearCard()}
    <section class="ig-c"><h3>시장 체온 <small>${mkT} ${P.length}종목</small></h3>
     <div class="ig-gw">${gauge(v)}<div class="ig-gv"><b class="${temp[2]}">${Math.round(v)}%</b><span>${temp[0]}</span></div></div>
@@ -2214,16 +2224,13 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
     <div class="ig-gl">${GR.map(([k,,t],i)=>`<button type="button" data-ig-g="${i}"><span class="gb g${i}">${k}</span><b>${gc[i]}</b><small>${t}</small></button>`).join('')}</div></section>
    <section class="ig-c ig-w"><h3>섹터 히트맵 <small>3개월 중간 수익률 · 누르면 그 섹터 종목</small></h3>
     <div class="ig-hm">${sec.map(x=>{const t=Math.min(1,Math.abs(x.m)/mx),bg=`color-mix(in srgb,var(--${x.m>=0?'up':'dn'}) ${Math.round(12+t*70)}%,var(--card))`,fg=t>.55?'#fff':'var(--ink)';return `<button type="button" data-ig-s="${esc(x.s)}" style="background:${bg};color:${fg}"><b>${esc(x.s)}</b><span>${pc(x.m)}</span></button>`;}).join('')}</div></section>
-   <section class="ig-c ig-w"><h3>내 보유 종목 <small>${hk.length?hk.length+'종목 · 마지막 종가 기준':'차트 탭 💼 보유 버튼으로 추가'}</small></h3>
-    ${hk.length?`${tq.length?`<p class="ig-tot">수량을 넣은 ${tq.length}종목 합계 <b class="${val>=cost?'up':'dn'}">${val>=cost?'+':'−'}${Math.round(Math.abs(val-cost)).toLocaleString()}</b> <span class="${val>=cost?'up':'dn'}">(${cost?((val/cost-1)*100>=0?'+':'')+((val/cost-1)*100).toFixed(2):'0'}%)</span></p>`:''}
-    <div class="ig-hd">${hr.map(z=>`<button type="button" data-ig-c="${esc(z.c)}"><span class="nm"><b>${esc(z.n)}</b><small>진입 ${Number(z.h.p).toLocaleString()}${z.px!=null?' → '+Number(z.px).toLocaleString():''}</small></span><span class="br"><i style="${z.r==null?'':`${z.r>=0?'left:50%':'right:50%'};width:${Math.abs(z.r)/hmx*50}%;background:var(--${z.r>=0?'up':'dn'})`}"></i></span><em class="${z.r==null?'mut':z.r>=0?'up':'dn'}">${z.r==null?'불러오는 중':(z.r>=0?'+':'')+z.r.toFixed(1)+'%'}</em></button>`).join('')}</div>`
-    :`<p class="ig-n">차트 탭에서 종목을 열고 <b>💼 보유</b>를 눌러 진입가를 넣으면 여기서 손익을 한눈에 볼 수 있어요.</p>`}</section>
-   ${favCard()}
+   ${hk.length?'':holdCard}
   </div>`;};
  window.cvInfo=drawInfo;
- $('homeIg').addEventListener('click',e=>{const g=e.target.closest('[data-ig-g]');if(g){fs='all';st.fs='all';fp='all';st.fp='all';fl=+g.dataset.igG;st.fl=fl;save();drawAll();goTab('list');return;}
+ $('homeMine').addEventListener('toggle',e=>{if(e.target.id!=='igFav')return;try{localStorage.setItem('etfdash-favopen',e.target.open?'1':'0');}catch(x){}favSig='';},true);
+ ['homeIg','homeMine'].forEach(id=>$(id).addEventListener('click',e=>{const g=e.target.closest('[data-ig-g]');if(g){fs='all';st.fs='all';fp='all';st.fp='all';fl=+g.dataset.igG;st.fl=fl;save();drawAll();goTab('list');return;}
   const sx=e.target.closest('[data-ig-s]');if(sx){fs=sx.dataset.igS;st.fs=fs;fl=-1;st.fl=-1;save();drawAll();goTab('list');return;}
-  const c=e.target.closest('[data-ig-c]');if(c){goTab('chart');if(window.cvShow)window.cvShow(c.dataset.igC);scrollTo(0,0);}});
+  const c=e.target.closest('[data-ig-c]');if(c){goTab('chart');if(window.cvShow)window.cvShow(c.dataset.igC);scrollTo(0,0);}}));
  setupAsk(S,()=>SS,secStats,D);
 
 
