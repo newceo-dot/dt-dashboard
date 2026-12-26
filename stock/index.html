@@ -2191,6 +2191,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const dn=()=>{const T=['전체',...new Set(N.map(x=>x.t))];$('nwF').innerHTML=T.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${nf===t}">${esc(t)}<span class="n">${t==='전체'?N.length:N.filter(x=>x.t===t).length}</span></button>`).join('');
    $('nw').innerHTML=nOk<0?'<p>뉴스를 불러오지 못했어요. 새로고침해 주세요.</p>':N.filter(x=>nf==='전체'||x.t===nf).map(x=>`<article><div class="nw-t"><span class="tg2">${esc(x.t)}</span><time>${esc(x.d)}</time></div><h3>${esc(x.h)}</h3><ul>${x.b.map(z=>`<li>${esc(z)}</li>`).join('')}</ul><div class="nw-r"><b>관련 종목</b>${x.rel.map(([c,n,d,w])=>`<button type="button" data-cv="${esc(c)}" aria-label="${esc(n)} 차트 보기"><span class="r1"><strong>${esc(n)}</strong><i class="${DN[d][1]}">${DN[d][0]}</i><span data-nwp="${esc(c)}">${pc(c)}</span></span><small>${esc(w)}</small></button>`).join('')}</div><div class="src">${x.src.filter(z=>okU(z[1])).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div></article>`).join('');};
   window.nwCodes=()=>[...new Set(N.flatMap(x=>x.rel.map(r=>r[0])))];
+  window.nwOf=c=>N.flatMap(x=>x.rel.filter(r=>r[0]===c).map(r=>({d:r[2],h:x.h})));
   window.nwTick=()=>document.querySelectorAll('[data-nwp]').forEach(e=>{const h=pc(e.dataset.nwp);if(h&&e.innerHTML!==h)e.innerHTML=h;});
   $('nwF').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;nf=b.dataset.t;dn();});
   $('nw').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;goTab('chart');if(window.cvShow)window.cvShow(b.dataset.cv);scrollTo(0,0);});
@@ -3646,5 +3647,5 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
 <script src="live.js?v=7d550e21"></script>
-<script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=fb2776fb"></script>
+<script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=3dc62b0d"></script>
 </body></html>
