@@ -812,7 +812,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <button id="lay-btn" onclick="dtLayToggle()" title="차트 배열: 가로형(나란히) / 세로형(위아래)">▥ 가로형</button>
     <button id="tr-btn" onclick="dtTrToggle()" title="자동 추세선 — 장기 상승 지지(빨강)+평행 채널(파랑), 하락 저항(분홍), 단기(초록 점선), 추세 피보(노랑 F)">╱ 추세선</button>
     <button id="wf-btn" onclick="dtWfToggle()" title="파동 피보나치 — 주식 대시보드와 같은 분석 (켜기/끄기)">〽 파동피보</button>
-    <button id="vz-btn" onclick="dtSpToggle('vz')" title="매물대: 최근 120봉에서 거래가 많이 쌓인 가격대 최대 3곳(주황 띠), 가장 많은 가격(주황 선), 가격대별 거래량(오른쪽 막대)">매물대</button>
+    <button id="vz-btn" onclick="dtSpToggle('vz')" title="핵심 매물대: 최근 30일 거래량과 추정 청산이 함께 몰린 가격(피보나치·추세가 겹치면 가산). 가장 강한 1곳 + 현재가 반대편 1곳까지만">매물대</button>
     <button id="wv-btn" onclick="dtSpToggle('wv')" title="파동 1~5파와 피보나치 (검정 반투명) — 주식 차트와 같은 계산. 자동으로 센 추정">1~5파</button>
     <button id="lq-btn" onclick="dtLqToggle()" title="추정 청산 히트맵">🔥 청산맵</button>
     <!-- 구분선 -->
@@ -1765,8 +1765,8 @@ function drawDualIndicators(chartId,data){
 
   // VP POC 수평선
   try{
-    if((!dtMinTF(chartId)||EXG.poc===0)&&S.dualPOC&&S.dualPOC[chartId]){try{S.series[chartId].removePriceLine(S.dualPOC[chartId]);}catch(e){}S.dualPOC[chartId]=null;}
-    const vp=dtMinTF(chartId)&&EXG.poc!==0?calcVP(data,24):null;
+    if((!dtMinTF(chartId)||EXG.poc===0||(window.DT_SP&&DT_SP.vz))&&S.dualPOC&&S.dualPOC[chartId]){try{S.series[chartId].removePriceLine(S.dualPOC[chartId]);}catch(e){}S.dualPOC[chartId]=null;}
+    const vp=dtMinTF(chartId)&&EXG.poc!==0&&!(window.DT_SP&&DT_SP.vz)?calcVP(data,24):null;
     if(vp){
       const ser=S.series[chartId];
       if(ser){
@@ -5517,9 +5517,10 @@ async function build(sym){
   const all=[];snaps.forEach(s=>s.v.forEach(x=>{if(x>0)all.push(x);}));all.sort((a,b)=>a-b);
   return {sym,pmin,step,nb,snaps,La:Float32Array.from(La),Sa:Float32Array.from(Sa),vmax:all.length?all[Math.floor(all.length*.995)]:1,last:K[K.length-1][0]+300};
 }
+const need=()=>LQ.on||!window.DT_SP||DT_SP.vz;
 async function refresh(force){
   const sym=S.coin&&S.coin.usdt;
-  if(!LQ.on||!sym||!/^[A-Z0-9]+USDT$/.test(sym)){LQ.M=null;drawAll();return;}
+  if(!need()||!sym||!/^[A-Z0-9]+USDT$/.test(sym)){LQ.M=null;drawAll();return;}
   if(LQ.busy||(!force&&LQ.sym===sym&&Date.now()-LQ.at<300e3))return;
   LQ.busy=true;btn();
   try{const M=await build(sym);if((S.coin&&S.coin.usdt)===sym){LQ.M=M;LQ.sym=sym;LQ.at=Date.now();LQ.err=null;}}
@@ -5561,8 +5562,9 @@ function draw(id){
 function drawAll(){Object.keys(S.charts||{}).forEach(id=>{if(id.includes('-')||!S.series[id])return;if(LQ.on&&LQ.M)canvasOf(id);draw(id);});}
 function btn(){const b=document.getElementById('lq-btn');if(!b)return;b.classList.toggle('on',LQ.on);b.setAttribute('aria-pressed',LQ.on);
   b.textContent=LQ.busy?'🔥 계산 중…':'🔥 청산맵';b.title=LQ.err?('청산맵을 불러오지 못했어요: '+LQ.err):'추정 청산 히트맵 — Binance 선물 OI 기반 모델(실제 주문 아님). 오른쪽 막대: 지금 남은 롱(빨강)·숏(초록) 청산, 진한 막대가 가장 많이 몰린 3곳';}
+LQ.refresh=refresh;LQ.build=build;
 window.dtLqToggle=function(){LQ.on=!LQ.on;localStorage.setItem('dtLiqOn',LQ.on?'1':'0');btn();if(LQ.on)refresh(true);else drawAll();};
-function tick(){try{if(LQ.on){if(S.coin&&S.coin.usdt!==LQ.sym)refresh(true);else refresh(false);drawAll();}}catch(e){}}
+function tick(){try{if(need()){if(S.coin&&S.coin.usdt!==LQ.sym)refresh(true);else refresh(false);drawAll();}}catch(e){}}
 function boot(){if(typeof S==='undefined'||!S.charts){setTimeout(boot,1000);return;}btn();refresh(true);setInterval(tick,15000);}
 boot();
 })();
@@ -5636,7 +5638,7 @@ function axisDraw(id,x,ch,se,o,pw,W,mh){const L=ch.__pl||[],only=localStorage.ge
   if(se.options().lastValueVisible)se.applyOptions({lastValueVisible:false});
   const Y=p=>se.priceToCoordinate(p),ys=[];x.textAlign='left';x.textBaseline='middle';
   const num=(p,col,b)=>{const y=Y(p);if(y==null||y<7||y>mh-6||ys.some(v=>Math.abs(v-y)<13))return false;ys.push(y);x.fillStyle='#fff';x.fillRect(pw+1,y-7,W-pw-1,14);x.font=`${b?800:600} ${b?12:11}px system-ui,sans-serif`;x.fillStyle=col;x.fillText(pf(p),pw+6,y+.5);return true;};
-  num(px,'#0f172a',true);
+  num(px,'#0f172a',true);(o.kz||[]).forEach((z,i)=>num(z.p,'#8a5a04',!i));
   let c=0;G.forEach(g=>{const top=only&&c>=6;if(top)return;const ok=num(g.p,g.p>=px?'#c0392b':'#0a7a6a',g.k>=3);if(ok){c++;keep.add(g.m[0]);}else if(only){const y=Y(g.p);if(y==null||y<0||y>mh)keep.add(g.m[0]);}});
   L.forEach(z=>{const v=!only||keep.has(z);if(z.vis!==v){z.vis=v;z.l.applyOptions({lineVisible:v});}});}
 /* ---------- 여러 봉 과매수·과매도 겹침: 주봉·일봉·8·4·2시간봉 ----------
@@ -5665,6 +5667,37 @@ const MT=window.DT_MT=(()=>{const TF=[['주봉',t=>Math.floor((t/86400+3)/7)],['
   /* 차트 봉마다 상태: 2시간보다 짧은 봉은 이미 끝난 2시간봉 값만, 마지막 봉은 지금 값 */
   M.bars=(id,B)=>{const r=M.r;if(!r)return null;const tf=dtTfOf(id)||'',sub=/^t/.test(tf)||(DT_IVMS[tf]||0)<72e5,n=B.length,a=new Int8Array(n);let j=-1;for(let i=0;i<n;i++){const t=B[i][0],nx=i<n-1?B[i+1][0]:Infinity,j0=j;while(j+1<r.T.length&&(sub?r.T[j+1]+7200<=t:r.T[j+1]<nx))j++;if(j>=0&&(sub||j>j0))a[i]=r.N[j];}a[n-1]=r.N[r.N.length-1];return a;};
   return M;})();
+/* ---------- 핵심 매물대: 거래량과 추정 청산이 함께 몰린 가격 ----------
+   최근 30일 1시간봉 거래량(가격별) × 30일 추정 청산(가격별)의 곱(기하평균)이 큰 곳. 둘 중 하나만 많으면 뽑히지 않는다.
+   같은 자리에 피보나치(1시간봉 파동)·추세(자동 추세선, 50·200 EMA)가 있으면 점수를 더한다. 두 차트가 같은 값을 쓴다. */
+const KZ=P.kz=(()=>{
+  const trend=B=>{const n=B.length,px=B[n-1][4],out=[];if(n<200)return out;
+    [50,200].forEach(m=>{const k=2/(m+1);let e=B[0][4];for(let i=1;i<n;i++)e+=k*(B[i][4]-e);out.push({p:e,t:m+'EMA'});});
+    const piv=(k,st)=>{const H=[],L=[];for(let i=Math.max(k,st);i<n-k;i++){let h=true,l=true;for(let j=i-k;j<=i+k;j++){if(j===i)continue;if(B[j][2]>B[i][2])h=false;if(B[j][3]<B[i][3])l=false;}if(h)H.push(i);if(l)L.push(i);}return{H,L};};
+    /* 차트의 자동 추세선(dtTrDraw)과 같은 규칙 */
+    const find=(Q,c,s,k,near,tol)=>{for(let a=Q.length-1;a>=1;a--)for(let b=a-1;b>=0&&b>=a-5;b--){const i=Q[b],j=Q[a];if(j-i<k*2)continue;const p=B[i][c],q=B[j][c],sl=(q-p)/(j-i);if((q-p)*s<=0)continue;let bad=0;for(let z=i+1;z<n;z++)if((B[z][4]-(p+sl*(z-i))*(1-s*.002))*s<0)bad++;if(bad>Math.max(2,(n-i)*tol))continue;const v=p+sl*(n-1-i);if(v>0&&Math.abs(v/px-1)<=near)return v;}return null;};
+    const k1=Math.max(3,Math.min(8,Math.round(n/60))),k2=Math.max(5,Math.min(20,Math.round(n/40))),a=piv(k1,n-150),b=piv(k2,0);
+    [[a.L,3,1,k1,.06,.04],[a.H,2,-1,k1,.06,.04],[b.L,3,1,k2,.25,.03],[b.H,2,-1,k2,.25,.03]].forEach(z=>{const v=find(...z);if(v!=null)out.push({p:v,t:'추세선'});});return out;};
+  /* B: 1시간봉 [시간,시,고,저,종,량], L: {pmin,step,nb,v} 가격별 청산(없으면 null) */
+  const calc=(B,L)=>{B=B.slice(-720);const n=B.length;if(n<100)return null;const px=B[n-1][4],q=Math.min(100,n);let r=0;for(let i=n-q;i<n;i++)r+=B[i][2]-B[i][3];const atr=r/q||px*.002,
+    lo=px*.88,st=Math.max(px*.0005,atr/5),nb=Math.ceil(px*.24/st),mid=j=>lo+(j+.5)*st,V=new Float64Array(nb),Q=new Float64Array(nb);
+    B.forEach(b=>{const a=(b[3]-lo)/st,c=Math.max(a+.01,(b[2]-lo)/st);for(let j=Math.max(0,Math.floor(a));j<nb&&j<c;j++)V[j]+=b[5]*(Math.min(c,j+1)-Math.max(a,j))/(c-a);});
+    if(L)for(let j=0;j<nb;j++){const k=(mid(j)-L.pmin)/L.step-.5,i=Math.floor(k);if(i>=0&&i<L.nb-1)Q[j]=L.v[i]*(1-k+i)+L.v[i+1]*(k-i);}
+    const sm=(A,s)=>{const w=Math.ceil(s*3),K=[];for(let d=-w;d<=w;d++)K.push(Math.exp(-d*d/2/s/s));const o=A.map((_,j)=>{let t=0,k=0;for(let d=-w;d<=w;d++){const i=j+d;if(i<0||i>=nb)continue;t+=A[i]*K[d+w];k+=K[d+w];}return t/k;}),m=Math.max(...o)||1;return o.map(v=>v/m);};
+    const v=sm(V,atr*.6/st),l=L?sm(Q,atr*.6/st):null,w=wvCalc(B),F=[];if(w){w.lv.forEach(z=>F.push({p:z.p,t:'피보 '+z.f}));if(w.big)w.big.lv.forEach(z=>F.push({p:z.p,t:'피보 '+z.f}));}
+    const T=trend(B),near=(A,p)=>A.filter(z=>Math.abs(z.p-p)<=atr*.8).sort((a,b)=>Math.abs(a.p-p)-Math.abs(b.p-p)),c=v.map((a,j)=>l?Math.sqrt(a*l[j]):a),
+     s=c.map((a,j)=>a*(1+.15*Math.min(2,near(F,mid(j)).length)+.15*Math.min(2,near(T,mid(j)).length)));
+    const K=[];for(let j=1;j<nb-1;j++)if(s[j]>s[j-1]&&s[j]>=s[j+1]&&(l?v[j]>=.3&&l[j]>=.3:v[j]>=.6)){let a=j,b=j;const h=Math.round(atr*.6/st);while(a>0&&j-a<h&&s[a-1]>=s[j]*.85)a--;while(b<nb-1&&b-j<h&&s[b+1]>=s[j]*.85)b++;
+      const f=near(F,mid(j))[0],t=near(T,mid(j))[0];K.push({p:mid(j),lo:mid(a)-st/2,hi:mid(b)+st/2,s:s[j],v:v[j],l:l?l[j]:null,why:['거래',...(l?['청산']:[]),...(f?[f.t]:[]),...(t?[t.t]:[])]});}
+    K.sort((a,b)=>b.s-a.s);const m=K[0];if(!m)return{L:[],liq:!!l,atr};
+    /* 가장 강한 곳 1개 + 현재가 반대편에서 그 60% 이상인 곳 1개 */
+    const o=K.find(z=>(z.p-px)*(m.p-px)<0&&z.s>=m.s*.6&&Math.abs(z.p-m.p)>atr*2);return{L:o?[m,o]:[m],all:K,liq:!!l,atr};};
+  const M={calc,r:null,coin:null,B:[],at:0,lq:null,busy:0};
+  M.tick=async()=>{const u=S.coin&&S.coin.usdt;if(!P.vz||!u||M.busy)return;const q=window.DT_LQ,L=q&&q.M&&q.M.sym===u?q.M:null;if(M.coin!==u){M.coin=u;M.r=null;M.B=[];M.at=0;M.lq=null;}
+    if(Date.now()-M.at<(M.B.length?60000:15000)&&L===M.lq)return;M.busy=1;
+    try{if(Date.now()-M.at>=15000){M.at=Date.now();const d=await fetchCandles(u,'1h',720);if(S.coin.usdt===u&&d.length)M.B=d.map(x=>[x.time,x.open,x.high,x.low,x.close,x.volume||0]);}
+      if(S.coin.usdt===u&&M.B.length){M.lq=L;M.r=calc(M.B,L?{pmin:L.pmin,step:L.step,nb:L.nb,v:L.La.map((a,j)=>a+L.Sa[j])}:null);}}catch(e){console.warn('핵심 매물대',e);}M.busy=0;all();};
+  return M;})();
 function mtBand(id,x,o,X,pw,mh){if(!MT.on)return;const a=MT.bars(id,o.B);if(!a)return;const n=a.length,w=Math.max(1,(X(1)||0)-(X(0)||0)),R=[];let z=null;for(let i=0;i<n;i++){const s=Math.sign(a[i]);if(!s){z=null;continue;}if(z&&z.s===s){z.e=i;z.m=Math.max(z.m,Math.abs(a[i]));}else R.push(z={s,b:i,e:i,m:Math.abs(a[i])});}
   R.forEach(r=>{const x0=X(r.b)-w/2,x1=X(r.e)+w/2;if(x1<0||x0>pw)return;x.fillStyle='rgba(230,255,0,.2)';x.fillRect(x0,0,x1-x0,mh);x.fillStyle='#dcf000';x.fillRect(x0,mh-5,x1-x0,5);x.fillStyle=r.s<0?'#0891b2':'#e11d48';x.fillRect(x0,mh-7,x1-x0,2);});}
 function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.clientHeight,R=window.devicePixelRatio||1;
@@ -5682,13 +5715,12 @@ function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.c
   const ob=window.dtObNow&&dtObNow(o.d);
   if(ob){const f=v=>v==null?'-':Math.round(v),t=`${ob.lo>=ob.hi?'과매도 '+ob.lo:'과매수 '+ob.hi}/4 · RSI ${f(ob.r)} · 스토 ${ob.k.map(f).join('/')}`,on=Math.max(ob.lo,ob.hi)>=3,y=P.wv?23:4;x.font='700 11px system-ui,sans-serif';const tw=x.measureText(t).width+10;x.fillStyle=on?(ob.lo>=3?'#0891b2':'#e11d48'):'rgba(255,255,255,.85)';x.fillRect(4,y,tw,17);x.fillStyle=on?'#fff':INK(.7);x.textAlign='left';x.textBaseline='middle';x.fillText(t,9,y+9);used.push([4,y,tw,17]);}
   if(MT.on){const r=MT.r,y=(P.wv?23:4)+(ob?19:0),lo=r&&r.os>=r.ob,k=r?(lo?r.os:r.ob):0,on=k>=3,t=!r?'여러 봉 겹침 계산 중…':!k?'여러 봉 겹침 0/5':`여러 봉 ${lo?'과매도':'과매수'} ${k}/5 · ${r.R.filter(q=>q.s===(lo?-1:1)).map(q=>q.n).join('·')}`;x.font='700 11px system-ui,sans-serif';const tw=x.measureText(t).width+10;x.fillStyle=on?'#e6ff00':'rgba(255,255,255,.85)';x.fillRect(4,y,tw,17);x.fillStyle=k?(lo?'#0b7285':'#c2183c'):INK(.55);x.textAlign='left';x.textBaseline='middle';x.fillText(t,9,y+9);used.push([4,y,tw,17]);}
-  const V=P.vz?o.vz:null;
-  if(V){const x0=Math.max(0,X(Math.max(0,n-120))||0),inZ=b=>V.L.some(z=>b.lo>=z.lo-1e-9&&b.hi<=z.hi+1e-9),mx=Math.max(...o.hv.map(b=>b.v))||1;
-    V.L.forEach(z=>{const a=Y(z.hi),b=Y(z.lo);if(a==null||b==null)return;x.fillStyle='rgba(200,134,10,.12)';x.fillRect(x0,Math.min(a,b),pw-x0,Math.abs(b-a));});
-    /* 청산맵이 켜져 있으면 막대가 겹치지 않게 왼쪽으로 비켜 그린다 */
-    const BW=Math.min(90,pw*.18),r=window.DT_LQ&&DT_LQ.on&&DT_LQ.M?pw-BW-4:pw;
-    o.hv.forEach(b=>{const a=Y(b.hi),d=Y(b.lo);if(a==null||d==null)return;const w=b.v/mx*BW;x.fillStyle=inZ(b)?'rgba(200,134,10,.42)':'rgba(120,120,135,.2)';x.fillRect(r-w,Math.min(a,d)+.5,w,Math.max(1,Math.abs(d-a)-1));});
-    const y=Y(V.poc);if(y!=null){x.strokeStyle='rgba(200,134,10,.75)';x.lineWidth=1.5;x.beginPath();x.moveTo(x0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();}}
+  /* 핵심 매물대만: 띠 + 그 안의 거래량 막대. 화면 밖이면 위·아래 끝에 가격만 알린다 */
+  const V=P.vz&&KZ.r&&KZ.coin===(S.coin&&S.coin.usdt)?KZ.r:null,kzT=[];o.kz=V?V.L:[];
+  if(V)V.L.forEach((z,i)=>{const a=Y(z.hi),b=Y(z.lo);if(a==null||b==null)return;const t=Math.min(a,b),e=Math.max(a,b),nm=i?'매물대':'핵심 매물대';
+    if(e<0||t>mh){const up=e<0;kzT.push([`${up?'↑':'↓'} ${nm} ${pf(z.p)}`,up?12:mh-40,i]);return;}
+    x.fillStyle=`rgba(200,134,10,${i?.13:.26})`;x.fillRect(0,t,pw,Math.max(3,e-t));x.strokeStyle=`rgba(168,111,8,${i?.45:.9})`;x.lineWidth=i?1:1.5;[t,e].forEach(y=>{x.beginPath();x.moveTo(0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();});
+    kzT.push([`${nm} · ${z.why.slice(0,sm?3:5).join('+')}`,Math.max(12,Math.min(mh-12,(t+e)/2)),i]);});
   const w=P.wv?o.w:null;
   if(w){const g=w.big,hl=(x0,p,a,ds)=>{const y=Y(p);if(y==null||y<0||y>mh)return;x.strokeStyle=INK(a);x.lineWidth=1;x.setLineDash(ds||[]);x.beginPath();x.moveTo(x0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();x.setLineDash([]);};
     const path=(Q,a,lw,ds)=>{x.strokeStyle=INK(a);x.lineWidth=lw;x.lineJoin='round';x.setLineDash(ds||[]);x.beginPath();let on=false;Q.forEach(([i,p])=>{const a1=X(i),b1=Y(p);if(a1==null||b1==null)return;on?x.lineTo(a1,b1):x.moveTo(a1,b1);on=true;});x.stroke();x.setLineDash([]);};
@@ -5706,13 +5738,13 @@ function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.c
     const own=typeof DS!=='undefined'&&!DS.hide&&DS.drawings.some(q=>q.chartId===id&&(q.tool==='fib'||q.tool==='wfib'));
     if(!own)nr(A).forEach(z=>txt(`${z.g==='ex'?z.t.replace('파 ','파 목표 '):z.t} · ${pf(z.p)}`,z.p,INK(.82),[.62,.45,.3]));
     if(g&&!own)nr(g.lv).forEach(z=>txt(`${z.f} · ${pf(z.p)}`,z.p,INK(.75),[0,.15]));}
-  if(V)V.L.forEach(z=>txt(`매물대 ${z.sh.toFixed(0)}%`,z.p,'rgba(146,94,4,.95)',[.46,.36,.56,.26,.66,.16]));
+  kzT.forEach(([t,y,i])=>{x.font=`${i?600:800} ${sm?10:11}px system-ui,sans-serif`;const w=x.measureText(t).width+8,l=[.5,.65,.35,.8,.2].map(f=>4+(pw-w-8)*f).find(v=>free(v,y-8,w,16));if(l==null)return;used.push([l,y-8,w,16]);x.fillStyle=i?'rgba(255,255,255,.85)':'#a86f08';x.fillRect(l,y-8,w,16);x.fillStyle=i?'#8a5a04':'#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,l+4,y+.5);});
   x.restore();axisDraw(id,x,ch,se,o,pw,W,mh);}
 const all=()=>IDS.forEach(id=>{if(S.charts[id]&&S.series[id])queue(id);});
 const btns=()=>[['vz-btn',P.vz],['wv-btn',P.wv]].forEach(([i,on])=>{const b=document.getElementById(i);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}});
 window.dtSpAll=all;
-window.dtSpToggle=k=>{P[k]=!P[k];localStorage.setItem(k==='vz'?'dtVzOn':'dtWvOn',P[k]?'1':'0');btns();all();};
-function boot(){if(typeof S==='undefined'||!S.charts){setTimeout(boot,800);return;}btns();all();MT.tick();setInterval(()=>{if(!document.hidden){MT.tick();all();}},1000);}
+window.dtSpToggle=k=>{P[k]=!P[k];localStorage.setItem(k==='vz'?'dtVzOn':'dtWvOn',P[k]?'1':'0');btns();all();if(k==='vz'&&P.vz){KZ.tick();if(window.DT_LQ&&DT_LQ.refresh)DT_LQ.refresh(false);}};
+function boot(){if(typeof S==='undefined'||!S.charts){setTimeout(boot,800);return;}btns();all();MT.tick();KZ.tick();setInterval(()=>{if(!document.hidden){MT.tick();KZ.tick();all();}},1000);}
 boot();
 })();
 </script>
