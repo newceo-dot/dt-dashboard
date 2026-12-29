@@ -1,6 +1,8 @@
 # 마감 탭 관련종목: 네이버 증권 테마 편입 종목에서 고른다
-# 쓰는 법: python stock/live/close_related.py stock/close.json [종목코드=테마번호 ... 테마가 없으면 종목코드=@섹터이름]
-# 번호를 주지 않은 종목은 후보 테마만 출력하고 비워 둔다. 오른 이유와 맞는 테마를 확인하고 번호를 준다.
+# 1) python stock/live/close_related.py 초안.json                 → 종목별 후보 테마만 출력
+# 2) python stock/live/close_related.py 초안.json 이유.json        → 이유·관련종목·추이·일봉을 채운다
+# 이유.json: {"sum":["요약 1~3문장"],"list":{"종목코드":{"k":"a|t|n","t":"짧은 이유 분류","why":"설명","src":[["매체","https 주소"]],"theme":테마번호 또는 "섹터이름"}}}
+# theme는 후보에 나온 번호만 쓴다. 맞는 테마가 없으면 섹터 이름을 글자로 준다.
 import concurrent.futures as F
 import json
 import re
@@ -57,24 +59,32 @@ with F.ThreadPoolExecutor(5) as ex:
     M = dict(ex.map(one, T))
 
 f = sys.argv[1]
-ARG = dict(a.split('=') for a in sys.argv[2:])
-pick = {c: int(n) for c, n in ARG.items() if n[0] != '@'}
+W0 = json.load(open(sys.argv[2], encoding='utf8')) if len(sys.argv) > 2 else None
+INFO = W0['list'] if W0 else {}
+pick = {c: z['theme'] for c, z in INFO.items() if isinstance(z.get('theme'), int)}
 J = json.load(open(f, encoding='utf8'))
+if W0:
+    J['days'][0]['sum'] = W0['sum']
 for x in J['days'][0]['list']:
     c, k = x['c'], pick.get(x['c'])
     x.pop('rl', None)
-    if ARG.get(c, '')[:1] == '@':
-        x['s'] = ARG[c][1:]
-        continue
+    x.pop('s', None)
+    if c in INFO:
+        x.update({q: INFO[c][q] for q in ('k', 't', 'why', 'src')})
+        if isinstance(INFO[c].get('theme'), str):
+            x['s'] = INFO[c]['theme']
+            continue
     if k is None:
         print(c, x['n'], x.get('t'), '→ 후보', [(n, T[n]['name']) for n in M if any(z[0] == c for z in M[n])])
         continue
-    if not any(z[0] == c for z in M[k]):
+    if not any(z[0] == c for z in M.get(k, [])):
         raise SystemExit(f'{c}는 테마 {k}에 없습니다')
     o = [z for z in M[k] if z[0] != c]
     x['rl'] = [NAME.get(k) or re.sub(r'\(.*?\)', '', T[k]['name']).strip(), [[a, b] for a, b, _ in o[:MAXN]], len(o)]
 
 # 차트에 이어 붙일 최근 일봉(close_d.json)과 카드에 그릴 60거래일 종가(sp)
+if not W0:
+    raise SystemExit(0)
 day = J['days'][0]['day'].replace('-', '')
 TOP = {x['c']: x for x in J['days'][0]['list']}
 W = {c: x['n'] for c, x in TOP.items()}
@@ -99,5 +109,5 @@ with F.ThreadPoolExecutor(6) as ex:
     BR = dict(ex.map(bars, W))
 for c, x in TOP.items():
     x['sp'] = [z[4] for z in BR[c][-60:]]
-json.dump({c: [W[c], BR[c][-60:]] for c in W}, open(re.sub(r'close\.json$', 'close_d.json', f), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({c: [W[c], BR[c][-60:]] for c in W}, open(re.sub(r'\.json$', '-bars.json', f), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(J, open(f, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))

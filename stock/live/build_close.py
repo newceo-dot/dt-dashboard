@@ -1,6 +1,6 @@
 # 장마감 급등 20종목: 네이버 상승 순위 → 15:30 종가로 다시 계산 → JSON
 # 쓰는 법: python stock/live/build_close.py out.json  (정규장이 끝난 15:35 이후, 그날 안에)
-# 상승 이유(why)는 넣지 않는다. 뉴스·공시를 확인한 뒤 따로 채운다.
+# 상승 이유(why)는 넣지 않는다. 뉴스·공시를 확인해 이유 파일을 만든 뒤 close_related.py로 채운다.
 import concurrent.futures as F
 import datetime as T
 import json
@@ -53,7 +53,13 @@ def one(z):
 
 R = [x for x in F.ThreadPoolExecutor(8).map(one, L) if x]
 R.sort(key=lambda x: -x['r'])
-json.dump({'day': now.strftime('%Y-%m-%d'), 'at': now.strftime('%H:%M'), 'min': MINV, 'list': R[:N]},
+if len(R) < N:
+    raise SystemExit(f'오늘 거래된 상승 종목이 {len(R)}개뿐입니다. 휴장일이거나 자료를 받지 못했습니다')
+IX = []
+for k, n in (('KOSPI', '코스피'), ('KOSDAQ', '코스닥')):
+    z = get(f'https://m.stock.naver.com/api/index/{k}/basic')
+    IX.append([n, num(z['closePrice']), float(z['fluctuationsRatio'])])
+json.dump({'v': 1, 'days': [{'day': now.strftime('%Y-%m-%d'), 'at': now.strftime('%H:%M'), 'min': MINV, 'list': R[:N], 'ix': IX, 'sum': []}]},
           open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 for i, x in enumerate(R[:N + 4], 1):
     print(i, x['c'], x['n'], x['m'], x['p'], x['d'], x['r'], x['v'], x['last'])

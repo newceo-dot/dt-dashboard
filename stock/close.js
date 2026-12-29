@@ -7,7 +7,9 @@ const dt=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}/${d}(${W[new Da
 /* 최근 60거래일 종가 추이 */
 const spark=a=>{if(!a||a.length<2)return '';const lo=Math.min(...a),hi=Math.max(...a),k=hi-lo||1,P=a.map((v,i)=>`${(2+i/(a.length-1)*72).toFixed(1)},${(30-(v-lo)/k*26).toFixed(1)}`),up=a[a.length-1]>=a[0];
  return `<svg class="cl-g ${up?'up':'dn'}" viewBox="0 0 78 34" width="78" height="34" aria-hidden="true"><polyline points="${P.join(' ')}"/><circle cx="${P[P.length-1].split(',')[0]}" cy="${P[P.length-1].split(',')[1]}" r="2.4"/></svg>`;};
-let BR=null;const loadB=()=>BR||(BR=fetch('close_d.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{BR=null;return {};}));
+/* 매일 자동으로 갱신되는 stock-close 가지를 먼저 보고, 안 되면 사이트에 든 자료를 쓴다 */
+const RAW='https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-close/',tq=()=>'?t='+Math.floor(Date.now()/3e5),get=u=>fetch(u,{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+let BR=null;const loadB=()=>BR||(BR=Promise.all([get('close_d.json'),get(RAW+'close_d.json'+tq())]).then(([a,b])=>{if(!a&&!b)BR=null;return {...a,...b};}));
 window.cvBars=()=>loadB();
 const draw=()=>{const h=$('clBody');if(!days.length){h.innerHTML=`<p>${bad?'마감 자료를 불러오지 못했어요. 새로고침해 주세요.':'불러오는 중이에요.'}</p>`;return;}
  const op=new Set([...h.querySelectorAll('.cl-r[open]')].map(d=>d.dataset.r));
@@ -31,4 +33,6 @@ const st=document.createElement('style');st.textContent=`.cl-sum{display:flex;fl
 .cl-r summary{cursor:pointer;font-size:13.5px;font-weight:700;padding:8px 0}.cl-r .rsb{margin:4px 0 0}.cl-s{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.cl-s a{font-size:12.5px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:8px;padding:8px 10px}@media(max-width:760px){.cl-l{grid-template-columns:minmax(0,1fr)}}`;document.head.appendChild(st);
 $('clBody').addEventListener('click',async e=>{const v=e.target.closest('[data-cv]');if(v){const c=v.dataset.cv,B=await loadB();if(!(window.cvOpenX&&await window.cvOpenX(c,B[c])))location.href='https://m.stock.naver.com/domestic/stock/'+encodeURIComponent(c)+'/total';return;}const b=e.target.closest('[data-cs]');if(!b)return;srt=b.dataset.cs;draw();$('clBody').querySelector(`[data-cs="${srt}"]`).focus({preventScroll:true});});
 $('clBody').addEventListener('change',e=>{if(e.target.id==='clDay'){cur=+e.target.value;draw();$('clDay').focus({preventScroll:true});}});
-draw();fetch('close.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{days=j.days||[];bad=!days.length;draw();}).catch(()=>{bad=1;draw();});}
+const pull=()=>Promise.all([get(RAW+'close.json'+tq()),get('close.json')]).then(L=>{const b=L.filter(j=>j&&Array.isArray(j.days)&&j.days.length).sort((a,b)=>a.days[0].day<b.days[0].day?1:-1)[0];
+ if(!b){if(!days.length){bad=1;draw();}return;}const s=b.days[0].day+b.days[0].at;if(days.length&&s===sig)return;sig=s;const k=cur?days[cur].day:'';days=b.days;cur=Math.max(0,days.findIndex(d=>d.day===k));BR=null;draw();});
+let sig='';draw();pull();setInterval(()=>{if(!document.hidden)pull();},6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});}

@@ -1,0 +1,53 @@
+name: stock-close
+# 평일 장 마감 뒤 예약 작업이 claude/ 가지에 올린 마감 초안(stock/close-draft*.json)을 검사해, 통과하면 stock-close 가지에 올린다.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['stock/close-draft.json']
+permissions:
+  contents: write
+concurrency:
+  group: stock-close
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            stock/live
+            stock/close.json
+            stock/close_d.json
+          sparse-checkout-cone-mode: false
+      - name: 초안 검사
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          R="https://raw.githubusercontent.com/$REPO"
+          curl -sfL --retry 3 --max-filesize 300000 "$R/$SHA/stock/close-draft.json" -o /tmp/draft.json
+          curl -sfL --retry 3 --max-filesize 1500000 "$R/$SHA/stock/close-draft-bars.json" -o /tmp/draft-bars.json
+          mkdir /tmp/old
+          if ! { curl -sfL "$R/stock-close/close.json" -o /tmp/old/close.json && curl -sfL "$R/stock-close/close_d.json" -o /tmp/old/close_d.json; }; then cp stock/close.json stock/close_d.json /tmp/old/; fi
+          set -o pipefail
+          python3 stock/live/check_close.py /tmp/draft.json /tmp/pub /tmp/old/close.json /tmp/old/close_d.json | tee -a "$GITHUB_STEP_SUMMARY"
+          test -s /tmp/pub/close.json
+      - name: stock-close 가지에 올리기
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd /tmp/pub && git init -q -b stock-close
+          git config user.name "stock-live-bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "close $(date -u +%F)"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$REPO.git" stock-close
+      - name: 다 쓴 초안 가지 지우기
+        if: success() && startsWith(github.ref_name, 'claude/stock-close-')
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+        run: cd /tmp/pub && git push -q "https://x-access-token:$TOKEN@github.com/$REPO.git" --delete "$REF" || true

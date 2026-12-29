@@ -99,4 +99,4 @@ def main():
     json.dump({'at': f'{NOW.month}/{NOW.day}({w}) {NOW:%H:%M}', 'ts': int(NOW.timestamp()), 'list': ok[:TOP]}, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
-main()
+if __name__ == '__main__': main()
