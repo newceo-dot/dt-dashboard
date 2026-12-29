@@ -1083,6 +1083,7 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
      <button type="button" class="cv-btn" id="cvCf" aria-pressed="true" title="겹침 구간: 큰 파동(최근 250봉 고저)·작은 파동(최근 60봉 고저)의 피보나치 선과 매물대(최근 120봉 거래량이 몰린 가격대)가 겹치는 곳. 보라 띠 = 3가지 겹침, 연보라 점선 = 2가지 겹침. ">겹침</button>
      <button type="button" class="cv-btn" id="cvBx" aria-pressed="true" title="박스권·추세선 자동 작도: 연한 회색 상자 = 최근 고점·저점이 비슷한 높이에서 반복된 박스권, 초록 선 = 최근 두 저점을 이은 지지 추세선, 분홍 선 = 최근 두 고점을 이은 저항 추세선 (점선 = 앞으로 연장)">박스·추세</button>
      <button type="button" class="cv-btn" id="cvVz" aria-pressed="true" title="매물대: 최근 120봉에서 거래가 많이 쌓인 가격대 최대 3곳(주황 띠)과 가장 많이 쌓인 가격(주황 선). 오른쪽 막대 = 가격대별 거래량">매물대</button>
+     <button type="button" class="cv-btn" id="cvZ4" aria-pressed="true" title="4시간봉 주요 매물대: 최근 180개 4시간봉에서 꼬리가 여러 번 겹치고 거래가 몰린 가격 구간. 위 저항(빨강)·아래 지지(초록) 각 2곳까지. 참고용 표시이고 매수 신호가 아님">4H 매물대</button>
      <button type="button" class="cv-btn" id="cvBt" aria-pressed="true" title="큰 추세선: 차트에 있는 봉 전체에서 높아지는 저점을 이은 상승 지지선과 낮아지는 고점을 이은 하락 저항선(진한 빨강), 상승선과 나란한 채널(파란 가는 선)">큰 추세선</button>
      <button type="button" class="cv-btn" id="cvLog" aria-pressed="false" title="로그 눈금">로그</button>
      <button type="button" class="cv-btn" id="cvAuto" aria-pressed="true" title="가격 자동 맞춤 (가격축을 끌면 꺼진다)">자동</button>
@@ -3019,7 +3020,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   for(const c of F){const u=byC(c);if(u&&u.n)names[c]=u.n;try{const J=await loadD(c),d=J&&J.d;const Z=d?ebZones(d):null;if(Z&&Z.L)eb[c]=Z.L.map(z=>({p:Math.round(z.p),k:z.cats.length,t:z.cats.join('·')}));}catch(e){}}
   return {rbs,eb,names,fav:F};};
  /* 차트 파일이 멈춘 날 뒤의 일봉을 장 마감 뒤 자동 갱신되는 bars.json으로 채운다. 같은 날 종가가 맞을 때만 붙인다 */
- let brP=null,brD=null;const loadBars=()=>brP||(brP=fetch('https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-strategy/bars.json',{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():{}).then(j=>{brD=j.d||{};setTimeout(listCh,0);return brD;}).catch(()=>{setTimeout(()=>{brP=null;},60000);return {};}));
+ let brP=null,brD=null,brZ=null;const loadBars=()=>brP||(brP=fetch('https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-strategy/bars.json',{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():{}).then(j=>{brD=j.d||{};brZ=j.z||null;setTimeout(listCh,0);return brD;}).catch(()=>{setTimeout(()=>{brP=null;},60000);return {};}));
  const loadD=async c=>{if(cache[c])return cache[c];const [J,R]=await Promise.all([loadD0(c),loadBars()]),a=R[c],d=J&&J.d;if(d)d.forEach(z=>{if(!(z[1]>0&&z[2]>0&&z[3]>0)&&z[4]>0)z[1]=z[2]=z[3]=z[4];});/* 거래정지일 0원 */
   if(a&&d&&d.length&&!J.br){const L=d[d.length-1],o=a.find(z=>z[0]===L[0]);if(o&&Math.abs(o[4]/L[4]-1)<=.006){a.forEach(z=>{if(z[0]>L[0])d.push(z.slice());});J.br=1;}}return J;};
  const loadD0=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
@@ -3282,7 +3283,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  window.cvMkReset=()=>{MKS=[];};
  window.cvMkFlush=()=>{if(!B.length)return;const lo=itr(G.lo),hi=itr(G.hi),top=G.mt+9,bot=G.mt+G.mh-9;
   /* 현재가는 제자리에 고정하고 태그는 위·아래로 비켜 놓는다. 근거 1개짜리는 자리가 없으면 아래 목록에만 남긴다 */
-  const lp=B[B.length-1],ny=yOfP(lp[4]),nowIn=lp[4]>=lo&&lp[4]<=hi,GP=18,kd=m=>/^(겹|매물)/.test(m.ab)?'겹':/^[지저]\d/.test(m.ab)?'지저':/^반등/.test(m.ab)?'반등':/선$/.test(m.ab)?'선':/^박/.test(m.ab)?'박':m.ab,own=m=>+((m.ab.match(/^[겹지저](\d)/)||[])[1]||1);
+  const lp=B[B.length-1],ny=yOfP(lp[4]),nowIn=lp[4]>=lo&&lp[4]<=hi,GP=18,kd=m=>/^(겹|매물|4H)/.test(m.ab)?'겹':/^[지저]\d/.test(m.ab)?'지저':/^반등/.test(m.ab)?'반등':/선$/.test(m.ab)?'선':/^박/.test(m.ab)?'박':m.ab,own=m=>+((m.ab.match(/^[겹지저](\d)/)||[])[1]||1);
   const cand=MKS.filter(m=>m.p>=lo&&m.p<=hi).map(m=>Object.assign({},m,{y:yOfP(m.p)}));
   cand.forEach(m=>{const near=new Set(cand.filter(q=>q!==m&&kd(q)!==kd(m)&&Math.abs(q.p/m.p-1)<=.01).map(kd));m.nn=own(m)+near.size;m.lv=m.ab==='진입'||m.nn>=3?2:m.nn===2?1:0;});
   const lay=L=>{L.sort((a,b)=>a.y-b.y);const up=L.filter(m=>!nowIn||m.p>=lp[4]),dn=L.filter(m=>nowIn&&m.p<lp[4]);
@@ -3357,7 +3358,23 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    const y=yOfP(z.p),t=`매물대 ${z.sh.toFixed(0)}%`;if(y<44||y>mh-8)return;ctx.font='600 10px Kakao Small Sans,system-ui,sans-serif';const w=ctx.measureText(t).width+6;
    const hit=x=>LBO.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y-7<o[1]+o[3]&&y+7>o[1]),x=[.46,.36,.56,.26,.66,.16].map(f=>pw*f).find(v=>v+w<pw-46&&!hit(v));if(x==null)return;
    LBO.push([x,y-7,w,14]);ctx.fillStyle='rgba(255,255,255,.72)';ctx.fillRect(x,y-7,w,14);ctx.fillStyle='rgba(146,94,4,.95)';ctx.fillText(t,x+3,y+.5);});ctx.restore();};
- window.cvVzDraw=vzFront;
+
+ /* ---------- 4시간봉 주요 매물대: 꼬리가 여러 번 겹친 자리만 (계산식은 live/zones-core.js). 어느 봉으로 보든 같은 자리를 그린다 ----------
+    자료 순서: 키움 프로그램이 준 값 → 매일 갱신되는 bars.json → 암호화폐는 바이낸스 4시간봉. 없으면 그리지 않는다 */
+ const z4M={},z4K={BTC:1,ETH:1,SOL:1,XRP:1,BNB:1,DOGE:1,ADA:1,AVAX:1,LINK:1};let z4B=null,z4P=null;
+ const z4Get=()=>{const c=cur&&cur.c;if(!c)return null;const w=window.kwZ4;if(w&&w[c])return w[c];const k=c.startsWith('X:')?c.slice(2):'';
+  if(z4K[k]&&window.kz4Pack){const o=z4M[c]||(z4M[c]={at:0,z:null});if(Date.now()-o.at>6e5){o.at=Date.now();fetch(`https://api.binance.com/api/v3/klines?symbol=${k}USDT&interval=4h&limit=200`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).then(a=>{if(!Array.isArray(a))return;o.z=window.kz4Pack(a.filter(b=>b[6]<Date.now()).map(b=>[b[0]/1000,+b[1],+b[2],+b[3],+b[4],+b[5]]));if(cur&&cur.c===c)draw();}).catch(()=>{});}return o.z;}
+  if(!z4B&&!z4P)z4P=loadBars().then(()=>{z4B=brZ;if(cur&&z4B&&z4B[cur.c])draw();setTimeout(()=>{if(!z4B)z4P=null;},60000);});return z4B&&z4B[c]||null;};
+ const z4On=()=>{if(CV.z4===0||!B.length)return null;const z=z4Get();if(!z||!Array.isArray(z.L))return null;const p=B[B.length-1][4];return {z,p,L:z.L.map(([lo,hi,w,t])=>({lo,hi,w,t,m:(lo+hi)/2,up:(lo+hi)/2>=p}))};};
+ const z4Col=(u,a)=>u?`rgba(200,35,50,${a})`:`rgba(18,135,75,${a})`;
+ const z4Back=()=>{const o=z4On();if(!o)return;const pw=G.pw,mh=G.mt+G.mh;ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();ctx.setLineDash([]);
+  o.L.forEach(z=>{const a=yOfP(z.hi),b=yOfP(z.lo),t=Math.min(a,b),h=Math.max(3,Math.abs(b-a));ctx.fillStyle=z4Col(z.up,.13);ctx.fillRect(0,t,pw,h);ctx.strokeStyle=z4Col(z.up,.75);ctx.lineWidth=1;[t,t+h].forEach(y=>{ctx.beginPath();ctx.moveTo(0,Math.round(y)+.5);ctx.lineTo(pw,Math.round(y)+.5);ctx.stroke();});});ctx.restore();};
+ const z4Front=()=>{const o=z4On();if(!o)return;const pw=G.pw,mh=G.mt+G.mh,at=new Date(o.z.t*1000).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}),inn=z=>o.p>=z.lo-o.z.a*.25&&o.p<=z.hi+o.z.a*.25,mid=!o.L.some(inn);
+  ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='700 10.5px Kakao Small Sans,system-ui,sans-serif';
+  o.L.forEach(z=>{const nm=z.up?'저항':'지지';mkAdd(z.m,'4H'+nm,z.up?'#c82332':'#12874b',`4시간 매물대 ${nm} (꼬리 ${z.w}번 겹침)`,`${pf(z.lo)}~${pf(z.hi)} · ${inn(z)?'지금 이 자리에 닿음':mid?'지금은 매물대 사이(중간)':'지금 가격과 떨어져 있음'} · ${at} 4시간봉까지`);
+   const y=yOfP(z.m),t=`4H ${nm} ${pf(z.lo)}~${pf(z.hi)} · 꼬리 ${z.w}번`;if(y<44||y>mh-8)return;const w=ctx.measureText(t).width+8,hit=x=>LBO.some(q=>x<q[0]+q[2]&&x+w>q[0]&&y-8<q[1]+q[3]&&y+8>q[1]),x=[.02,.12,.22,.32,.42,.52].map(f=>pw*f).find(v=>v+w<pw-46&&!hit(v));if(x==null)return;
+   LBO.push([x,y-8,w,16]);ctx.fillStyle=z4Col(z.up,.92);ctx.fillRect(x,y-8,w,16);ctx.fillStyle='#fff';ctx.fillText(t,x+4,y+.5);});ctx.restore();};
+ window.cvVzDraw=()=>{z4Front();vzFront();};
  /* ---------- 큰 추세선: 비트코인 차트와 같은 규칙. 봉 전체에서 저점 2개(높아짐)·고점 2개(낮아짐)를 잇고, 그 뒤 종가가 3% 넘게 벗어난 선은 버린다 ---------- */
  const btCalc=B0=>{const n=B0.length;if(n<40)return null;const d=B0.map(b=>b[2]>0&&b[3]>0?b:[b[0],b[4],b[4],b[4],b[4],b[5]]),pr=d[n-1][4],k=Math.max(5,Math.min(20,Math.round(n/40)));
   const H=[],L=[];for(let i=k;i<n-k;i++){let h=true,l=true;for(let j=i-k;j<=i+k;j++){if(d[j][2]>d[i][2])h=false;if(d[j][3]<d[i][3])l=false;}if(h)H.push(i);if(l)L.push(i);}
@@ -3373,8 +3390,8 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   ctx.strokeStyle='rgba(183,28,28,.62)';ctx.lineWidth=2.4;[R.s,R.r].forEach(t=>{if(t)put(t,0);});
   ctx.fillStyle='rgba(183,28,28,.62)';[R.s,R.r].forEach(t=>{if(t)[[t.i1,t.p1],[t.i2,t.p2]].forEach(([i,p])=>{ctx.beginPath();ctx.arc(xOfI(i),yOfP(p),3,0,7);ctx.fill();});});ctx.restore();};
  window.cvBtDraw=()=>{if(CV.bt===0||btC.B!==B||!btC.R)return;const D=i=>tl(B[i][0],true).replace(/^20(?=\d\d\.)/,'');[btC.R.s,btC.R.r].forEach(t=>{if(t)mkAdd(t.now,t.up?'큰지선':'큰저선','#b71c1c',t.up?'큰 상승 추세선 지금 위치':'큰 하락 추세선 지금 위치',`${D(t.i1)} ${pf(t.p1)} → ${D(t.i2)} ${pf(t.p2)}${t.brk?(t.up?' · 아래로 이탈':' · 위로 돌파'):''}`);});};
- [['cvVz','vz'],['cvBt','bt']].forEach(([id,k])=>{const b=$(id),f=()=>b.setAttribute('aria-pressed',CV[k]!==0);f();b.addEventListener('click',()=>{CV[k]=CV[k]===0?1:0;cvSave();f();draw();});});
- window.cvCfBack=()=>{vzBack();cfDraw();btBack();};window.cvCfDraw=()=>cfMk.forEach(z=>mkAdd(z.p,'겹'+z.k,'#334155',`겹침 ${z.k}중`,z.t));
+ [['cvVz','vz'],['cvZ4','z4'],['cvBt','bt']].forEach(([id,k])=>{const b=$(id),f=()=>b.setAttribute('aria-pressed',CV[k]!==0);f();b.addEventListener('click',()=>{CV[k]=CV[k]===0?1:0;cvSave();f();draw();});});
+ window.cvCfBack=()=>{vzBack();z4Back();cfDraw();btBack();};window.cvCfDraw=()=>cfMk.forEach(z=>mkAdd(z.p,'겹'+z.k,'#334155',`겹침 ${z.k}중`,z.t));
  /* ---------- 파동 세기: 시작점부터 1~5파를 세고, 끝난 파동은 버리고 반대 방향 1파부터 다시 센다 ----------
     봉 = [날짜,시,고,저,종,량]. 결과 w: {d:1 상승|-1 하락, pt:[시작,1파끝,2파끝,…], m:끝난 추진파 수(1→1파, 2→3파, 3→5파), T:조정 끝 후보, cor:조정 중, lv:[가격선], past:[정리한 파동]} */
  const wvCalc=B0=>{const B=B0.map(b=>b[2]>0&&b[3]>0?b:[b[0],b[4],b[4],b[4],b[4],b[5]]),n=B.length,s=Math.max(0,n-250);if(n<30)return null;
@@ -3629,7 +3646,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   window.cvViewApply=M=>{const C=window.cvViewGet(),a=JSON.stringify(C.cv)!==JSON.stringify(M.cv),b=JSON.stringify(C.draw)!==JSON.stringify(M.draw);if(!a&&!b)return;
    if(a){SK.forEach(k=>{const v=M.cv[k];if(['ma','ov','pn','p'].includes(k))CV[k]=Object.assign({},DEF[k],v&&typeof v==='object'?cp(v):{});else if(v==null){if(k in DEF)CV[k]=DEF[k];else delete CV[k];}else CV[k]=cp(v);});vxSync();LW('etfdash-cv2',CV);}
    if(b){Object.keys(DR).forEach(c=>{delete DR[c];});Object.assign(DR,cp(M.draw));if(sel&&!(cur&&myD().some(z=>z.id===sel)))sel=null;LW('etfdash-draw2',DR);}
-   try{if(a){$('cvType').value=CV.type;[['cvVz','vz'],['cvBt','bt'],['cvBx','bx'],['cvCf','cf'],['cvWf','wf'],['cvEb','eb'],['cvBfdn','bfdn'],['cvBfup','bfup']].forEach(([i,k])=>$(i).setAttribute('aria-pressed',CV[k]!==0));if(!$('cvIndP').contains(document.activeElement))drawInd();tbState();}if(B.length){if(a)calc();fit();draw();}selBar();fibPanel();}catch(e){console.error(e);}};}
+   try{if(a){$('cvType').value=CV.type;[['cvVz','vz'],['cvZ4','z4'],['cvBt','bt'],['cvBx','bx'],['cvCf','cf'],['cvWf','wf'],['cvEb','eb'],['cvBfdn','bfdn'],['cvBfup','bfup']].forEach(([i,k])=>$(i).setAttribute('aria-pressed',CV[k]!==0));if(!$('cvIndP').contains(document.activeElement))drawInd();tbState();}if(B.length){if(a)calc();fit();draw();}selBar();fibPanel();}catch(e){console.error(e);}};}
  window.cvEbScan=ebScan;window.cvEbName=EBN;
  window.cvScpR=drawScp;
  window.cvChkRun=chkRun;
@@ -3712,6 +3729,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const so=document.getElementById('sort');if(so)so.addEventListener('change',upd);set(open);upd();
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
+<script src="live/zones-core.js?v=4e7f84bb"></script>
 <script src="live.js?v=7d550e21"></script>
 <script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=3dc62b0d"></script>
 </body></html>
