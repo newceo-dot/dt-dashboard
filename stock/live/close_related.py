@@ -1,5 +1,5 @@
 # 마감 탭 관련종목: 네이버 증권 테마 편입 종목에서 고른다
-# 쓰는 법: python stock/live/close_related.py stock/close.json [종목코드=테마번호 ...]
+# 쓰는 법: python stock/live/close_related.py stock/close.json [종목코드=테마번호 ... 테마가 없으면 종목코드=@섹터이름]
 # 번호를 주지 않은 종목은 후보 테마만 출력하고 비워 둔다. 오른 이유와 맞는 테마를 확인하고 번호를 준다.
 import concurrent.futures as F
 import json
@@ -57,11 +57,15 @@ with F.ThreadPoolExecutor(5) as ex:
     M = dict(ex.map(one, T))
 
 f = sys.argv[1]
-pick = {c: int(n) for c, n in (a.split('=') for a in sys.argv[2:])}
+ARG = dict(a.split('=') for a in sys.argv[2:])
+pick = {c: int(n) for c, n in ARG.items() if n[0] != '@'}
 J = json.load(open(f, encoding='utf8'))
 for x in J['days'][0]['list']:
     c, k = x['c'], pick.get(x['c'])
     x.pop('rl', None)
+    if ARG.get(c, '')[:1] == '@':
+        x['s'] = ARG[c][1:]
+        continue
     if k is None:
         print(c, x['n'], x.get('t'), '→ 후보', [(n, T[n]['name']) for n in M if any(z[0] == c for z in M[n])])
         continue
