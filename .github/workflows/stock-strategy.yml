@@ -26,6 +26,7 @@ jobs:
         with:
           sparse-checkout: |
             stock/data.json
+            stock/hit_news.json
             stock/charts/u/index.json
             stock/strategy-core.js
             stock/live
@@ -34,7 +35,11 @@ jobs:
         run: |
           curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/scan.json" -o /tmp/prev.json || true
           curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/hours.json" -o /tmp/prevhours.json
-          node stock/live/build_strategy.js /tmp/prev.json /tmp/prevhours.json /tmp/scan.json /tmp/hours.json
+          for f in hits hit_news; do curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/$f.json" -o /tmp/prev$f.json || true; done
+          node stock/live/build_strategy.js /tmp/prev.json /tmp/prevhours.json /tmp/scan.json /tmp/hours.json /tmp/prevhits.json /tmp/hits.json
+          [ -f /tmp/hits.json ] || cp /tmp/prevhits.json /tmp/hits.json
+          [ -f /tmp/prevhit_news.json ] || cp stock/hit_news.json /tmp/prevhit_news.json
+          timeout 120 python3 stock/live/build_hit_news.py /tmp/hits.json /tmp/prevhit_news.json /tmp/hit_news.json || cp /tmp/prevhit_news.json /tmp/hit_news.json
           curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/bars.json" -o /tmp/prevbars.json || true
           node stock/live/build_bars.js /tmp/prevbars.json /tmp/bars.json || echo '일봉은 이전 것을 그대로 둔다'
           curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/flow.json" -o /tmp/prevflow.json || true
@@ -49,6 +54,7 @@ jobs:
           cd /tmp && rm -rf pub && mkdir pub && cd pub
           git init -q -b stock-strategy
           cp /tmp/scan.json /tmp/hours.json .
+          for f in hits hit_news; do if [ -f /tmp/$f.json ]; then cp /tmp/$f.json .; fi; done
           [ -f /tmp/bars.json ] && cp /tmp/bars.json .
           if [ -f /tmp/flow.json ]; then cp /tmp/flow.json .; fi
           git config user.name "stock-live-bot"

@@ -1,4 +1,5 @@
-"""마감 초안 검사기. 사용: python3 stock/live/check_close.py 초안.json 결과폴더 [이전close.json 이전close_d.json] [--draft]
+"""마감 초안 검사기. 사용: python3 stock/live/check_close.py 초안.json 결과폴더 [이전close.json 이전close_d.json [이전why.json]] [--draft]
+why.json에는 급등한 날마다 {코드:{날짜:[등락률, 거래대금 억, 상한가 1·0, 이유]}}를 계속 쌓는다(종목 탭의 저장한 종목에 쓴다).
 숫자나 형식이 틀리면 결과를 만들지 않고 1로 끝난다(사이트는 이전 자료를 유지).
 이유의 근거 기사가 하나도 열리지 않으면 그 종목만 '이유 못 찾음'으로 바꾼다. --draft: 인터넷 확인을 건너뛴다."""
 import sys, os, re, json, concurrent.futures as cf
@@ -75,8 +76,12 @@ def main():
     days = ([D] + [d for d in days if d['day'] != D['day']])[:KEEP]
     bars = {c: old[c] for d in days[1:] for x in d['list'] for c in [x['c']] if c in old}   # 지난 날은 급등 종목 일봉만 남긴다
     bars.update({c: [z[0], z[1]] for c, z in B.items() if CODE.match(c) and text(z[0], 1, 30) and bars_ok(z[1])})
+    why = {}
+    if len(A) >= 5 and os.path.exists(A[4]): why = json.load(open(A[4], encoding='utf-8'))   # 읽지 못하면 멈춘다: 쌓아 둔 이유를 지우지 않으려고
+    for d in reversed(days):
+        for x in d['list']: why.setdefault(x['c'], {})[d['day'].replace('-', '')] = [x['r'], x['v'], int(x['r'] >= 29 and x['p'] >= x['hi']), '' if x['k'] == 'n' else x['why']]
     os.makedirs(out, exist_ok=True)
-    for n, v in (('close.json', {'v': 1, 'days': days}), ('close_d.json', bars)):
+    for n, v in (('close.json', {'v': 1, 'days': days}), ('close_d.json', bars), ('why.json', why)):
         json.dump(v, open(os.path.join(out, n), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"{D['day']} 20종목 통과, 이유 못 찾음 {sum(x['k'] == 'n' for x in L)}개, 보관 {len(days)}일")
 

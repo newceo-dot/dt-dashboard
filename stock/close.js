@@ -10,7 +10,7 @@ const spark=a=>{if(!a||a.length<2)return '';const lo=Math.min(...a),hi=Math.max(
 /* 매일 자동으로 갱신되는 stock-close 가지를 먼저 보고, 안 되면 사이트에 든 자료를 쓴다 */
 const RAW='https://raw.githubusercontent.com/newceo-dot/dt-dashboard/stock-close/',tq=()=>'?t='+Math.floor(Date.now()/3e5),get=u=>fetch(u,{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null);
 let BR=null;const loadB=()=>BR||(BR=Promise.all([get('close_d.json'),get(RAW+'close_d.json'+tq())]).then(([a,b])=>{if(!a&&!b)BR=null;return {...a,...b};}));
-window.cvBars=()=>loadB();
+window.cvBars=()=>loadB();window.cvCloseDays=()=>PL.then(()=>days);
 const draw=()=>{const h=$('clBody');if(!days.length){h.innerHTML=`<p>${bad?'마감 자료를 불러오지 못했어요. 새로고침해 주세요.':'불러오는 중이에요.'}</p>`;return;}
  const op=new Set([...h.querySelectorAll('.cl-r[open]')].map(d=>d.dataset.r));
  const D=days[cur],L=D.list.map((x,i)=>({...x,i:i+1})).sort((a,b)=>srt==='v'?b.v-a.v:a.i-b.i);
@@ -35,4 +35,4 @@ $('clBody').addEventListener('click',async e=>{const v=e.target.closest('[data-c
 $('clBody').addEventListener('change',e=>{if(e.target.id==='clDay'){cur=+e.target.value;draw();$('clDay').focus({preventScroll:true});}});
 const pull=()=>Promise.all([get(RAW+'close.json'+tq()),get('close.json')]).then(L=>{const b=L.filter(j=>j&&Array.isArray(j.days)&&j.days.length).sort((a,b)=>a.days[0].day<b.days[0].day?1:-1)[0];
  if(!b){if(!days.length){bad=1;draw();}return;}const s=b.days[0].day+b.days[0].at;if(days.length&&s===sig)return;sig=s;const k=cur?days[cur].day:'';days=b.days;cur=Math.max(0,days.findIndex(d=>d.day===k));BR=null;draw();});
-let sig='';draw();pull();setInterval(()=>{if(!document.hidden)pull();},6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});}
+let sig='';draw();const PL=pull();setInterval(()=>{if(!document.hidden)pull();},6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});}

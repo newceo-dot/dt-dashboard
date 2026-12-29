@@ -32,8 +32,10 @@ jobs:
           curl -sfL --retry 3 --max-filesize 1500000 "$R/$SHA/stock/close-draft-bars.json" -o /tmp/draft-bars.json
           mkdir /tmp/old
           if ! { curl -sfL "$R/stock-close/close.json" -o /tmp/old/close.json && curl -sfL "$R/stock-close/close_d.json" -o /tmp/old/close_d.json; }; then cp stock/close.json stock/close_d.json /tmp/old/; fi
+          code=$(curl -sL --retry 3 -o /tmp/old/why.json -w '%{http_code}' "$R/stock-close/why.json")
+          if [ "$code" = 404 ]; then rm -f /tmp/old/why.json; elif [ "$code" != 200 ]; then echo "이전 이유 기록을 받지 못함 $code"; exit 1; fi
           set -o pipefail
-          python3 stock/live/check_close.py /tmp/draft.json /tmp/pub /tmp/old/close.json /tmp/old/close_d.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 stock/live/check_close.py /tmp/draft.json /tmp/pub /tmp/old/close.json /tmp/old/close_d.json /tmp/old/why.json | tee -a "$GITHUB_STEP_SUMMARY"
           test -s /tmp/pub/close.json
       - name: stock-close 가지에 올리기
         env:
