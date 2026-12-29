@@ -954,6 +954,17 @@ h1,h2,h3,h4,.brand,.tick .ix b,.kp b,.px b,.cv-ti b,.cv-px b,.ig-gv b,.fr-v,.cbi
 .fl-r,.fl-hd{grid-template-columns:34px minmax(74px,1.5fr) minmax(48px,.95fr) minmax(42px,.85fr) minmax(42px,.85fr)!important;gap:11px!important}.fl-r>:first-child{font-size:12px}.fl-p{font-size:14.5px}.fl-c{font-size:12.5px}.fl-r .fl-b em{font-size:12px!important}.fl-hd span{font-size:12px}}
 .cv-bf .bf-t,.cv-lgd .bf-t{background:var(--card);border-radius:12px;min-height:48px;padding:6px 14px;font-size:15px}.cv-bf{padding:0!important;background:none!important}.cv-lgd,.cv-bf{margin:12px 0}
 .hero{grid-template-columns:minmax(0,1fr)!important}.fav-sp button{grid-template-columns:minmax(0,1fr) 76px auto}.fav-sp .sp{display:flex;flex-direction:column;align-items:center;gap:2px}.fav-sp .sp svg{width:76px;height:30px;display:block}.fav-sp .sp small{font-size:11.5px;font-weight:700;white-space:nowrap}.fav-sp .pe{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:5.6em}.fav-sp .pe em{font-size:15px}.mini-x{margin-top:8px}.mini-x summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);min-height:32px;display:flex;align-items:center}.mini-x[open] summary{margin-bottom:4px}
+/* 종목 분류: 옆으로 미는 줄 대신 이름 붙은 선택 칸 */
+.ff-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:14px;padding:4px}
+.ff-seg button{font:inherit;font-size:15px;font-weight:700;min-height:42px;border:0;border-radius:11px;background:none;color:var(--ink);cursor:pointer;white-space:nowrap}.ff-seg button[aria-pressed=true]{background:var(--ink);color:#fff}.ff-seg .n{font-weight:500;opacity:.65;margin-left:4px}
+.ff-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.ff{position:relative;display:block;background:var(--soft);border-radius:14px;box-shadow:inset 0 0 0 1.5px transparent}.ff.on{background:#fffbe0;box-shadow:inset 0 0 0 1.5px var(--ink)}.ff:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.ff>span{position:absolute;left:14px;top:8px;font-size:12.5px;color:var(--mut);pointer-events:none}
+.ff select{appearance:none;-webkit-appearance:none;width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--ink);border:0;outline:0;cursor:pointer;height:58px;padding:22px 30px 4px 14px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center!important;border-radius:14px}
+.ff-top{display:flex;align-items:center;gap:8px;margin:12px 4px 8px}.ff-top .cnt{margin:0;font-weight:700;white-space:nowrap}
+#fClr{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 6px;white-space:nowrap;flex:none;border:0;border-radius:999px;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#sort{margin-left:auto;min-width:0;flex:0 1 auto;max-width:62%;font:inherit;font-size:16px;font-weight:700;min-height:42px;border:0;border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px;text-overflow:ellipsis;cursor:pointer}
+@media(max-width:760px){.ff-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1121,15 +1132,18 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
  </div>
  <div class="pn" data-p="list" role="tabpanel" hidden>
  <h2 id="list">종목 분류</h2>
- <button type="button" class="fold-btn" id="fFold" aria-expanded="false" aria-controls="fBar"><span>🔍 분류·정렬</span><small id="fSum"></small><b aria-hidden="true">▾</b></button>
  <div class="bar" id="fBar">
-  <div class="chips scroll" id="fPre" role="group" aria-label="자리 찾기"></div>
-  <div class="chips scroll" id="fSec" role="group" aria-label="섹터"></div>
-  <div class="chips scroll" id="fLab" role="group" aria-label="판정"></div>
-  <div class="sel">
-   <label for="sort" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">정렬</label>
-   <select id="sort">
-    <option value="score">정렬: 종합 점수</option>
+  <div class="ff-seg" id="fPre" role="group" aria-label="목록"></div>
+  <div class="ff-g">
+   <label class="ff"><span>섹터</span><select id="fSec"></select></label>
+   <label class="ff"><span>조건</span><select id="fCond"></select></label>
+   <label class="ff"><span>등급</span><select id="fLab"></select></label>
+   <label class="ff"><span>종류</span><select id="fAcc"></select></label>
+  </div>
+ </div>
+ <div class="ff-top"><p class="cnt" id="cnt"></p><button type="button" id="fClr" hidden>초기화</button>
+   <select id="sort" aria-label="정렬">
+    <option value="score">종합 점수 높은 순</option>
     <option value="rbs">바닥 반등 점수 (이미 오른 종목 제외)</option>
     <option value="bot">바닥 신호 가산점 높은 순</option>
     <option value="r1m">1개월 수익률</option>
@@ -1146,10 +1160,7 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
     <option value="mc">시가총액</option>
     <option value="d1">오늘 등락</option>
    </select>
-   <div class="chips" id="fAcc" role="group" aria-label="계좌" style="padding:0"></div>
-  </div>
  </div>
- <p class="cnt" id="cnt"></p>
  <div id="rows"></div>
 
  </div>
@@ -2028,17 +2039,25 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const pass=x=>inMk(x)&&(fs==='all'||x.s===fs)&&(fa==='all'||x.e===1)&&PRE.find(z=>z[0]===fp)[2](x);
  const drawChips=()=>{
   const b0=S.filter(x=>inMk(x)&&(fs==='all'||x.s===fs)&&(fa==='all'||x.e===1));
-  $('fPre').innerHTML=PRE.map(([k,t,f])=>`<button type="button" data-p="${k}" aria-pressed="${fp===k}">${t}<span class="n">${k==='fav'?window.cvFAV.size:k==='hold'?Object.keys(window.cvHOLD||{}).length:b0.filter(f).length}</span></button>`).join('');
+  const cnt=(k,f)=>k==='fav'?window.cvFAV.size:k==='hold'?Object.keys(window.cvHOLD||{}).length:b0.filter(f).length;
+  const opts=(id,L,cur,def)=>{const e=$(id);e.innerHTML=L.map(([k,t,n])=>`<option value="${esc(String(k))}"${n===0&&k!==cur?' disabled':''}>${esc(t)}${n==null?'':` (${n})`}</option>`).join('');e.value=String(cur);e.parentNode.classList.toggle('on',cur!==def);};
+  const lst=fp==='fav'||fp==='hold'?fp:'all';
+  $('fPre').innerHTML=PRE.slice(0,3).map(([k,t,f])=>`<button type="button" data-p="${k}" aria-pressed="${lst===k}">${t}<span class="n">${cnt(k,f)}</span></button>`).join('');
+  opts('fCond',[['all','모든 조건']].concat(PRE.slice(3).map(([k,t,f])=>[k,t,cnt(k,f)])),lst==='all'?fp:'all','all');
   const base=S.filter(x=>inMk(x)&&(fa==='all'||x.e===1));
-  $('fSec').innerHTML=[['all','전체',base.length]].concat(SS.map(x=>[x.s,x.s,base.filter(y=>y.s===x.s).length])).map(([k,t,n])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${fs===k}">${esc(t)}<span class="n">${n}</span></button>`).join('');
+  opts('fSec',[['all','모든 섹터',base.length]].concat(SS.map(x=>[x.s,x.s,base.filter(y=>y.s===x.s).length]).filter(z=>z[2]||z[0]===fs).sort((a,b)=>a[0].localeCompare(b[0],'ko'))),fs,'all');
   const b2=S.filter(pass);
-  $('fLab').innerHTML=[[-1,'모든 등급',b2.length]].concat(GR.map(([k,lo,t],i)=>[i,k+' '+t,b2.filter(x=>x.g===i).length])).map(([k,t,n])=>`<button type="button" data-l="${k}" aria-pressed="${fl===k}">${t}<span class="n">${n}</span></button>`).join('');
-  $('fAcc').innerHTML=[['all','전체'],['etf','ETF만']].map(([k,t])=>`<button type="button" data-a="${k}" aria-pressed="${fa===k}">${t}</button>`).join('');
+  opts('fLab',[[-1,'모든 등급',b2.length]].concat(GR.map(([k,lo,t],i)=>[i,k+' '+t,b2.filter(x=>x.g===i).length])),fl,-1);
+  opts('fAcc',[['all','주식 + ETF'],['etf','ETF만']],fa,'all');
+  $('fClr').hidden=fs==='all'&&fp==='all'&&fl===-1&&fa==='all';
  };
- $('fPre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;fp=b.dataset.p;st.fp=fp;fl=-1;st.fl=-1;if(fp!=='all'){so=fp;$('sort').value=so;st.so=so;}save();drawChips();drawRows();});
- $('fSec').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;fs=b.dataset.k;st.fs=fs;save();drawAll();});
- $('fLab').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;fl=+b.dataset.l;st.fl=fl;save();drawChips();drawRows();});
- $('fAcc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;fa=b.dataset.a;st.fa=fa;save();drawChips();drawRows();});
+ const setFp=k=>{fp=k;st.fp=fp;fl=-1;st.fl=-1;if(k!=='all'&&SORT[k]){so=k;$('sort').value=so;st.so=so;}save();drawChips();drawRows();};
+ $('fPre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setFp(b.dataset.p);});
+ $('fCond').addEventListener('change',e=>setFp(e.target.value));
+ $('fSec').addEventListener('change',e=>{fs=e.target.value;st.fs=fs;save();drawAll();});
+ $('fLab').addEventListener('change',e=>{fl=+e.target.value;st.fl=fl;save();drawChips();drawRows();});
+ $('fAcc').addEventListener('change',e=>{fa=e.target.value;st.fa=fa;save();drawChips();drawRows();});
+ $('fClr').addEventListener('click',()=>{fs=st.fs='all';fp=st.fp='all';fl=st.fl=-1;fa=st.fa='all';so=st.so='score';$('sort').value=so;save();drawAll();});
 
  const spark=x=>{const a=x.cl.slice(-60),lo=Math.min(...a),hi=Math.max(...a),W=84,H=34;const pts=a.map((v,i)=>`${(i/(a.length-1)*W).toFixed(1)},${(H-2-(v-lo)/(hi-lo||1)*(H-4)).toFixed(1)}`).join(' ');const up=a[a.length-1]>=a[0];return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${up?'up':'dn'})" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;};
 
@@ -3720,13 +3739,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  el.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b)show(+b.dataset.ph);});show(cur);})();
 </script>
 <script>
-(()=>{const b=document.getElementById('fFold'),bar=document.getElementById('fBar'),sum=document.getElementById('fSum');if(!b||!bar)return;
- const K='etfdash-ffold';let open=false;try{open=localStorage.getItem(K)==='1';}catch(e){}
- const set=o=>{open=o;bar.classList.toggle('fold',!o);b.setAttribute('aria-expanded',o);try{localStorage.setItem(K,o?'1':'0');}catch(e){}};
- const txt=id=>{const x=document.querySelector('#'+id+' [aria-pressed=true]');if(!x)return '';const c=x.cloneNode(true);c.querySelectorAll('.n').forEach(n=>n.remove());return c.textContent.trim();};
- const upd=()=>{const so=document.getElementById('sort');const a=[txt('fPre'),txt('fSec'),txt('fLab')].filter(t=>t&&!/^(전체|모든 등급)$/.test(t));const st=so&&so.selectedIndex>0?so.options[so.selectedIndex].text:'';sum.textContent=(a.length?a.join(' · '):'전체 종목')+(st?' · '+st:'');};
- b.addEventListener('click',()=>set(!open));new MutationObserver(upd).observe(bar,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
- const so=document.getElementById('sort');if(so)so.addEventListener('change',upd);set(open);upd();
+(()=>{
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
 <script src="live/zones-core.js?v=4e7f84bb"></script>
