@@ -1093,7 +1093,7 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
      <button type="button" class="cv-btn" id="cvCf" aria-pressed="true" title="겹침 구간: 큰 파동(최근 250봉 고저)·작은 파동(최근 60봉 고저)의 피보나치 선과 매물대(최근 120봉 거래량이 몰린 가격대)가 겹치는 곳. 보라 띠 = 3가지 겹침, 연보라 점선 = 2가지 겹침. ">겹침</button>
      <button type="button" class="cv-btn" id="cvBx" aria-pressed="true" title="추세선 자동 작도: 초록 선 = 최근 두 저점을 이은 지지 추세선, 분홍 선 = 최근 두 고점을 이은 저항 추세선 (점선 = 앞으로 연장)">추세선</button>
      <button type="button" class="cv-btn" id="cvVz" aria-pressed="true" title="매물대: 최근 120봉에서 거래가 많이 쌓인 가격대 최대 3곳(주황 띠)과 가장 많이 쌓인 가격(주황 선). 오른쪽 막대 = 가격대별 거래량">매물대</button>
-     <button type="button" class="cv-btn" id="cvZ4" aria-pressed="true" title="4시간봉 주요 매물대: 최근 180개 4시간봉에서 꼬리가 여러 번 겹치고 거래가 몰린 가격 구간. 위 저항(빨강)·아래 지지(초록) 각 2곳까지. 참고용 표시이고 매수 신호가 아님">4H 매물대</button>
+     <button type="button" class="cv-btn" id="cvZ4" aria-pressed="true" title="일봉 주요 매물대: 최근 180개 일봉에서 꼬리가 여러 번 겹치고 거래가 몰린 가격 구간. 위 저항(빨강)·아래 지지(초록) 각 2곳까지. 참고용 표시이고 매수 신호가 아님">일봉 매물대</button>
      <button type="button" class="cv-btn" id="cvBt" aria-pressed="true" title="큰 추세선: 차트에 있는 봉 전체에서 높아지는 저점을 이은 상승 지지선과 낮아지는 고점을 이은 하락 저항선(진한 빨강), 상승선과 나란한 채널(파란 가는 선)">큰 추세선</button>
      <button type="button" class="cv-btn" id="cvLog" aria-pressed="false" title="로그 눈금">로그</button>
      <button type="button" class="cv-btn" id="cvAuto" aria-pressed="true" title="가격 자동 맞춤 (가격축을 끌면 꺼진다)">자동</button>
@@ -3301,7 +3301,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  window.cvMkReset=()=>{MKS=[];};
  window.cvMkFlush=()=>{if(!B.length)return;const lo=itr(G.lo),hi=itr(G.hi),top=G.mt+9,bot=G.mt+G.mh-9;
   /* 현재가는 제자리에 고정하고 태그는 위·아래로 비켜 놓는다. 근거 1개짜리는 자리가 없으면 아래 목록에만 남긴다 */
-  const lp=B[B.length-1],ny=yOfP(lp[4]),nowIn=lp[4]>=lo&&lp[4]<=hi,GP=18,kd=m=>/^(겹|매물|4H)/.test(m.ab)?'겹':/^[지저]\d/.test(m.ab)?'지저':/^반등/.test(m.ab)?'반등':/선$/.test(m.ab)?'선':/^박/.test(m.ab)?'박':m.ab,own=m=>+((m.ab.match(/^[겹지저](\d)/)||[])[1]||1);
+  const lp=B[B.length-1],ny=yOfP(lp[4]),nowIn=lp[4]>=lo&&lp[4]<=hi,GP=18,kd=m=>/^(겹|매물|일봉)/.test(m.ab)?'겹':/^[지저]\d/.test(m.ab)?'지저':/^반등/.test(m.ab)?'반등':/선$/.test(m.ab)?'선':/^박/.test(m.ab)?'박':m.ab,own=m=>+((m.ab.match(/^[겹지저](\d)/)||[])[1]||1);
   const cand=MKS.filter(m=>m.p>=lo&&m.p<=hi).map(m=>Object.assign({},m,{y:yOfP(m.p)}));
   cand.forEach(m=>{const near=new Set(cand.filter(q=>q!==m&&kd(q)!==kd(m)&&Math.abs(q.p/m.p-1)<=.01).map(kd));m.nn=own(m)+near.size;m.lv=m.ab==='진입'||m.nn>=3?2:m.nn===2?1:0;});
   const lay=L=>{L.sort((a,b)=>a.y-b.y);const up=L.filter(m=>!nowIn||m.p>=lp[4]),dn=L.filter(m=>nowIn&&m.p<lp[4]);
@@ -3372,24 +3372,25 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const y=Math.round(yOfP(vzR.poc))+.5;ctx.strokeStyle='rgba(180,110,0,.95)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.restore();};
  const vzFront=()=>{if(!vzR)return;const pw=G.pw,mh=G.mt+G.mh,px=B[B.length-1][4];ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';
   vzR.L.forEach((z,k)=>{const st=px>z.hi?'아래에서 받칠 후보':px<z.lo?'위에서 막힐 후보':'지금 이 안에 있음';mkAdd(z.p,'매물'+(k+1),'#a86f08',`매물대 ${k+1}위 (거래량 ${z.sh.toFixed(0)}%)`,`${pf(z.lo)}~${pf(z.hi)} · ${st}`);
-   const y=yOfP(z.p),t=`매물대 ${z.sh.toFixed(0)}%`;if(y<44||y>mh-8)return;ctx.font='700 11px Kakao Small Sans,system-ui,sans-serif';const w=ctx.measureText(t).width+8;
-   const hit=x=>LBO.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y-7<o[1]+o[3]&&y+7>o[1]),x=[.46,.36,.56,.26,.66,.16].map(f=>pw*f).find(v=>v+w<pw-46&&!hit(v));if(x==null)return;
+   const y0=yOfP(z.p),t=`매물대 ${z.sh.toFixed(0)}%`;if(y0<12||y0>mh-8)return;ctx.font='700 11px Kakao Small Sans,system-ui,sans-serif';const w=ctx.measureText(t).width+8;
+   /* 글씨는 봉을 가리지 않게 왼쪽 끝에 모으고, 겹치면 위아래로 비킨다 */
+   const x=6,hit=v=>LBO.some(q=>x<q[0]+q[2]&&x+w>q[0]&&v-8<q[1]+q[3]&&v+8>q[1]),y=[0,17,-17,34,-34,51,-51].map(q=>y0+q).find(v=>v>=12&&v<=mh-8&&!hit(v));if(y==null)return;
    LBO.push([x,y-8,w,16]);ctx.fillStyle='rgba(154,92,0,.95)';ctx.fillRect(x,y-8,w,16);ctx.fillStyle='#fff';ctx.fillText(t,x+4,y+.5);});ctx.restore();};
 
- /* ---------- 4시간봉 주요 매물대: 꼬리가 여러 번 겹친 자리만 (계산식은 live/zones-core.js). 어느 봉으로 보든 같은 자리를 그린다 ----------
-    자료 순서: 키움 프로그램이 준 값 → 매일 갱신되는 bars.json → 암호화폐는 바이낸스 4시간봉. 없으면 그리지 않는다 */
+ /* ---------- 일봉 주요 매물대: 꼬리가 여러 번 겹친 자리만 (계산식은 live/zones-core.js). 어느 봉으로 보든 같은 자리를 그린다 ----------
+    자료 순서: 키움 프로그램이 준 값 → 매일 갱신되는 bars.json → 암호화폐는 바이낸스 일봉. 없으면 그리지 않는다 */
  const z4M={},z4K={BTC:1,ETH:1,SOL:1,XRP:1,BNB:1,DOGE:1,ADA:1,AVAX:1,LINK:1};let z4B=null,z4P=null;
  const z4Get=()=>{const c=cur&&cur.c;if(!c)return null;const w=window.kwZ4;if(w&&w[c])return w[c];const k=c.startsWith('X:')?c.slice(2):'';
-  if(z4K[k]&&window.kz4Pack){const o=z4M[c]||(z4M[c]={at:0,z:null});if(Date.now()-o.at>6e5){o.at=Date.now();fetch(`https://api.binance.com/api/v3/klines?symbol=${k}USDT&interval=4h&limit=200`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).then(a=>{if(!Array.isArray(a))return;o.z=window.kz4Pack(a.filter(b=>b[6]<Date.now()).map(b=>[b[0]/1000,+b[1],+b[2],+b[3],+b[4],+b[5]]));if(cur&&cur.c===c)draw();}).catch(()=>{});}return o.z;}
+  if(z4K[k]&&window.kz4Pack){const o=z4M[c]||(z4M[c]={at:0,z:null});if(Date.now()-o.at>6e5){o.at=Date.now();fetch(`https://api.binance.com/api/v3/klines?symbol=${k}USDT&interval=1d&limit=200`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).then(a=>{if(!Array.isArray(a))return;o.z=window.kz4Pack(a.filter(b=>b[6]<Date.now()).map(b=>[b[0]/1000,+b[1],+b[2],+b[3],+b[4],+b[5]]));if(cur&&cur.c===c)draw();}).catch(()=>{});}return o.z;}
   if(!z4B&&!z4P)z4P=loadBars().then(()=>{z4B=brZ;if(cur&&z4B&&z4B[cur.c])draw();setTimeout(()=>{if(!z4B)z4P=null;},60000);});return z4B&&z4B[c]||null;};
- const z4On=()=>{if(CV.z4===0||!B.length)return null;const z=z4Get();if(!z||!Array.isArray(z.L))return null;const p=B[B.length-1][4];return {z,p,L:z.L.map(([lo,hi,w,t])=>({lo,hi,w,t,m:(lo+hi)/2,up:(lo+hi)/2>=p}))};};
+ const z4On=()=>{if(CV.z4===0||!B.length)return null;const z=z4Get();if(!z||!z.d||!Array.isArray(z.L))return null;const p=B[B.length-1][4];return {z,p,L:z.L.map(([lo,hi,w,t])=>({lo,hi,w,t,m:(lo+hi)/2,up:(lo+hi)/2>=p}))};};
  const z4Col=(u,a)=>u?`rgba(200,35,50,${a})`:`rgba(18,135,75,${a})`;
  const z4Back=()=>{const o=z4On();if(!o)return;const pw=G.pw,mh=G.mt+G.mh;ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mh);ctx.clip();ctx.setLineDash([]);
   o.L.forEach(z=>{const a=yOfP(z.hi),b=yOfP(z.lo),t=Math.min(a,b),h=Math.max(3,Math.abs(b-a));ctx.fillStyle=z4Col(z.up,.13);ctx.fillRect(0,t,pw,h);ctx.strokeStyle=z4Col(z.up,.75);ctx.lineWidth=1;[t,t+h].forEach(y=>{ctx.beginPath();ctx.moveTo(0,Math.round(y)+.5);ctx.lineTo(pw,Math.round(y)+.5);ctx.stroke();});});ctx.restore();};
  const z4Front=()=>{const o=z4On();if(!o)return;const pw=G.pw,mh=G.mt+G.mh,at=new Date(o.z.t*1000).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}),inn=z=>o.p>=z.lo-o.z.a*.25&&o.p<=z.hi+o.z.a*.25,mid=!o.L.some(inn);
   ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='700 10.5px Kakao Small Sans,system-ui,sans-serif';
-  o.L.forEach(z=>{const nm=z.up?'저항':'지지';mkAdd(z.m,'4H'+nm,z.up?'#c82332':'#12874b',`4시간 매물대 ${nm} (꼬리 ${z.w}번 겹침)`,`${pf(z.lo)}~${pf(z.hi)} · ${inn(z)?'지금 이 자리에 닿음':mid?'지금은 매물대 사이(중간)':'지금 가격과 떨어져 있음'} · ${at} 4시간봉까지`);
-   const y=yOfP(z.m),t=`4H ${nm} ${pf(z.lo)}~${pf(z.hi)} · 꼬리 ${z.w}번`;if(y<44||y>mh-8)return;const w=ctx.measureText(t).width+8,hit=x=>LBO.some(q=>x<q[0]+q[2]&&x+w>q[0]&&y-8<q[1]+q[3]&&y+8>q[1]),x=[.02,.12,.22,.32,.42,.52].map(f=>pw*f).find(v=>v+w<pw-46&&!hit(v));if(x==null)return;
+  o.L.forEach(z=>{const nm=z.up?'저항':'지지';mkAdd(z.m,'일봉'+nm,z.up?'#c82332':'#12874b',`일봉 매물대 ${nm} (꼬리 ${z.w}번 겹침)`,`${pf(z.lo)}~${pf(z.hi)} · ${inn(z)?'지금 이 자리에 닿음':mid?'지금은 매물대 사이(중간)':'지금 가격과 떨어져 있음'} · ${at} 일봉까지`);
+   const y0=yOfP(z.m),t=`일봉 ${nm} ${pf(z.lo)}~${pf(z.hi)} · 꼬리 ${z.w}번`;if(y0<12||y0>mh-8)return;const w=ctx.measureText(t).width+8;const x=6,hit=v=>LBO.some(q=>x<q[0]+q[2]&&x+w>q[0]&&v-8<q[1]+q[3]&&v+8>q[1]),y=[0,17,-17,34,-34,51,-51].map(q=>y0+q).find(v=>v>=12&&v<=mh-8&&!hit(v));if(y==null)return;
    LBO.push([x,y-8,w,16]);ctx.fillStyle=z4Col(z.up,.92);ctx.fillRect(x,y-8,w,16);ctx.fillStyle='#fff';ctx.fillText(t,x+4,y+.5);});ctx.restore();};
  window.cvVzDraw=()=>{z4Front();vzFront();};
  /* ---------- 큰 추세선: 비트코인 차트와 같은 규칙. 봉 전체에서 저점 2개(높아짐)·고점 2개(낮아짐)를 잇고, 그 뒤 종가가 3% 넘게 벗어난 선은 버린다 ---------- */
@@ -3737,7 +3738,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
 (()=>{
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
-<script src="live/zones-core.js?v=4e7f84bb"></script>
+<script src="live/zones-core.js?v=13a69a82"></script>
 <script src="live.js?v=7d550e21"></script>
 <script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=3dc62b0d"></script>
 </body></html>

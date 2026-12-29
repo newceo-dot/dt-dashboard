@@ -813,7 +813,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <button id="tr-btn" onclick="dtTrToggle()" title="자동 추세선 — 장기 상승 지지(빨강)+평행 채널(파랑), 하락 저항(분홍), 단기(초록 점선), 추세 피보(노랑 F)">╱ 추세선</button>
     <button id="wf-btn" onclick="dtWfToggle()" title="파동 피보나치 — 주식 대시보드와 같은 분석 (켜기/끄기)">〽 파동피보</button>
     <button id="vz-btn" onclick="dtSpToggle('vz')" title="매물대: 최근 30일 2시간봉에서 크게 꺾인 자리 중 거래량·추정 청산·피보나치·추세가 많이 겹치는 곳. 위 저항(빨강)·아래 지지(초록) 각 3곳까지">매물대</button>
-    <button id="z4-btn" onclick="dtSpToggle('z4')" title="4시간봉 주요 매물대: 최근 180개 4시간봉에서 꼬리가 여러 번 겹치고 거래가 몰린 가격 구간. 위 저항(빨강)·아래 지지(초록) 각 2곳까지, 빗금 띠. 참고용 표시이고 매매 신호가 아님">4H 매물대</button>
+    <button id="z4-btn" onclick="dtSpToggle('z4')" title="일봉 주요 매물대: 최근 180개 일봉에서 꼬리가 여러 번 겹치고 거래가 몰린 가격 구간. 위 저항(빨강)·아래 지지(초록) 각 2곳까지, 빗금 띠. 참고용 표시이고 매매 신호가 아님">일봉 매물대</button>
     <button id="wv-btn" onclick="dtSpToggle('wv')" title="파동 1~5파와 피보나치 (검정 반투명) — 주식 차트와 같은 계산. 자동으로 센 추정">1~5파</button>
     <button id="lq-btn" onclick="dtLqToggle()" title="추정 청산 히트맵">🔥 청산맵</button>
     <!-- 구분선 -->
@@ -5570,7 +5570,7 @@ function boot(){if(typeof S==='undefined'||!S.charts){setTimeout(boot,1000);retu
 boot();
 })();
 </script>
-<script src="stock/live/zones-core.js?v=4e7f84bb"></script>
+<script src="stock/live/zones-core.js?v=13a69a82"></script>
 <script>
 /* ===== v15: 주식 차트에서 가져온 기능 — 매물대 띠·거래량 막대, 1~5파 세기와 검정 반투명 피보나치 =====
    계산식(vzCalc·wvCalc)은 stock/index.html 과 같은 것. 봉 = [시간,시,고,저,종,량].
@@ -5707,9 +5707,9 @@ const KZ=P.kz=(()=>{
     try{if(Date.now()-M.at>=15000){M.at=Date.now();const d=await fetchCandles(u,'1h',720);if(S.coin.usdt===u&&d.length)M.B=d.map(x=>[x.time,x.open,x.high,x.low,x.close,x.volume||0]);}
       if(S.coin.usdt===u&&M.B.length){M.lq=L;M.r=calc(M.B,L?{pmin:L.pmin,step:L.step,nb:L.nb,v:L.La.map((a,j)=>a+L.Sa[j])}:null);}}catch(e){console.warn('핵심 매물대',e);}M.busy=0;all();};
   return M;})();
-/* ---------- 4시간봉 주요 매물대 (계산식은 stock/live/zones-core.js, 주식 차트와 같은 것). 끝난 4시간봉만 쓴다 ---------- */
+/* ---------- 일봉 주요 매물대 (계산식은 stock/live/zones-core.js, 주식 차트와 같은 것). 끝난 일봉만 쓴다 ---------- */
 const Z4=P.z4k={r:null,coin:null,at:0,busy:0,tick:async()=>{const u=S.coin&&S.coin.usdt;if(!P.z4||!u||Z4.busy||!window.kz4Pack)return;if(Z4.coin!==u){Z4.coin=u;Z4.r=null;Z4.at=0;}if(Date.now()-Z4.at<(Z4.r?60000:15000))return;Z4.busy=1;Z4.at=Date.now();
-  try{const d=await fetchCandles(u,'4h',200);if(S.coin.usdt===u&&d.length)Z4.r=window.kz4Pack(d.filter(b=>b.time+14400<=Date.now()/1000).map(b=>[b.time,b.open,b.high,b.low,b.close,b.volume||0]));}catch(e){console.warn('4시간 매물대',e);}Z4.busy=0;all();}};
+  try{const d=await fetchCandles(u,'1d',200);if(S.coin.usdt===u&&d.length)Z4.r=window.kz4Pack(d.filter(b=>b.time+86400<=Date.now()/1000).map(b=>[b.time,b.open,b.high,b.low,b.close,b.volume||0]));}catch(e){console.warn('일봉 매물대',e);}Z4.busy=0;all();}};
 function mtBand(id,x,o,X,pw,mh){if(!MT.on)return;const a=MT.bars(id,o.B);if(!a)return;const n=a.length,w=Math.max(1,(X(1)||0)-(X(0)||0)),R=[];let z=null;for(let i=0;i<n;i++){const s=Math.sign(a[i]);if(!s){z=null;continue;}if(z&&z.s===s){z.e=i;z.m=Math.max(z.m,Math.abs(a[i]));}else R.push(z={s,b:i,e:i,m:Math.abs(a[i])});}
   R.forEach(r=>{const x0=X(r.b)-w/2,x1=X(r.e)+w/2;if(x1<0||x0>pw)return;x.fillStyle='rgba(230,255,0,.2)';x.fillRect(x0,0,x1-x0,mh);x.fillStyle='#dcf000';x.fillRect(x0,mh-5,x1-x0,5);x.fillStyle=r.s<0?'#0891b2':'#e11d48';x.fillRect(x0,mh-7,x1-x0,2);});}
 function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.clientHeight,R=window.devicePixelRatio||1;
@@ -5733,12 +5733,12 @@ function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.c
     if(e<0||t>mh){const k=e<0?'u':'d',d=Math.abs(z.p-kpx);if(!out[k]||d<out[k].d)out[k]={d,q:[`${e<0?'↑ 저항':'↓ 지지'} ${rg}`,e<0?12:mh-40,C]};return;}
     o.kz.push([z.hi,`rgb(${C})`],[z.lo,`rgb(${C})`]);x.fillStyle=`rgba(${C},${z.top?.26:.17})`;x.fillRect(0,t,pw,Math.max(3,e-t));x.strokeStyle=`rgba(${C},.95)`;x.lineWidth=z.top?1.5:1;[t,e].forEach(y=>{x.beginPath();x.moveTo(0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();});
     kzT.push([`${up?'저항':'지지'} ${rg}${sm?'':' · '+z.why.join('·')}`,Math.max(12,Math.min(mh-12,(t+e)/2)),C]);});Object.values(out).forEach(z=>kzT.push(z.q));}
-  /* 4시간 매물대: 빗금 띠 + 왼쪽 굵은 막대 */
+  /* 일봉 매물대: 빗금 띠 + 왼쪽 굵은 막대 */
   const F4=P.z4&&Z4.r&&Z4.coin===(S.coin&&S.coin.usdt)?Z4.r:null;
   if(F4)F4.L.forEach(([lo,hi,wk])=>{const a=Y(hi),b=Y(lo);if(a==null||b==null)return;const t=Math.min(a,b),e=Math.max(Math.max(a,b),t+3),up=(lo+hi)/2>=kpx,C=up?'190,30,45':'22,130,70';if(e<0||t>mh)return;
     o.kz.push([hi,`rgb(${C})`],[lo,`rgb(${C})`]);x.save();x.beginPath();x.rect(0,t,pw,e-t);x.clip();const big=e-t>mh*.25;x.fillStyle=`rgba(${C},${big?.04:.07})`;x.fillRect(0,t,pw,e-t);x.strokeStyle=`rgba(${C},.28)`;x.lineWidth=1;x.beginPath();if(!big)for(let q=-(e-t);q<pw;q+=9){x.moveTo(q,e);x.lineTo(q+(e-t),t);}x.stroke();x.restore();
     x.strokeStyle=`rgba(${C},.8)`;x.lineWidth=1;x.setLineDash([6,3]);[t,e].forEach(y=>{x.beginPath();x.moveTo(0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();});x.setLineDash([]);x.fillStyle=`rgb(${C})`;x.fillRect(0,t,4,e-t);
-    const on=kpx>=lo-F4.a*.25&&kpx<=hi+F4.a*.25;kzT.push([`4H ${up?'저항':'지지'} ${pf(lo)} ~ ${pf(hi)}${sm?'':` · 꼬리 ${wk}번`}${on?' · 닿음':''}`,Math.max(12,Math.min(mh-12,(t+e)/2)),C]);});
+    const on=kpx>=lo-F4.a*.25&&kpx<=hi+F4.a*.25;kzT.push([`일봉 ${up?'저항':'지지'} ${pf(lo)} ~ ${pf(hi)}${sm?'':` · 꼬리 ${wk}번`}${on?' · 닿음':''}`,Math.max(12,Math.min(mh-12,(t+e)/2)),C]);});
   const w=P.wv?o.w:null;
   if(w){const g=w.big,hl=(x0,p,a,ds)=>{const y=Y(p);if(y==null||y<0||y>mh)return;x.strokeStyle=INK(a);x.lineWidth=1;x.setLineDash(ds||[]);x.beginPath();x.moveTo(x0,Math.round(y)+.5);x.lineTo(pw,Math.round(y)+.5);x.stroke();x.setLineDash([]);};
     const path=(Q,a,lw,ds)=>{x.strokeStyle=INK(a);x.lineWidth=lw;x.lineJoin='round';x.setLineDash(ds||[]);x.beginPath();let on=false;Q.forEach(([i,p])=>{const a1=X(i),b1=Y(p);if(a1==null||b1==null)return;on?x.lineTo(a1,b1):x.moveTo(a1,b1);on=true;});x.stroke();x.setLineDash([]);};
@@ -5756,7 +5756,7 @@ function draw(id){const c=canvasOf(id);if(!c)return;const W=c.clientWidth,H0=c.c
     const own=typeof DS!=='undefined'&&!DS.hide&&DS.drawings.some(q=>q.chartId===id&&(q.tool==='fib'||q.tool==='wfib'));
     if(!own)nr(A).forEach(z=>txt(`${z.g==='ex'?z.t.replace('파 ','파 목표 '):z.t} · ${pf(z.p)}`,z.p,INK(.82),[.62,.45,.3]));
     if(g&&!own)nr(g.lv).forEach(z=>txt(`${z.f} · ${pf(z.p)}`,z.p,INK(.75),[0,.15]));}
-  kzT.forEach(([t,y,C])=>{x.font=`800 ${sm?10:11}px system-ui,sans-serif`;const w=x.measureText(t).width+8,xs=[.5,.65,.35,.8,.2,1,0].map(f=>4+(pw-w-8)*f);let l;for(const q of [0,18,36,54,-18]){l=xs.find(v=>free(v,y+q-8,w,16));if(l!=null){y+=q;break;}}if(l==null)return;used.push([l,y-8,w,16]);x.fillStyle=`rgb(${C})`;x.fillRect(l,y-8,w,16);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,l+4,y+.5);});
+  kzT.forEach(([t,y,C])=>{x.font=`800 ${sm?10:11}px system-ui,sans-serif`;const w=x.measureText(t).width+8,l=6,q=[0,18,-18,36,-36,54,-54,72].find(q=>y+q>8&&y+q<mh-8&&free(l,y+q-8,w,16));if(q==null)return;y+=q;used.push([l,y-8,w,16]);x.fillStyle=`rgb(${C})`;x.fillRect(l,y-8,w,16);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.fillText(t,l+4,y+.5);});
   x.restore();axisDraw(id,x,ch,se,o,pw,W,mh);}
 const all=()=>IDS.forEach(id=>{if(S.charts[id]&&S.series[id])queue(id);});
 const btns=()=>[['vz-btn',P.vz],['z4-btn',P.z4],['wv-btn',P.wv]].forEach(([i,on])=>{const b=document.getElementById(i);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}});
