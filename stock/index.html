@@ -953,6 +953,7 @@ h1,h2,h3,h4,.brand,.tick .ix b,.kp b,.px b,.cv-ti b,.cv-px b,.ig-gv b,.fr-v,.cbi
 @media(max-width:560px){#cvCo,#cvAn,#cvFlow{padding:14px 10px}.ctg>summary{padding:6px 10px}.ctg-b{padding:2px 10px 12px}
 .fl-r,.fl-hd{grid-template-columns:34px minmax(74px,1.5fr) minmax(48px,.95fr) minmax(42px,.85fr) minmax(42px,.85fr)!important;gap:11px!important}.fl-r>:first-child{font-size:12px}.fl-p{font-size:14.5px}.fl-c{font-size:12.5px}.fl-r .fl-b em{font-size:12px!important}.fl-hd span{font-size:12px}}
 .cv-bf .bf-t,.cv-lgd .bf-t{background:var(--card);border-radius:12px;min-height:48px;padding:6px 14px;font-size:15px}.cv-bf{padding:0!important;background:none!important}.cv-lgd,.cv-bf{margin:12px 0}
+.hero{grid-template-columns:minmax(0,1fr)!important}.mini-x{margin-top:8px}.mini-x summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);min-height:32px;display:flex;align-items:center}.mini-x[open] summary{margin-bottom:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -981,14 +982,9 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
  <div class="homeIg" id="homeMine" style="margin-bottom:12px"></div>
  <section class="hero">
   <div>
-   <h1>국내·미국 주식,<br>강한 곳과 바닥인 곳</h1>
    <div class="call" id="lead"></div>
    <div class="phase" id="phase" role="group" aria-label="우라가미 국면 (눌러서 특징 보기)"><button type="button" data-ph="0">금융장세</button><button type="button" data-ph="1">실적장세</button><button type="button" class="on" data-ph="2">역금융장세</button><button type="button" class="nx" data-ph="3">역실적장세</button></div>
    <div class="ph-d" id="phD" aria-live="polite"></div>
-  </div>
-  <div>
-   <div class="kp" id="kp"></div>
-   <p class="sub" id="asof"></p>
   </div>
  </section>
  <div class="homeIg" id="homeIg"></div>
@@ -996,7 +992,7 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
 
  <h2>다음 반등 후보 섹터 <span class="mut" style="font-size:13px;font-weight:500">많이 빠졌고 · 바닥 신호가 켜지고 · 단기 흐름이 돌아서는 곳</span></h2>
  <div class="reb" id="reb"></div>
- <p class="sub" style="margin-top:8px">반등 점수(10점) = 1년 범위에서 낮은 위치 3 + 바닥 신호 평균 3 + 1개월 흐름이 3개월보다 나은 정도 2 + 20일선 위 종목 비율 2. 섹터 안 종목 2개 이상만. 누르면 그 섹터 종목으로 이동.</p>
+ <details class="mini-x"><summary>ⓘ 점수 계산법</summary><p class="sub">반등 점수(10점) = 1년 범위에서 낮은 위치 3 + 바닥 신호 평균 3 + 1개월 흐름이 3개월보다 나은 정도 2 + 20일선 위 종목 비율 2. 섹터 안 종목 2개 이상만. 누르면 그 섹터 종목으로 이동.</p></details>
 
  <div class="info-link" style="display:none;justify-content:center;margin-top:14px"><button type="button" onclick="goTab('info')" class="pick-more-b">점수 매기는 법 · 계좌별 안내 보기</button></div>
  <details class="sc-card" id="scCard"><summary>📲 휴대폰 홈 화면에 바로가기 만들기</summary>
@@ -1730,7 +1726,7 @@ function buildMarket(){
  const hb=document.getElementById('homeBrief');const hs=hb.attachShadow({mode:'open'});
  sr.querySelectorAll('style').forEach(x=>hs.appendChild(x.cloneNode(true)));
  const w=document.createElement('div');w.className='mb';w.innerHTML='<main></main>';hs.appendChild(w);const hm=w.firstChild;
- const h=document.createElement('h2');h.textContent='오늘의 시장 브리핑';hm.appendChild(h);
+ const h=document.createElement('h2');h.innerHTML='오늘의 시장 브리핑 <button type="button" class="mk-go">해설 보기 ›</button>';h.querySelector('button').onclick=()=>goTab('mkt');hm.appendChild(h);{const z=document.createElement('style');z.textContent='.regime,.asof,.top>section+section,.shock .why,.asset .note{display:none}.top{grid-template-columns:minmax(0,1fr)}.regime{padding:10px 14px}.facts{margin-top:0}.mk-go{font:inherit;font-size:13px;font-weight:700;margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}';hs.appendChild(z);}
  const asof=mm.querySelector('.asof');if(asof)hm.appendChild(asof);
  ['.regime','.top'].forEach(q=>{const el=mm.querySelector(q);if(el)hm.appendChild(el);});
  /* 마켓: 하위 탭 */
@@ -1925,13 +1921,13 @@ function init(D){
  const BM={KR:{b:D.kospi,dt:D.dates},US:{b:D.spx,dt:D.usDates}};
  const k3=r3of(D.kospi),s3=r3of(D.spx),q3=r3of(D.kosdaq);
  const md=z=>{z=String(z);return z.slice(4,6)+'/'+z.slice(6);};
- $('asof').textContent=`국내 ${md(D.asof)} · 미국 ${md(D.asofUS)} 종가 기준 · ${D.items.length}종목 (국내 ${D.items.filter(x=>x.mk==='KR').length} · 미국 ${D.items.filter(x=>x.mk==='US').length}) · 원/달러 ${D.fx}`;
+ if($('asof'))$('asof').textContent=`국내 ${md(D.asof)} · 미국 ${md(D.asofUS)} 종가 기준 · ${D.items.length}종목 (국내 ${D.items.filter(x=>x.mk==='KR').length} · 미국 ${D.items.filter(x=>x.mk==='US').length}) · 원/달러 ${D.fx}`;
  const IX=Object.fromEntries((D.idx||[]).map(z=>[z.k,z]));
  const ixv=(z,d)=>z?`<b>${z.v.toLocaleString('en-US',{maximumFractionDigits:d})}</b><em class="${cls(z.c)}">${pc(z.c)}</em>`:'<b>—</b>';
  const XK={nq:'X:NQ',spx:'X:SPX',kospi:'X:KOSPI',kosdaq:'X:KOSDAQ',gold:'X:GOLD',oil:'X:WTI',krw:'X:USDKRW'};
  $('tick').innerHTML=[['nq','나스닥100 선물',0],['spx','S&P500',0],['kospi','코스피',0],['kosdaq','코스닥',0]].map(([k,t,d])=>`<div class="ix" role="button" tabindex="0" data-cvx="${XK[k]}" title="${t} 차트 보기"><span>${t}<i class="cvi" aria-hidden="true"></i></span>${ixv(IX[k],d)}</div>`).join('')
   +`<div class="sm">${[['gold','금',0],['oil','WTI',2],['krw','원/달러',0]].map(([k,t,d])=>`<span class="ixs" role="button" tabindex="0" data-cvx="${XK[k]}" title="${t} 차트 보기">${t}${ixv(IX[k],d)}</span>`).join('')}<span>${D.made.slice(5,16).replace('-','/')} 기준</span></div>`;
- $('kp').innerHTML=[["코스피 3개월",`<span class="${cls(k3)}">${pc(k3)}</span>`,'63거래일'],["코스닥 3개월",`<span class="${cls(q3)}">${pc(q3)}</span>`,'63거래일'],["S&P500 3개월",`<span class="${cls(s3)}">${pc(s3)}</span>`,'63거래일']].map(([a,b,c],i)=>`<div role="button" tabindex="0" data-cvx="${['X:KOSPI','X:KOSDAQ','X:SPX'][i]}" title="차트 보기"><span>${a}<i class="cvi" aria-hidden="true"></i></span><b>${b}</b><span>${c}</span></div>`).join('');
+ if($('kp'))$('kp').innerHTML=[["코스피 3개월",`<span class="${cls(k3)}">${pc(k3)}</span>`,'63거래일'],["코스닥 3개월",`<span class="${cls(q3)}">${pc(q3)}</span>`,'63거래일'],["S&P500 3개월",`<span class="${cls(s3)}">${pc(s3)}</span>`,'63거래일']].map(([a,b,c],i)=>`<div role="button" tabindex="0" data-cvx="${['X:KOSPI','X:KOSDAQ','X:SPX'][i]}" title="차트 보기"><span>${a}<i class="cvi" aria-hidden="true"></i></span><b>${b}</b><span>${c}</span></div>`).join('');
 
  const weOf=dts=>{const wk=dts.map(z=>{z=String(z);const d=new Date(+z.slice(0,4),+z.slice(4,6)-1,+z.slice(6));d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toDateString();});return wk.map((w,i)=>i===wk.length-1||w!==wk[i+1]?i:-1).filter(i=>i>=0);};
  const WEM={KR:weOf(D.dates),US:weOf(D.usDates)};
@@ -2228,7 +2224,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   el.innerHTML=`<div class="ig">${fearCard()}
    <section class="ig-c"><h3>시장 체온 <small>${mkT} ${P.length}종목</small></h3>
     <div class="ig-gw">${gauge(v)}<div class="ig-gv"><b class="${temp[2]}">${Math.round(v)}%</b><span>${temp[0]}</span></div></div>
-    <p class="ig-s">20일선 위 <b>${a20}</b>/${P.length}종목 · 50일선 위 <b>${Math.round(a50/N*100)}%</b></p><p class="ig-n">${temp[1]}</p></section>
+    <p class="ig-s">20일선 위 <b>${a20}</b>/${P.length}종목 · 50일선 위 <b>${Math.round(a50/N*100)}%</b></p></section>
    <section class="ig-c"><h3>종목 등급 분포 <small>누르면 그 등급만</small></h3>
     <div class="ig-st" role="img" aria-label="등급별 종목 수">${gc.map((n,i)=>n?`<i class="g${i}" style="flex:${n}"></i>`:'').join('')}</div>
     <div class="ig-gl">${GR.map(([k,,t],i)=>`<button type="button" data-ig-g="${i}"><span class="gb g${i}">${k}</span><b>${gc[i]}</b><small>${t}</small></button>`).join('')}</div></section>
@@ -3698,7 +3694,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const el=document.getElementById('phase'),d=document.getElementById('phD');if(!el||!d)return;const cur=2,nx=3;
  const show=i=>{const z=P[i];el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ph===i));
   const T=[['cal','y','언제',z[1]],['pct','r','금리',z[2]],['bar','g','기업 실적',z[3]],['line','b','주가',z[4]],['star','p','유리한 종목',z[5]],['bulb','o','투자 방법',z[6]]];
-  d.innerHTML=`<div class="ph-w">${VZ.wheel(P.map(q=>q[0]),cur,nx,i)}<div><h4>${z[0]}${i===cur?' <em class="now">지금</em>':i===nx?' <em class="nxt">다음 차례</em>':''}</h4><p class="ph-n">금융 → 실적 → 역금융 → 역실적 순서로 도는 우라가미 구니오의 4계절 이론이에요.</p></div></div><ul class="ph-l">${T.map(([k,c,t,v])=>`<li>${VZ.ico(k,c)}<span><small>${t}</small>${v}</span></li>`).join('')}</ul><p style="margin:8px 0 0;font-size:12.5px;color:var(--mut)">투자 권유가 아니에요.</p>`;};
+  d.innerHTML=`<div class="ph-w">${VZ.wheel(P.map(q=>q[0]),cur,nx,i)}<div><h4>${z[0]}${i===cur?' <em class="now">지금</em>':i===nx?' <em class="nxt">다음 차례</em>':''}</h4></div></div><ul class="ph-l">${T.slice(1,4).map(([k,c,t,v])=>`<li>${VZ.ico(k,c)}<span><small>${t}</small>${v}</span></li>`).join('')}</ul><details class="mini-x"><summary>언제 · 유리한 종목 · 투자 방법</summary><ul class="ph-l">${[T[0],T[4],T[5]].map(([k,c,t,v])=>`<li>${VZ.ico(k,c)}<span><small>${t}</small>${v}</span></li>`).join('')}</ul><p class="sub">우라가미 4계절 이론 · 투자 권유가 아니에요.</p></details>`;};
  el.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b)show(+b.dataset.ph);});show(cur);})();
 </script>
 <script>
