@@ -33,7 +33,7 @@ jobs:
           mkdir /tmp/old
           if ! { curl -sfL "$R/stock-close/close.json" -o /tmp/old/close.json && curl -sfL "$R/stock-close/close_d.json" -o /tmp/old/close_d.json; }; then cp stock/close.json stock/close_d.json /tmp/old/; fi
           code=$(curl -sL --retry 3 -o /tmp/old/why.json -w '%{http_code}' "$R/stock-close/why.json")
-          if [ "$code" = 404 ]; then rm -f /tmp/old/why.json; elif [ "$code" != 200 ]; then echo "이전 이유 기록을 받지 못함 $code"; exit 1; fi
+          if [ "$code" != 200 ]; then echo "이전 이유 기록을 받지 못함 $code (쌓아 둔 이유를 지우지 않으려고 멈춤)"; exit 1; fi
           set -o pipefail
           python3 stock/live/check_close.py /tmp/draft.json /tmp/pub /tmp/old/close.json /tmp/old/close_d.json /tmp/old/why.json | tee -a "$GITHUB_STEP_SUMMARY"
           test -s /tmp/pub/close.json
