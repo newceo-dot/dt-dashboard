@@ -1085,6 +1085,7 @@ return {ico,ring,semi,bar,pos,wheel,C};})();
     <div class="cv-tb">
      <div class="cv-seg" id="cvTf" role="group" aria-label="봉 주기"></div>
      <select id="cvType" aria-label="차트 형태"><option value="candle">캔들</option><option value="hollow">속 빈 캔들</option><option value="ha">하이킨아시</option><option value="bar">바 (OHLC)</option><option value="line">라인</option><option value="area">영역</option></select>
+     <i id="cvCt" hidden></i>
      <button type="button" class="cv-btn" id="cvInd" aria-expanded="false">지표</button>
      <button type="button" class="cv-btn" id="cvWf" aria-pressed="true" title="파동 피보나치 (회색 지그재그 = 파동, 숫자 = 앞 파동 대비 되돌림 비율, ★ = 피보 비율 근처)">파동</button>
      <button type="button" class="cv-btn" id="cvBfdn" aria-pressed="true" title="하락 파동 1~5파와 피보나치 보이기">하락 피보</button>
@@ -2321,9 +2322,9 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const ICH=[['t','전환선 (9)','#29b6f6'],['k','기준선 (26)','#ff7043'],['chk','후행스팬','#9ccc65'],['sa','선행스팬 1','#e0262f'],['sb','선행스팬 2','#1d5fd8'],['cu','구름 · 양운 (1이 위)','#e0262f'],['cd','구름 · 음운 (2가 위)','#1d5fd8']];
  const icO=k=>(CV.ic&&CV.ic[k])||{},icOn=k=>!icO(k).off,icC=k=>icO(k).c||ICH.find(z=>z[0]===k)[2],icSet=(k,o)=>{CV.ic=Object.assign({},CV.ic,{[k]:Object.assign({},icO(k),o)});};
  const maC=k=>(CV.mc&&CV.mc[k])||MA.find(z=>z[0]===k)[2],maW=k=>(CV.mw&&+CV.mw[k])||MAW[k]||2;
- const TFS={'1':['1분','a',1,1],'3':['3분','a',3,1],'5':['5분','b',1,5],'15':['15분','f',1,15],'30':['30분','f',2,15],'45':['45분','f',3,15],'60':['1시간','h',1,60],'120':['2시간','h',2,60],'240':['4시간','h',4,60],'D':['일'],'W':['주'],'M':['월'],'Y':['년']};
- const TFMAIN=['1','5','15','60','240','D','W','M','Y'],TFMORE=['3','30','45','120'];
- const intra=tf=>!!TFS[tf][1];
+ const TFS={'1':['1분','a',1,1],'3':['3분','a',3,1],'5':['5분','b',1,5],'15':['15분','f',1,15],'30':['30분','f',2,15],'45':['45분','f',3,15],'60':['1시간','h',1,60],'120':['2시간','h',2,60],'240':['4시간','h',4,60],'T300':['300틱','T300',1,1],'T500':['500틱','T500',1,1],'T900':['900틱','T900',1,1],'D':['일'],'W':['주'],'M':['월'],'Y':['년']};
+ const TFMAIN=['T300','T500','T900','1','5','15','60','240','D','W','M','Y'],TFMORE=['3','30','45','120'];
+ const intra=tf=>!!TFS[tf][1],tkN=tf=>tf[0]==='T'?+tf.slice(1):0;
  if(!TFS[CV.tf])CV.tf='D';
  const cache={},mcache={};
  let cur=null,B=[],R=[],A=[],I={},stepE=1,stepS=1,view={end:0,n:120},hover=null,auto=true,man=null,G=null;
@@ -2407,9 +2408,10 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
    if(cu&&cu[6]===k){cu[2]=Math.max(cu[2],b[2]);cu[3]=Math.min(cu[3],b[3]);cu[4]=b[4];cu[5]+=b[5];}else{cu=[b[0],b[1],b[2],b[3],b[4],b[5],k];o.push(cu);}}
   return o.map(b=>b.slice(0,6));};
  const build=()=>{const tf=CV.tf,J=cache[cur.c];if(!J)return [];
+  if(tkN(tf))return tcache[cur.c+tf]||[];
   if(intra(tf)){const M=mcache[cur.c];if(!M)return [];const [,src,nn,base]=TFS[tf];return aggT(M[src]||[],nn,base);}
   if(tf==='D')return J.d||[];if(tf==='W')return aggK(J.d||[],wkKey);const M=monthly(J);if(tf==='M')return M;return aggK(M,t=>Math.floor(t/100));};
- const abs=t=>{const s=String(t);return Date.UTC(+s.slice(0,4),s.length>=6?+s.slice(4,6)-1:0,s.length>=8?+s.slice(6,8):1,s.length>=12?+s.slice(8,10):0,s.length>=12?+s.slice(10,12):0)/60000;};
+ const abs=t=>{const s=String(t);return Date.UTC(+s.slice(0,4),s.length>=6?+s.slice(4,6)-1:0,s.length>=8?+s.slice(6,8):1,s.length>=12?+s.slice(8,10):0,s.length>=12?+s.slice(10,12):0,s.length>=14?+s.slice(13,15).padEnd(2,'0'):0)/60000;};
  const stepOf=end=>{const n=A.length;if(n<2)return 1440;const k=Math.min(20,n-1),ds=[];if(end){for(let i=n-k;i<n;i++)ds.push(A[i]-A[i-1]);}else{for(let i=1;i<=k;i++)ds.push(A[i]-A[i-1]);}ds.sort((a,b)=>a-b);return ds[ds.length>>1]||1;};
  const a2i=a=>{const n=A.length;if(!n)return 0;if(a>=A[n-1])return n-1+(a-A[n-1])/stepE;if(a<=A[0])return (a-A[0])/stepS;let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=a)lo=m;else hi=m;}return lo+(a-A[lo])/(A[hi]-A[lo]);};
  const i2a=i=>{const n=A.length;if(!n)return 0;if(i>=n-1)return A[n-1]+(i-n+1)*stepE;if(i<=0)return A[0]+i*stepS;const f=Math.floor(i);return A[f]+(i-f)*(A[f+1]-A[f]);};
@@ -2643,6 +2645,7 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   if(window.cvRzDraw)window.cvRzDraw();
   if(window.cvDvDraw)window.cvDvDraw(i0,i1);
   mtLabel(pw,mh0);
+  if(window.cvCtDraw)try{window.cvCtDraw(ctx,yOfP,pw,mh0);}catch(e){}
   {const H=cvc.clientHeight||0,top=G.mt+G.mh,y=H-top>90?(top+H)/2-22:H-74;for(const id of ['cvOvP','cvOvN']){const e=document.getElementById(id);if(e)e.style.top=Math.max(0,y)+'px';}}
   if(!hideD){myD().forEach(d=>{if(d.ty!=='vl')drawShape(d,d.id===sel);});if(tmpMs)drawShape(tmpMs,false);if(draft&&draft.ty!=='vl')drawShape(draft,true);}
   ctx.restore();
@@ -2795,12 +2798,13 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
   const upd=()=>{const a=parseFloat($('cvFa').value),b=parseFloat($('cvFbb').value);if(isFinite(a)&&isFinite(b)&&a!==b){F.pts[0].p=a;F.pts[1].p=b;drSave();draw();fibPanelLater();}};$('cvFa').addEventListener('change',upd);$('cvFbb').addEventListener('change',upd);};
 
  /* ---------- 툴바 ---------- */
+ window.cvTools={cur:()=>cur&&{key:tkCr(cur)?'b:'+cur.c.slice(2)+'USDT':'s:'+cur.c,n:cur.n,dg:cur.mk==='KR'&&!cur.c.startsWith('X:')?0:B.length&&B[B.length-1][4]<1?5:B.length&&B[B.length-1][4]<100?3:2,kr:tkKr(cur)},at:(x,y)=>{const r=cvc.getBoundingClientRect(),v=y-r.top;return !G||x<r.left||x>r.left+G.pw||v<G.mt||v>G.mt+G.mh?null:{p:pOfY(v),left:r.left,w:G.pw};},redraw:()=>{if(B.length)draw();}};
  const drawTb=()=>{$('cvTf').innerHTML=TFMAIN.map(k=>`<button type="button" data-tf="${k}" aria-pressed="${CV.tf===k}">${TFS[k][0]}</button>`).join('')+`<select id="cvTfM" aria-label="다른 주기" class="${TFMORE.includes(CV.tf)?'on':''}"><option value="">더보기</option>${TFMORE.map(k=>`<option value="${k}" ${CV.tf===k?'selected':''}>${TFS[k][0]}</option>`).join('')}</select>`;
   $('cvType').value=CV.type;tbState();};
  const tbState=()=>{fitB();$('cvLog').setAttribute('aria-pressed',!!CV.log);$('cvAuto').setAttribute('aria-pressed',auto);box.style.setProperty('--k',panesOn().length);};
  $('cvTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;setTf(b.dataset.tf);});
  $('cvTf').addEventListener('change',e=>{if(e.target.id==='cvTfM'&&e.target.value)setTf(e.target.value);});
- const setTf=tf=>{if(cur&&cur.u&&intra(tf)&&!kwMinOk(cur)){showMsg('이 종목 분봉은 키움 연결이나 내 중계 서버가 있을 때 나와요. 왼쪽 아래 「실시간」을 눌러 설정하세요.');setTimeout(()=>{if(B.length)showMsg('');},1800);return;}CV.tf=tf;cvSave();drawTb();refresh();};
+ const setTf=tf=>{if(cur&&tkN(tf)&&!tkOk(cur)){showMsg(tkWhy(cur));setTimeout(()=>{if(B.length)showMsg('');},4000);return;}if(cur&&cur.u&&intra(tf)&&!tkN(tf)&&!kwMinOk(cur)){showMsg('이 종목 분봉은 키움 연결이나 내 중계 서버가 있을 때 나와요. 왼쪽 아래 「실시간」을 눌러 설정하세요.');setTimeout(()=>{if(B.length)showMsg('');},1800);return;}CV.tf=tf;cvSave();drawTb();refresh();};
  $('cvType').addEventListener('change',e=>{CV.type=e.target.value;cvSave();calc();draw();});
  $('cvLog').addEventListener('click',()=>{CV.log=CV.log?0:1;cvSave();auto=true;man=null;tbState();draw();});
  $('cvAuto').addEventListener('click',()=>{auto=true;man=null;tbState();draw();});
@@ -3044,10 +3048,19 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const loadD0=async c=>{if(cache[c])return cache[c];const ux=UMAP.get(c);if(ux){const sh=shC[ux.sh]||(shC[ux.sh]=fetch('charts/u/'+ux.sh+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}));const o=await sh;if(!o[c])throw new Error('none');return cache[c]=o[c];}const fn=fnm(c);let hv=0;for(const ch of fn)hv=(hv*31+ch.charCodeAt(0))%100003;const kk=hv%40;const ko=await(kC[kk]||(kC[kk]=fetch('charts/k/'+kk+'.json').then(r=>r.ok?r.json():{}).catch(()=>{kC[kk]=null;return {};})));if(ko[fn])return cache[c]=ko[fn];const r=await fetch('charts/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);return cache[c]=await r.json();};
  const loadM=async c=>{if(mcache[c])return mcache[c];const x0=byC(c);if(x0&&x0.u&&kwMinOk(x0)){try{const d=await window.cvKiwoomMin(c);if(d&&d.a&&d.a.length){const M={c,a:[],b:[],f:[],h:[]};applyMin(M,d);return mcache[c]=M;}}catch(e){}if(x0.u)throw new Error('kiwoom');}const r=await fetch('charts/m/'+fnm(c)+'.json');if(!r.ok)throw new Error(r.status);{const M=await r.json();if(pendMin[c]){try{applyMin(M,pendMin[c]);}catch(e){}delete pendMin[c];}return mcache[c]=M;}};
  let token=0;
+ /* 틱봉: 국내 주식은 키움(키움 프로그램 안 또는 이 PC의 키움 중계기), 코인은 바이낸스 체결. 시각은 yyyymmddHHMM.초 로 둬서 분봉과 같은 방식으로 읽힌다 */
+ const tcache={},tkKr=x=>x&&(x.mk==='KR'||!x.mk)&&/^[0-9][0-9A-Z]{5}$/.test(x.c),tkCr=x=>x&&x.c.startsWith('X:')&&z4K[x.c.slice(2)]&&window.DTTickBars,tkIn=()=>window.parent!==window&&location.hostname==='127.0.0.1',tkRe=()=>{try{return localStorage.getItem('etfdash-kiwoom')==='1';}catch(e){return false;}};
+ const tkOk=x=>!!(tkCr(x)||tkKr(x)&&(tkIn()||tkRe())),tkWhy=x=>tkKr(x)?'국내 주식 틱봉은 키움이 연결된 PC에서 나와요. 키움 자동매매 프로그램의 차트에서 보거나, 왼쪽 아래 「실시간」에서 키움 연결을 켜 주세요.':'틱봉은 국내 주식과 코인만 볼 수 있어요. 이 종목은 공개된 체결 자료가 없어요.';
+ const tkT=ms=>{const s=new Date(ms+324e5).toISOString().replace(/[^0-9]/g,'');return +(s.slice(0,12)+'.'+s.slice(12,14));};
+ const loadT=async(x,tf)=>{const n=tkN(tf);let a;if(tkCr(x))a=(await window.DTTickBars('b:'+x.c.slice(2)+'USDT',n)).map(b=>[tkT(b.s),b.o,b.h,b.l,b.c,b.v]);
+  else{const r=await fetch(tkIn()?`/kw/tick?code=${x.c}&n=${n}`:`http://127.0.0.1:8790/t?code=${x.c}&n=${n}`,{cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok)throw new Error(r.status);a=(await r.json()).map(b=>[+(b[0].slice(0,12)+'.'+b[0].slice(12)),b[1],b[2],b[3],b[4],b[5]]);}
+  if(!a.length)throw new Error('none');return tcache[x.c+tf]=a;};
+ let tkB=0;setInterval(async()=>{const x=cur,tf=CV.tf;if(!x||!tkN(tf)||tkB||document.hidden||mode||document.body.dataset.tab!=='chart'||!tcache[x.c+tf])return;tkB=1;
+  try{await loadT(x,tf);if(cur===x&&CV.tf===tf){const n0=B.length,t0=B[0]&&B[0][0],end=view.end>=n0-1.5;B=build();calc();if(end)view.end+=B.length-n0;else if(t0){const i=B.findIndex(b=>b[0]===t0),j=i<0?0:i;view.end+=j;}draw();}}catch(e){}tkB=0;},5000);
  const setBars=()=>{B=build();calc();resetView();tbState();showMsg(B.length?'':'이 주기의 데이터가 없다.');fit();draw();fibPanel();selBar();if(window.cvChkRun)window.cvChkRun();};
- const refresh=async()=>{if(!cur)return;const c=cur.c,my=++token;if(!cache[c]||(intra(CV.tf)&&!mcache[c])){B=[];showMsg('불러오는 중…');draw();}
-  if(intra(CV.tf)&&cur.u&&!kwMinOk(cur)){CV.tf='D';drawTb();}
-  try{await loadD(c);if(intra(CV.tf))await loadM(c);}catch(e){if(my===token)showMsg(intra(CV.tf)?'분봉 데이터를 불러오지 못했다.':'차트 데이터를 불러오지 못했다.');return;}
+ const refresh=async()=>{if(!cur)return;const c=cur.c,my=++token;if(tkN(CV.tf)&&!tkOk(cur)){CV.tf='D';drawTb();}const tk=tkN(CV.tf);if(!cache[c]||(tk?!tcache[c+CV.tf]:intra(CV.tf)&&!mcache[c])){B=[];showMsg('불러오는 중…');draw();}
+  if(intra(CV.tf)&&!tk&&cur.u&&!kwMinOk(cur)){CV.tf='D';drawTb();}
+  try{await loadD(c);if(tk)await loadT(cur,CV.tf);else if(intra(CV.tf))await loadM(c);}catch(e){if(my===token)showMsg(tk?'틱봉을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.':intra(CV.tf)?'분봉 데이터를 불러오지 못했다.':'차트 데이터를 불러오지 못했다.');return;}
   if(my!==token||cur.c!==c)return;head();setBars();
   const L=scopeList(),i=L.findIndex(z=>z.c===c),nx=L[(i+1)%L.length];if(nx&&!cache[nx.c])loadD(nx.c).catch(()=>{});};
  /* ---------- 실시간: 마지막 봉 고치기 (live.js가 부름) ---------- */
@@ -3739,6 +3752,10 @@ const drawRbs=()=>{const L=S.filter(x=>inMk(x)&&x.rbs.ok).sort((a,b)=>b.rbs.sc-a
  const cp=document.getElementById('scCopy');if(cp)cp.addEventListener('click',async()=>{const u=document.getElementById('scUrl').textContent;try{await navigator.clipboard.writeText(u);cp.textContent='복사했어요 ✓';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('scUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='길게 눌러 복사하세요';}setTimeout(()=>{cp.textContent='주소 복사';},2500);});})();
 </script>
 <script src="live/zones-core.js?v=13a69a82"></script>
-<script src="live.js?v=7d550e21"></script>
+<script src="live/chart-tools.js?v=1652b400"></script>
+<script src="live.js?v=9715ad01"></script>
+<script>(function go(){const T=window.cvTools;if(!T){setTimeout(go,300);return;}const hoga=p=>{const u=p<2000?1:p<5000?5:p<20000?10:p<50000?50:p<200000?100:p<500000?500:1000;return Math.round(p/u)*u;};
+const t=T&&window.DTTools&&DTTools({host:document.getElementById('cvCt'),cls:'cv-btn',cur:T.cur,at:(x,y)=>{const r=T.at(x,y),c=T.cur();if(r&&c)r.p=c.kr?hoga(r.p):+r.p.toFixed(c.dg);return r;},snap:(c,p)=>c.kr?hoga(p):+p.toFixed(c.dg),
+ price:k=>{const L=(window.DTLIVE||{})[k.startsWith('b:')?'X:'+k.slice(2).replace(/USDT$/,''):k.slice(2)];return L&&L.p;},lines:()=>T.redraw()});if(t)window.cvCtDraw=t.draw;})();</script>
 <script src="strategy-core.js?v=67616eb4"></script><script src="strategy.js?v=3dc62b0d"></script>
 </body></html>

@@ -693,7 +693,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
 @media (max-width:900px){#hd-tools{flex-wrap:wrap;flex-shrink:1!important;margin-left:0!important;width:100%;gap:4px!important}#hd-tools>button{margin-left:0!important}}
 #lq-btn.on{background:#c0392b;color:#fff;border-color:#c0392b}
 #vz-btn,#z4-btn,#wv-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#8a5a04;border:1px solid #e3c68a;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px;white-space:nowrap}
-#vz-btn.on{background:#a86f08;color:#fff;border-color:#a86f08}#z4-btn{color:#0f5132;border-color:#9fcfb4}#z4-btn.on{background:#12874b;color:#fff;border-color:#12874b}#wv-btn{color:#0f172a;border-color:#b8bfca}#wv-btn.on{background:#0f172a;color:#fff;border-color:#0f172a}
+#vz-btn.on{background:#a86f08;color:#fff;border-color:#a86f08}.ct-btn{display:inline-flex;align-items:center;background:#fff;color:#7c2d12;border:1px solid #e0b79b;border-radius:4px;padding:3px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;margin-left:4px;white-space:nowrap}.ct-btn.on{background:#9a3412;color:#fff;border-color:#9a3412}#z4-btn{color:#0f5132;border-color:#9fcfb4}#z4-btn.on{background:#12874b;color:#fff;border-color:#12874b}#wv-btn{color:#0f172a;border-color:#b8bfca}#wv-btn.on{background:#0f172a;color:#fff;border-color:#0f172a}
 #wf-btn.on{background:#6a4fd8;color:#fff;border-color:#6a4fd8}
 #ip-tabs{display:flex;position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
 #ip-tabs button{flex:1;border:none;background:none;padding:7px 0;font-size:11px;font-weight:800;color:#777;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit}
@@ -814,6 +814,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <button id="wf-btn" onclick="dtWfToggle()" title="파동 피보나치 — 주식 대시보드와 같은 분석 (켜기/끄기)">〽 파동피보</button>
     <button id="vz-btn" onclick="dtSpToggle('vz')" title="매물대: 최근 30일 2시간봉에서 크게 꺾인 자리 중 거래량·추정 청산·피보나치·추세가 많이 겹치는 곳. 위 저항(빨강)·아래 지지(초록) 각 3곳까지">매물대</button>
     <button id="z4-btn" onclick="dtSpToggle('z4')" title="일봉 주요 매물대: 최근 180개 일봉에서 꼬리가 여러 번 겹치고 거래가 몰린 가격 구간. 위 저항(빨강)·아래 지지(초록) 각 2곳까지, 빗금 띠. 참고용 표시이고 매매 신호가 아님">일봉 매물대</button>
+    <i id="ct-host" hidden></i>
     <button id="wv-btn" onclick="dtSpToggle('wv')" title="파동 1~5파와 피보나치 (검정 반투명) — 주식 차트와 같은 계산. 자동으로 센 추정">1~5파</button>
     <button id="lq-btn" onclick="dtLqToggle()" title="추정 청산 히트맵">🔥 청산맵</button>
     <!-- 구분선 -->
@@ -5571,6 +5572,15 @@ boot();
 })();
 </script>
 <script src="stock/live/zones-core.js?v=13a69a82"></script>
+<script src="stock/live/chart-tools.js?v=1652b400"></script>
+<script>
+/* 주식 차트와 같이 쓰는 가격 알림·틱봉 신호 (stock/live/chart-tools.js) */
+(()=>{const key=c=>c.usdt.startsWith('F:')?'f:'+c.usdt.slice(2):c.usdt.includes(':')?'h:'+c.usdt:'b:'+c.usdt;let old=[];
+const px=c=>(S.prices[c.code]||{}).price,cur=()=>{const c=typeof S!=='undefined'&&S.coin;if(!c)return null;const p=px(c)||0;return {key:key(c),n:c.name,dg:p>=1000?1:p>=100?2:p>=1?3:5};};
+const lines=L=>{if(typeof S==='undefined'||!S.series)return;for(const [s,l] of old)try{s.removePriceLine(l);}catch(e){}old=[];for(const id of ['cL','cR']){const s=S.series[id];if(s)for(const a of L)try{old.push([s,s.createPriceLine({price:a.y,color:'#b45309',lineWidth:2,lineStyle:2,axisLabelVisible:true,title:'✏ 알림'})]);}catch(e){}}};
+const at=(x,y)=>{for(const id of ['cL','cR']){const e=document.getElementById(id),s=S.series[id];if(!e||!s)continue;const r=e.getBoundingClientRect();if(!r.width||x<r.left||x>r.right||y<r.top||y>r.bottom)continue;const p=s.coordinateToPrice(y-r.top);return p>0?{p:+p.toFixed(cur().dg),left:r.left,w:r.width}:null;}return null;};
+const go=()=>{if(typeof S==='undefined'||!S.series||!S.series.cL||!S.series.cR){setTimeout(go,600);return;}window.DTTools&&DTTools({host:document.getElementById('ct-host'),cls:'ct-btn',cur,at,lines,price:k=>{const c=COINS.find(z=>key(z)===k);return c&&px(c);}});};go();})();
+</script>
 <script>
 /* ===== v15: 주식 차트에서 가져온 기능 — 매물대 띠·거래량 막대, 1~5파 세기와 검정 반투명 피보나치 =====
    계산식(vzCalc·wvCalc)은 stock/index.html 과 같은 것. 봉 = [시간,시,고,저,종,량].
