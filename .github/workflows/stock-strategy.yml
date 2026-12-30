@@ -8,11 +8,11 @@ on:
     - cron: '37 9 * * 1-5'
     - cron: '7 12 * * 1-5'
     - cron: '41 15 * * 1-5'
-    - cron: '17 21 * * 0-4'
+    - cron: '23 22 * * 1-5' # 미국 장이 확실히 끝난 뒤(한국 아침 7시 23분)
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/stock-strategy.yml', 'stock/live/build_strategy.js', 'stock/live/build_bars.js', 'stock/live/build_flow.js', 'stock/strategy-core.js']
+    paths: ['.github/workflows/stock-strategy.yml', 'stock/live/build_strategy.js', 'stock/live/build_bars.js', 'stock/live/build_flow.js', 'stock/live/build_mtf.js', 'stock/strategy-core.js']
 permissions:
   contents: write
 concurrency:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +30,9 @@ jobs:
             stock/charts/u/index.json
             stock/strategy-core.js
             stock/live
+            stock/index.html
+            stock/charts/k
+            stock/charts/m
           sparse-checkout-cone-mode: false
       - name: 지난 봉과 종가 신호 만들기
         run: |
@@ -44,9 +47,16 @@ jobs:
           node stock/live/build_bars.js /tmp/prevbars.json /tmp/bars.json || echo '일봉은 이전 것을 그대로 둔다'
           curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/stock-strategy/flow.json" -o /tmp/prevflow.json || true
           node stock/live/build_flow.js /tmp/prevflow.json /tmp/flow.json || echo '매매 자료는 이전 것을 그대로 둔다'
+          # 여러 봉 과매도·과매수 일치: 시간봉을 이어 붙여야 하므로 이전 가지를 통째로 받는다
+          git clone -q --depth 1 --branch stock-strategy "https://github.com/${{ github.repository }}.git" /tmp/ps
+          mkdir -p /tmp/ps/mh /tmp/mh
+          B=/tmp/bars.json; [ -f $B ] || B=/tmp/prevbars.json
+          timeout 150 node stock/live/build_mtf.js $B /tmp/ps/mh /tmp/mtf.json /tmp/mh || echo '여러 봉은 이전 것을 그대로 둔다'
+          cp -n /tmp/ps/mh/*.json /tmp/mh/ 2>/dev/null || true
+          if [ -f /tmp/mtf.json ] && [ -f /tmp/ps/mtf.json ] && diff -rq /tmp/mh /tmp/ps/mh >/dev/null && node -e "const a=f=>JSON.stringify(Object.entries(JSON.parse(require('fs').readFileSync(f)).d).sort());process.exit(a('/tmp/mtf.json')===a('/tmp/ps/mtf.json')?0:1)"; then rm /tmp/mtf.json; echo '여러 봉 변화 없음'; fi
       - name: stock-strategy 가지에 올리기
         run: |
-          [ -f /tmp/scan.json ] || [ -f /tmp/bars.json ] || [ -f /tmp/flow.json ] || exit 0
+          [ -f /tmp/scan.json ] || [ -f /tmp/bars.json ] || [ -f /tmp/flow.json ] || [ -f /tmp/mtf.json ] || exit 0
           [ -f /tmp/scan.json ] || cp /tmp/prev.json /tmp/scan.json
           [ -f /tmp/hours.json ] || cp /tmp/prevhours.json /tmp/hours.json
           [ -f /tmp/bars.json ] || cp /tmp/prevbars.json /tmp/bars.json || true
@@ -57,6 +67,9 @@ jobs:
           for f in hits hit_news; do if [ -f /tmp/$f.json ]; then cp /tmp/$f.json .; fi; done
           [ -f /tmp/bars.json ] && cp /tmp/bars.json .
           if [ -f /tmp/flow.json ]; then cp /tmp/flow.json .; fi
+          [ -f /tmp/mtf.json ] || cp /tmp/ps/mtf.json /tmp/mtf.json 2>/dev/null || true
+          if [ -f /tmp/mtf.json ]; then cp /tmp/mtf.json .; fi
+          if [ -d /tmp/mh ]; then cp -r /tmp/mh .; fi
           git config user.name "stock-live-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -q -m "strategy $(date -u +%F)"
