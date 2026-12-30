@@ -807,6 +807,7 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <div style="display:flex;background:var(--bg3);border:1px solid var(--bd);border-radius:4px;overflow:hidden;">
       <button id="tab-dual" onclick="switchChartView('dual')" style="background:#1971c2;color:#fff;border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">듀얼</button>
       <button id="tab-info" onclick="switchChartView('info')" style="background:transparent;color:var(--tx2);border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">정보</button>
+      <button id="tab-liq" onclick="switchChartView('liq')" style="background:transparent;color:var(--tx2);border:none;padding:3px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;">청산</button>
     </div>
     <button id="eb-open" onclick="dtEbToggle()" title="진입 근거 · 코인 순위 · 체크리스트">🎯 근거 <span id="eb-bd"></span></button>
     <button id="lay-btn" onclick="dtLayToggle()" title="차트 배열: 가로형(나란히) / 세로형(위아래)">▥ 가로형</button>
@@ -1215,6 +1216,44 @@ details.iv-tg>.iv-tgb>.iv-card,details.iv-tg>.iv-tgb>.iv-sec,details.iv-tg>.iv-t
     <div class="iv-note iv-foot">확인 못 한 것: 코스피200 선물 가격(지수로 대체), 5,000 아래 코스피 레벨, 1월 FOMC 날짜, 젠슨 황 청문회 날짜. 판단 점수는 통계적 예측이 아니라 요소별 점수를 매긴 구조화된 판단(향후 1~3개월). 참고용이며 투자 판단의 근거가 아님.
     출처: 연준 12/9 실행 노트, CNBC, Reuters, FXStreet, FXEmpire, AP, Bloomberg, Mitrade, ActionForex, TMGM, LiteFinance, NQ Wizard, 뉴스핌, 아시아경제, 뉴스1. 시세: TradingView 공개 시세.</div>
   </div>
+</div>
+
+<!-- 청산 화면 -->
+<style>
+#view-liq{background:var(--bg);font-size:13px;line-height:1.6;color:var(--tx)}
+.lv-hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.lv-hd b{font-size:16px}.lv-hd span{color:var(--tx2);font-size:12px}
+#view-liq .iv-wrap{container-type:inline-size}.lv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}@container (min-width:680px){.lv-g{grid-template-columns:repeat(4,1fr)}}
+.lv-c{font-size:12px}.lv-c>b{display:block;font-size:18px;line-height:1.5;font-variant-numeric:tabular-nums}.lv-l{font-weight:700}.lv-n{color:var(--tx2);font-size:11.5px}
+.lv-k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--tx2);margin-bottom:6px}.lv-k i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px}
+#view-liq canvas{display:block;width:100%;touch-action:pan-y}
+#view-liq details summary{cursor:pointer;font-weight:700}#view-liq details li{margin:4px 0}#view-liq details ul{padding-left:18px;margin-top:6px}
+#lv-tip{display:none;position:fixed;z-index:300;pointer-events:none;background:#fff;border:1px solid var(--bd);border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.18);padding:6px 9px;font-size:12px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.lv-g{gap:6px}.lv-c{padding:9px 10px}.lv-c>b{font-size:14px}}
+</style>
+<div id="view-liq" style="display:none;flex:1;overflow:auto;min-height:0;min-width:0;">
+  <div class="iv-wrap">
+    <div class="lv-hd"><b><span id="lv-name" style="all:unset">—</span> 추정 청산</b><span id="lv-upd"></span><button type="button" class="iv-rl" id="lv-rl">↻ 새로고침</button></div>
+    <div class="lv-g">
+      <div class="iv-card lv-c"><div class="lv-l">아래 롱 청산이 가장 몰린 곳</div><b id="lv-long" style="color:var(--dn)">—</b><div id="lv-long-s"></div><div class="lv-n" id="lv-long-n"></div></div>
+      <div class="iv-card lv-c"><div class="lv-l">위 숏 청산이 가장 몰린 곳</div><b id="lv-short" style="color:var(--up)">—</b><div id="lv-short-s"></div><div class="lv-n" id="lv-short-n"></div></div>
+      <div class="iv-card lv-c"><div class="lv-l">미결제약정 (OI)</div><b id="lv-o">—</b><div id="lv-o-s"></div><div class="lv-n" id="lv-o-n"></div></div>
+      <div class="iv-card lv-c"><div class="lv-l">펀딩비 7일 합</div><b id="lv-f">—</b><div id="lv-f-s"></div><div class="lv-n" id="lv-f-n"></div></div>
+    </div>
+    <section class="iv-card"><div class="iv-h">청산 히트맵 <span class="iv-sub">최근 30일 · 밝을수록 많이 몰린 가격</span></div>
+      <div class="lv-k"><span><i style="width:44px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725)"></i>적음 → 많음</span><span><i style="background:#fff;border:1px solid #777"></i>가격</span><span><i style="background:var(--dn)"></i>남은 롱 청산</span><span><i style="background:var(--up)"></i>남은 숏 청산</span></div>
+      <canvas id="lv-heat" role="img" aria-label="최근 30일 추정 청산 히트맵과 지금 남은 롱·숏 청산 막대"></canvas></section>
+    <section class="iv-card"><div class="iv-h">미결제약정과 가격 <span class="iv-sub">최근 30일 · 4시간 간격</span></div>
+      <div class="lv-k"><span><i style="height:3px;vertical-align:middle;background:#1971c2"></i>미결제약정 (왼쪽 눈금)</span><span><i style="height:3px;vertical-align:middle;background:#c8860a"></i>가격 (오른쪽 눈금)</span></div>
+      <canvas id="lv-oi" role="img" aria-label="최근 30일 미결제약정과 가격"></canvas></section>
+    <section class="iv-card"><div class="iv-h">펀딩비 <span class="iv-sub">정산 때마다 낸 비율 · 초록 = 롱이 지불, 빨강 = 숏이 지불</span></div>
+      <canvas id="lv-fr" role="img" aria-label="최근 30일 펀딩비"></canvas></section>
+    <details class="iv-card"><summary>계산 방법과 한계</summary><ul>
+      <li>거래소는 청산 가격을 공개하지 않아요. Binance 선물 미결제약정이 늘어난 만큼 그 가격에 새 포지션이 생겼다고 보고, 레버리지 10·25·50·100배로 청산가를 추정했어요.</li>
+      <li>가격이 지나간 청산가는 지우고, 미결제약정이 줄거나 시간이 지나면 옅어져요. 금액은 모델 값이라 실제 청산액과 달라요.</li>
+      <li>위 두 칸의 청산 구간은 현재가 15% 안에서, 폭 0.8% 구간의 합이 가장 큰 곳이에요.</li>
+      <li>참고용이며 매매 신호가 아니에요.</li></ul></details>
+  </div>
+  <div id="lv-tip" role="status"></div>
 </div>
 
 <!-- INFO PANEL -->
@@ -1644,6 +1683,7 @@ function switchChartView(view){
   const ca=document.getElementById('ca');
   const info=document.getElementById('view-info');
   if(info)info.style.display=view==='info'?'block':'none';
+  const liq=document.getElementById('view-liq');if(liq)liq.style.display=view==='liq'?'block':'none';
   if(view==='dual'){
     dual.style.display='flex';
     multi.style.display='none';
@@ -1654,13 +1694,13 @@ function switchChartView(view){
   } else {
     dual.style.display='none';
     multi.style.display='none';
-    try{ivRefresh();}catch(e){}
+    if(view==='liq'){try{dtLiqView();}catch(e){}}else try{ivRefresh();}catch(e){}
   }
-  [['tab-dual','dual'],['tab-multi','multi'],['tab-info','info']].forEach(([id,v])=>{
+  [['tab-dual','dual'],['tab-multi','multi'],['tab-info','info'],['tab-liq','liq']].forEach(([id,v])=>{
     const b=document.getElementById(id);
     if(b){b.style.background=view===v?'#1971c2':'transparent';b.style.color=view===v?'#fff':'var(--tx2)';}
   });
-  if(view==='info')return;
+  if(view==='info'||view==='liq')return;
   // 200ms 대기 후 강제 리사이즈
   setTimeout(()=>{
     Object.keys(S.charts).forEach(k=>{
@@ -5514,17 +5554,17 @@ async function build(sym){
       if(prev!=null&&o>prev){const usd=(o-prev)*c;for(let k=0;k<4;k++){La[bin(c*(1-1/LEV[k]+MMR))]+=usd*WT[k];Sa[bin(c*(1+1/LEV[k]-MMR))]+=usd*WT[k];}}
       else if(prev!=null&&o<prev){const f=o/prev;for(let j=0;j<nb;j++){La[j]*=f;Sa[j]*=f;}}
       prev=o;}
-    if((t+300)%SNAP===0){const v=new Float32Array(nb);for(let j=0;j<nb;j++)v[j]=La[j]+Sa[j];snaps.push({t:t+300,v});}
+    if((t+300)%SNAP===0){const v=new Float32Array(nb);for(let j=0;j<nb;j++)v[j]=La[j]+Sa[j];snaps.push({t:t+300,v,c});}
   }
   const all=[];snaps.forEach(s=>s.v.forEach(x=>{if(x>0)all.push(x);}));all.sort((a,b)=>a-b);
   return {sym,pmin,step,nb,snaps,La:Float32Array.from(La),Sa:Float32Array.from(Sa),vmax:all.length?all[Math.floor(all.length*.995)]:1,last:K[K.length-1][0]+300};
 }
-const need=()=>LQ.on||!window.DT_SP||DT_SP.vz;
+const need=()=>LQ.on||document.body.dataset.view==='liq'||!window.DT_SP||DT_SP.vz;
 async function refresh(force){
   const sym=S.coin&&S.coin.usdt;
   if(!need()||!sym||!/^[A-Z0-9]+USDT$/.test(sym)){LQ.M=null;drawAll();return;}
   if(LQ.busy||(!force&&LQ.sym===sym&&Date.now()-LQ.at<300e3))return;
-  LQ.busy=true;btn();
+  LQ.busy=true;btn();try{LQ.onChange&&LQ.onChange();}catch(e){}
   try{const M=await build(sym);if((S.coin&&S.coin.usdt)===sym){LQ.M=M;LQ.sym=sym;LQ.at=Date.now();LQ.err=null;}}
   catch(e){LQ.err=String(e.message||e);LQ.M=null;LQ.sym=sym;LQ.at=Date.now();}
   LQ.busy=false;btn();drawAll();
@@ -5561,13 +5601,163 @@ function draw(id){
   x.font='bold 10px -apple-system,sans-serif';x.fillStyle='rgba(60,60,60,.85)';x.textAlign='right';x.fillText('추정 청산 (30일)',pw-4,12);
   x.clearRect(0,H,c.width,c.height-H); // 시간축 글자를 덮지 않게
 }
-function drawAll(){Object.keys(S.charts||{}).forEach(id=>{if(id.includes('-')||!S.series[id])return;if(LQ.on&&LQ.M)canvasOf(id);draw(id);});}
+function drawAll(){try{LQ.onChange&&LQ.onChange();}catch(e){}Object.keys(S.charts||{}).forEach(id=>{if(id.includes('-')||!S.series[id])return;if(LQ.on&&LQ.M)canvasOf(id);draw(id);});}
 function btn(){const b=document.getElementById('lq-btn');if(!b)return;b.classList.toggle('on',LQ.on);b.setAttribute('aria-pressed',LQ.on);
   b.textContent=LQ.busy?'🔥 계산 중…':'🔥 청산맵';b.title=LQ.err?('청산맵을 불러오지 못했어요: '+LQ.err):'추정 청산 히트맵 — Binance 선물 OI 기반 모델(실제 주문 아님). 오른쪽 막대: 지금 남은 롱(빨강)·숏(초록) 청산, 진한 막대가 가장 많이 몰린 3곳';}
 LQ.refresh=refresh;LQ.build=build;
 window.dtLqToggle=function(){LQ.on=!LQ.on;localStorage.setItem('dtLiqOn',LQ.on?'1':'0');btn();if(LQ.on)refresh(true);else drawAll();};
 function tick(){try{if(need()){if(S.coin&&S.coin.usdt!==LQ.sym)refresh(true);else refresh(false);drawAll();}}catch(e){}}
 function boot(){if(typeof S==='undefined'||!S.charts){setTimeout(boot,1000);return;}btn();refresh(true);setInterval(tick,15000);}
+boot();
+})();
+</script>
+<script>
+/* ===== v15: 청산 화면 (히트맵 · 미결제약정 · 펀딩비) =====
+   히트맵은 위쪽 추정 청산 모델(DT_LQ)의 결과를 그대로 크게 그린다. 새로 계산하지 않는다.
+   OI·펀딩비는 Binance 선물 공개 API에서 최근 30일을 받는다. 화면을 열었을 때만 받는다. */
+(function(){
+const $=id=>document.getElementById(id),V={sym:null,at:0,busy:false,oi:null,fr:null,now:null,err:null,geo:null};
+const RED='#c0392b',GRN='#0a7a6a',NEAR=.15,BAND=.008;
+const open=()=>document.body.dataset.view==='liq';
+const coin=()=>typeof S!=='undefined'&&S.coin||null;
+const symOf=()=>{const c=coin();return c&&/^[A-Z0-9]+USDT$/.test(c.usdt||'')?c.usdt:null;};
+const model=()=>{const L=window.DT_LQ,s=symOf();return L&&L.M&&s&&L.M.sym===s?L.M:null;};
+const price=()=>{const c=coin(),p=c&&S.prices&&(S.prices[c.code]||{}).price,M=model();return +p||(M&&M.snaps.length?M.snaps[M.snaps.length-1].c:0);};
+const dg=p=>p>=1000?0:p>=100?1:p>=1?3:5;
+const fp=p=>p.toLocaleString('en-US',{minimumFractionDigits:dg(p),maximumFractionDigits:dg(p)});
+const fm=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(v>=1e8?0:1)+'M':'$'+Math.round(v/1e3)+'K';
+const pc=(v,d=1)=>(v>0?'+':'')+v.toFixed(d)+'%';
+const kst=(t,h)=>{const d=new Date((t+32400)*1000),z=n=>String(n).padStart(2,'0');return z(d.getUTCMonth()+1)+'/'+z(d.getUTCDate())+(h?' '+z(d.getUTCHours())+':'+z(d.getUTCMinutes()):'');};
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t;};
+
+/* 색: 어두운 보라 → 파랑 → 초록 → 노랑 */
+const ST=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+const col=u=>{const x=Math.max(0,Math.min(1,u))*4,i=Math.min(3,Math.floor(x)),f=x-i;return ST[i].map((a,k)=>Math.round(a+(ST[i+1][k]-a)*f));};
+
+/* 현재가 15% 안에서 폭 0.8% 구간의 합이 큰 순서로 최대 3곳 (서로 겹치지 않게) */
+function bands(M,A,p,below){
+  const w=Math.max(1,Math.round(p*BAND/M.step)),out=[];
+  const a=Math.max(0,Math.ceil(((below?p*(1-NEAR):p)-M.pmin)/M.step)),b=Math.min(M.nb,Math.floor(((below?p:p*(1+NEAR))-M.pmin)/M.step));
+  const L=[];for(let i=a;i+w<=b;i++){let s=0;for(let j=i;j<i+w;j++)s+=A[j];if(s>0)L.push([s,i]);}
+  L.sort((x,y)=>y[0]-x[0]);
+  for(const [s,i] of L){if(out.length>=3)break;if(out.every(o=>Math.abs(o.i-i)>=w*2))out.push({i,usd:s,lo:M.pmin+M.step*i,hi:M.pmin+M.step*(i+w)});}
+  return out;
+}
+
+async function load(force){
+  const s=symOf();if(!s||V.busy||(!force&&V.sym===s&&Date.now()-V.at<300e3))return;
+  V.busy=true;if(V.sym!==s){V.oi=V.fr=V.now=null;}V.err=null;
+  const st=Date.now()-30*86400e3,f='https://fapi.binance.com/';
+  const r=await Promise.allSettled([get(f+`futures/data/openInterestHist?symbol=${s}&period=4h&limit=180`),get(f+`fapi/v1/fundingRate?symbol=${s}&startTime=${st}&limit=1000`),get(f+`fapi/v1/premiumIndex?symbol=${s}`)]);
+  V.busy=false;
+  if(symOf()!==s){load(true);return;}
+  const ok=i=>r[i].status==='fulfilled'?r[i].value:null,A=x=>Array.isArray(x)&&x.length?x:null;
+  V.oi=A(ok(0))&&ok(0).map(o=>({t:o.timestamp/1000,v:+o.sumOpenInterest,usd:+o.sumOpenInterestValue,p:+o.sumOpenInterestValue/+o.sumOpenInterest})).filter(o=>o.v>0).sort((a,b)=>a.t-b.t);
+  V.fr=A(ok(1))&&ok(1).map(o=>({t:o.fundingTime/1000,v:+o.fundingRate*100})).sort((a,b)=>a.t-b.t);
+  V.now=ok(2)&&isFinite(+ok(2).lastFundingRate)?{v:+ok(2).lastFundingRate*100,next:ok(2).nextFundingTime/1000}:null;
+  V.sym=s;V.at=Date.now();render();
+}
+
+function fit(cv,h){const w=cv.parentElement.clientWidth,r=window.devicePixelRatio||1;if(w<50)return null;
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.style.height=h+'px';}
+  const x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.font='11px -apple-system,"Malgun Gothic",sans-serif';x.textBaseline='middle';return {x,w,h};}
+function say(g,t){g.x.fillStyle='#666680';g.x.textAlign='center';g.x.font='13px -apple-system,"Malgun Gothic",sans-serif';g.x.fillText(t,g.w/2,g.h/2);}
+function ticks(a,b,n){const raw=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),s=[1,2,2.5,5,10].map(m=>m*p).find(v=>v>=raw),o=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)o.push(v);return o;}
+function days(g,x,t0,t1,w,y){g.x.fillStyle='#666680';g.x.textAlign='center';const n=Math.max(3,Math.floor(w/85)),st=Math.max(1,Math.ceil((t1-t0)/86400/n))*86400;
+  for(let t=Math.ceil((t0+32400)/86400)*86400-32400;t<=t1;t+=st){const q=x(t);if(q>18&&q<w-14)g.x.fillText(kst(t),q,y);}}
+
+function why(){const L=window.DT_LQ;if(!symOf())return '이 종목은 Binance 선물 자료가 없어요. 왼쪽 목록에서 코인을 골라 주세요.';
+  if(L&&!L.busy&&L.err&&L.sym===symOf())return '청산 자료를 불러오지 못했어요 ('+L.err+')';return '최근 30일 자료로 계산하는 중…';}
+
+function heat(){
+  const cv=$('lv-heat');if(!cv)return;const g=fit(cv,window.innerWidth<700?360:460);V.geo=null;if(!g)return;
+  const M=model();if(!M||M.snaps.length<2){say(g,why());return;}
+  const {x:c,w:W,h:H}=g,PW=W<560?58:130,AX=W<560?50:62,pw=W-PW-AX,ph=H-24,sn=M.snaps,p=price();
+  let lo=Infinity,hi=0;sn.forEach(s=>{lo=Math.min(lo,s.c);hi=Math.max(hi,s.c);});lo=Math.min(lo,p)*.88;hi=Math.max(hi,p)*1.12;
+  const j0=Math.max(0,Math.floor((lo-M.pmin)/M.step)),j1=Math.min(M.nb,Math.ceil((hi-M.pmin)/M.step)),n=j1-j0;lo=M.pmin+M.step*j0;hi=M.pmin+M.step*j1;
+  const t0=sn[0].t,t1=sn[sn.length-1].t,X=t=>(t-t0)/(t1-t0)*pw,Y=v=>(hi-v)/(hi-lo)*ph;
+  const o=document.createElement('canvas');o.width=sn.length;o.height=n;const ox=o.getContext('2d'),im=ox.createImageData(sn.length,n);
+  sn.forEach((s,i)=>{for(let j=0;j<n;j++){const q=col(Math.pow(Math.min(1,s.v[j0+j]/M.vmax),.8)),k=((n-1-j)*sn.length+i)*4;im.data[k]=q[0];im.data[k+1]=q[1];im.data[k+2]=q[2];im.data[k+3]=255;}});
+  ox.putImageData(im,0,0);c.imageSmoothingEnabled=false;c.drawImage(o,0,0,pw,ph);
+  const line=(cl,lw)=>{c.strokeStyle=cl;c.lineWidth=lw;c.beginPath();sn.forEach((s,i)=>i?c.lineTo(X(s.t),Y(s.c)):c.moveTo(X(s.t),Y(s.c)));c.stroke();};c.lineJoin='round';line('rgba(0,0,0,.55)',4);line('#fff',1.8);
+  /* 오른쪽 막대: 지금 남은 청산 */
+  let mx=0;for(let j=j0;j<j1;j++)mx=Math.max(mx,M.La[j],M.Sa[j]);
+  const bx=W-PW,bh=Math.max(1,ph/n-.3);
+  if(mx)for(let j=j0;j<j1;j++){const y=Y(M.pmin+M.step*(j+1));if(M.La[j]>0){c.fillStyle=RED;c.fillRect(bx,y,(PW-4)*M.La[j]/mx,bh);}if(M.Sa[j]>0){c.fillStyle=GRN;c.fillRect(bx,y,(PW-4)*M.Sa[j]/mx,bh);}}
+  c.textAlign='left';c.fillStyle='#666680';const py=Y(p);
+  ticks(lo,hi,8).forEach(v=>{const y=Y(v);if(y>8&&y<ph-6&&Math.abs(y-py)>15)c.fillText(fp(v),pw+5,y);});
+  c.setLineDash([4,3]);c.strokeStyle='#1a1a2e';c.lineWidth=1;c.beginPath();c.moveTo(bx,py);c.lineTo(W,py);c.stroke();c.setLineDash([]);
+  c.fillStyle='#1a1a2e';c.fillRect(pw+1,py-9,AX-3,18);c.fillStyle='#fff';c.fillText(fp(p),pw+5,py);
+  days(g,X,t0,t1,pw,H-10);c.fillStyle='#666680';c.textAlign='left';c.fillText(W<560?'남은 양':'지금 남은 양',bx,H-10);
+  V.geo={M,pw,ph,W,bx,lo,hi,t0,t1};
+}
+
+function oiChart(){
+  const cv=$('lv-oi');if(!cv)return;const g=fit(cv,230);cv._g=null;if(!g)return;const D=V.sym===symOf()?V.oi:null;
+  if(!D||D.length<2){say(g,!symOf()?why():V.busy||V.sym!==symOf()?'불러오는 중…':'미결제약정 자료를 불러오지 못했어요');return;}
+  const {x:c,w:W,h:H}=g,l=52,r=56,ph=H-24,t0=D[0].t,t1=D[D.length-1].t,X=t=>l+(t-t0)/(t1-t0)*(W-l-r);
+  const sc=k=>{let a=Infinity,b=0;D.forEach(d=>{a=Math.min(a,d[k]);b=Math.max(b,d[k]);});const m=(b-a)*.08||b*.01;a-=m;b+=m;return {a,b,y:v=>6+(b-v)/(b-a)*(ph-6)};},A=sc('v'),B=sc('p');
+  const fo=v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v.toFixed(0);
+  c.lineWidth=1;ticks(A.a,A.b,4).forEach(v=>{const y=A.y(v);c.strokeStyle='#ececf0';c.beginPath();c.moveTo(l,y);c.lineTo(W-r,y);c.stroke();c.fillStyle='#1971c2';c.textAlign='right';c.fillText(fo(v),l-6,y);});
+  c.textAlign='left';c.fillStyle='#a86f08';ticks(B.a,B.b,4).forEach(v=>c.fillText(fp(v),W-r+6,B.y(v)));
+  [['p',B,'#c8860a',1.4],['v',A,'#1971c2',2]].forEach(([k,s,cl,w])=>{c.strokeStyle=cl;c.lineWidth=w;c.beginPath();D.forEach((d,i)=>i?c.lineTo(X(d.t),s.y(d[k])):c.moveTo(X(d.t),s.y(d[k])));c.stroke();});
+  days(g,X,t0,t1,W-r+14,H-10);
+  cv._g={D,X,W,tip:d=>[kst(d.t,1),'미결제약정 '+fo(d.v)+' '+symOf().replace('USDT','')+' ('+fm(d.usd)+')','가격 '+fp(d.p)]};
+}
+function frChart(){
+  const cv=$('lv-fr');if(!cv)return;const g=fit(cv,150);cv._g=null;if(!g)return;const D=V.sym===symOf()?V.fr:null;
+  if(!D||D.length<2){say(g,!symOf()?why():V.busy||V.sym!==symOf()?'불러오는 중…':'펀딩비 자료를 불러오지 못했어요');return;}
+  const {x:c,w:W,h:H}=g,l=52,r=56,ph=H-24,t0=D[0].t,t1=D[D.length-1].t,bw=Math.max(1,(W-l-r)/D.length*.75),X=t=>l+bw/2+(t-t0)/(t1-t0)*(W-l-r-bw);
+  const mx=Math.max(.005,...D.map(d=>Math.abs(d.v)))*1.1,Y=v=>4+(mx-v)/(2*mx)*(ph-4);
+  c.textAlign='right';[mx/1.1,0,-mx/1.1].forEach(v=>{c.strokeStyle=v?'#ececf0':'#9a9aac';c.lineWidth=1;c.beginPath();c.moveTo(l,Y(v));c.lineTo(W-r,Y(v));c.stroke();c.fillStyle='#666680';c.fillText(v?pc(v,3):'0',l-4,Y(v));});
+  D.forEach(d=>{c.fillStyle=d.v>=0?GRN:RED;const y=Y(d.v),z=Y(0);c.fillRect(X(d.t)-bw/2,Math.min(y,z),bw,Math.max(1,Math.abs(y-z)));});
+  days(g,X,t0,t1,W-r+14,H-10);
+  cv._g={D,X,W,tip:d=>[kst(d.t,1),'펀딩비 '+pc(d.v,4),d.v>0?'롱이 숏에게 지불':d.v<0?'숏이 롱에게 지불':'지불 없음']};
+}
+
+function cards(){
+  const M=model(),p=price(),c=coin();set('lv-name',c?(c.name||c.usdt):'—');
+  const put=(id,A,below)=>{const b=M&&p?bands(M,A,p,below):[];
+    set(id,b[0]?fp(b[0].lo)+' ~ '+fp(b[0].hi):'—');
+    set(id+'-s',b[0]?`현재가 대비 ${pc(((b[0].lo+b[0].hi)/2/p-1)*100)} · 추정 ${fm(b[0].usd)}`:M?'15% 안에 몰린 곳 없음':why());
+    set(id+'-n',b.length>1?'다음: '+b.slice(1).map(o=>`${fp((o.lo+o.hi)/2)} (${fm(o.usd)})`).join(' · '):'');};
+  put('lv-long',M&&M.La,true);put('lv-short',M&&M.Sa,false);
+  const same=V.sym===symOf(),D=same&&V.oi,F=same&&V.fr,N=same&&V.now;
+  if(D&&D.length){const e=D[D.length-1],ago=h=>{const q=e.t-h*3600;let b=null;for(const d of D)if(d.t<=q)b=d;return b?pc((e.v/b.v-1)*100):'—';};set('lv-o',fm(e.usd));set('lv-o-s',`수량 기준 24시간 ${ago(24)} · 7일 ${ago(168)}`);set('lv-o-n',kst(e.t,1)+' 기준');}
+  else{set('lv-o','—');set('lv-o-s','');set('lv-o-n','');}
+  if(F&&F.length){const e=Date.now()/1000,s=F.filter(d=>d.t>=e-7*86400).reduce((a,d)=>a+d.v,0);set('lv-f',pc(s,3));set('lv-f-s',s>0?'롱이 숏에게 지불':s<0?'숏이 롱에게 지불':'지불 없음');}
+  else{set('lv-f','—');set('lv-f-s','');}
+  set('lv-f-n',N?`지금 ${pc(N.v,4)} · 다음 정산 ${kst(N.next,1)}`:'');
+  const L=window.DT_LQ;set('lv-upd',!symOf()?'':L&&L.busy?'계산 중…':M?'계산 '+kst(L.at/1000,1)+' (한국시간) · 5분마다 갱신':'');
+}
+function render(){if(!open())return;cards();heat();oiChart();frChart();}
+let raf=0;const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();});};
+
+/* 말풍선 */
+function tip(cv,e,L){const t=$('lv-tip');if(!L){t.style.display='none';return;}
+  t.replaceChildren(...L.map((s,i)=>{const d=document.createElement('div');d.textContent=s;if(!i)d.style.color='#666680';return d;}));t.style.display='block';
+  const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(4,e.clientX+14+w>innerWidth?e.clientX-w-12:e.clientX+14)+'px';t.style.top=Math.max(4,e.clientY-h-10)+'px';}
+function heatTip(cv,e){const G=V.geo,r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!G||y<0||y>G.ph)return tip(cv,e);
+  const M=G.M,j=Math.max(0,Math.min(M.nb-1,Math.floor((G.hi-y/G.ph*(G.hi-G.lo)-M.pmin)/M.step))),a=M.pmin+M.step*j,L=[fp(a)+' ~ '+fp(a+M.step)];
+  if(x<=G.pw){const s=M.snaps[Math.round(x/G.pw*(M.snaps.length-1))];if(!s)return tip(cv,e);L.unshift(kst(s.t,1));L.push('추정 청산 '+(s.v[j]>=1e3?fm(s.v[j]):'없음'),'그때 가격 '+fp(s.c));}
+  else L.push('남은 롱 청산 '+(M.La[j]>=1e3?fm(M.La[j]):'없음'),'남은 숏 청산 '+(M.Sa[j]>=1e3?fm(M.Sa[j]):'없음'));
+  tip(cv,e,L);}
+function lineTip(cv,e){const G=cv._g;if(!G)return tip(cv,e);const x=e.clientX-cv.getBoundingClientRect().left;let b=G.D[0];for(const d of G.D)if(Math.abs(G.X(d.t)-x)<Math.abs(G.X(b.t)-x))b=d;tip(cv,e,G.tip(b));}
+
+function boot(){
+  const L=window.DT_LQ;if(!L||typeof S==='undefined'||!$('view-liq')){setTimeout(boot,500);return;}
+  L.onChange=later;
+  [['lv-heat',heatTip],['lv-oi',lineTip],['lv-fr',lineTip]].forEach(([id,f])=>{const c=$(id);['pointermove','pointerdown'].forEach(k=>c.addEventListener(k,e=>f(c,e)));['pointerleave','pointercancel'].forEach(k=>c.addEventListener(k,e=>tip(c,e)));});
+  $('view-liq').addEventListener('scroll',()=>tip(null,null),{passive:true});
+  $('lv-rl').onclick=()=>{L.refresh(true);load(true);later();};
+  new ResizeObserver(later).observe($('view-liq'));
+  let last=null,n=0;
+  setInterval(()=>{if(!open())return;const s=symOf();n++;if(s!==last){last=s;later();}
+    if(s&&!L.busy&&L.sym!==s)L.refresh(true);
+    load(false);if(n%10===0)later();},1000);
+}
+window.dtLiqView=function(){const L=window.DT_LQ;if(L)L.refresh(false);load(false);later();};
 boot();
 })();
 </script>
