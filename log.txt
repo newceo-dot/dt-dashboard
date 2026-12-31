@@ -1,0 +1,53 @@
+
+450080 2차전지·공급과잉 완화 -> 446 ['2차전지(소재/부품)', '니켈', '2차전지']
+263860 정보보안 -> 55 ['보안주(정보)']
+011390 재료 없음 -> None ['해저터널(지하화/지하도로 등)', '시멘트/레미콘', '철도']
+0007C0 의료 AI·암데이터센터 -> 543 ['의료AI', 'AI 챗봇(챗GPT 등)', '피지컬 AI/휴머노이드 로봇']
+208640 최대주주 변경 -> 265 ['모바일게임(스마트폰)']
+057680 정보보안 -> 55 ['보안주(정보)', '가상화폐(비트코인 등)', '모바일콘텐츠(스마트폰/태블릿PC)']
+476830 RNA 신약 -> None ['유전자 치료제/분석', '치매']
+0015M0 새내기주 -> 615 ['2026 하반기 신규상장', '석유화학', 'LNG(액화천연가스)']
+384470 의료 AI -> 543 ['의료AI', '의료기기']
+033340 재료 없음 -> None ['남북경협', '日제품 불매운동(수혜)', '패션/의류']
+389030 재료 없음 -> None ['유전자 치료제/분석']
+315640 의료 AI·UAE 인증 -> 543 ['의료AI', '의료기기']
+208370 의료 AI -> 543 ['의료AI', '의료기기']
+355690 재료 없음 -> None ['전기차', '조선기자재']
+456070 제약·바이오 -> 66 ['유전자 치료제/분석', '줄기세포']
+053350 정보보안 -> 55 ['보안주(정보)', '블록체인', '핀테크(FinTech)', '인터넷은행', '카카오뱅크(kakao BANK)']
+141000 재료 없음 -> None ['플렉서블 디스플레이', 'OLED(유기 발광 다이오드)']
+220100 제약·바이오 -> None ['치매', '고령화 사회(노인복지)']
+376930 재료 없음 -> None ['의료AI', '밸류업(25년 기업가치 제고계획 발표)']
+024850 재료 없음 -> None ['반도체 재료/부품']
+002020 재료 없음 -> None ['두나무(Dunamu)', '지주사']
+000250 바이오시밀러 자금 조달 -> 241 ['바이오시밀러(복제 바이오의약품)', '비만치료제', '제약업체']
+273940 새내기주·전력변환 -> 615 ['2026 하반기 신규상장', '전력저장장치(ESS)', '고체산화물 연료전지(SOFC)', '수소에너지(수소차/연료전지 등)']
+290270 정보보안 -> 55 ['보안주(정보)', '재택근무/스마트워크', '클라우드 컴퓨팅']
+900140 재료 없음 -> None ['지주사']
+011330 촉각센서 회사 인수 -> None ['자동차부품']
+223250 제약·바이오 -> 543 ['의료AI', '오가노이드']
+052400 재료 없음 -> None ['지역화폐', '핀테크(FinTech)', '인터넷은행', '삼성페이']
+393210 재료 없음 -> None ['의료AI', '퓨리오사AI', '원격진료/비대면진료(U-Healthcare)']
+005070 재료 없음 -> 446 ['2차전지(소재/부품)', '2차전지', 'MLCC(적층세라믹콘덴서)', '전기차']
+related 0  
+check 0 2026-12-30 50종목 통과, 이유 못 찾음 14개, 보관 2일
+ 
+link https://n.news.naver.com/mnews/article/003/0014415080 OK
+link https://n.news.naver.com/mnews/article/008/0005461978 OK
+link https://n.news.naver.com/mnews/article/015/0005371488 OK
+link https://n.news.naver.com/mnews/article/018/0006432853 OK
+link https://n.news.naver.com/mnews/article/374/0000552044 OK
+link https://n.news.naver.com/mnews/article/417/0001169729 OK
+link https://news.jkn.co.kr/post/1211842 
+link https://news.jkn.co.kr/post/1211855 
+link https://news.jkn.co.kr/post/1211856 
+link https://www.etoday.co.kr/news/view/2666831 OK
+link https://www.newspim.com/news/view/20261230000289 OK
+link https://www.pinpointnews.co.kr/news/articleView.html?idxno=519144 OK
+link https://www.pinpointnews.co.kr/news/articleView.html?idxno=519154 OK
+link https://www.pinpointnews.co.kr/news/articleView.html?idxno=519233 OK
+link https://www.pinpointnews.co.kr/news/articleView.html?idxno=519247 OK
+link https://www.pinpointnews.co.kr/news/articleView.html?idxno=519263 OK
+link https://www.widedaily.com/news/articleView.html?idxno=307086 OK
+link https://www.widedaily.com/news/articleView.html?idxno=307088 OK
+link https://www.widedaily.com/news/articleView.html?idxno=307089 OK
