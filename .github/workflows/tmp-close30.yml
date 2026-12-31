@@ -1,0 +1,18 @@
+name: tmp-close30
+on:
+  push:
+    branches: [claude/close-1230]
+permissions:
+  contents: write
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p out && (python3 tmp30/run1.py || echo fail >> out/log.txt)
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out && git init -q -b claude/close-1230-out && git config user.name stock-live-bot && git config user.email actions@users.noreply.github.com
+          git add -A && git commit -q -m out && git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" claude/close-1230-out
