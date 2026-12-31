@@ -59,7 +59,7 @@ def main():
     if not (isinstance(D.get('ix'), list) and len(D['ix']) == 2 and all(len(z) == 3 and text(z[0], 1, 10) and isn(z[1]) and isn(z[2]) for z in D['ix'])): die('지수')
     if not (isinstance(D.get('sum'), list) and 1 <= len(D['sum']) <= 3 and all(text(z, 8, 160) for z in D['sum'])): die('요약')
     L = D.get('list')
-    if not isinstance(L, list) or len(L) != 20 or len({x.get('c') for x in L}) != 20: die('20종목이 아님')
+    if not isinstance(L, list) or not 20 <= len(L) <= 50 or len({x.get('c') for x in L}) != len(L): die('종목 수가 20~50개가 아니거나 겹침')
     for x in L:
         r = shape(x)
         if r: die(f"{x.get('n')} [{r}]")
@@ -83,7 +83,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     for n, v in (('close.json', {'v': 1, 'days': days}), ('close_d.json', bars), ('why.json', why)):
         json.dump(v, open(os.path.join(out, n), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print(f"{D['day']} 20종목 통과, 이유 못 찾음 {sum(x['k'] == 'n' for x in L)}개, 보관 {len(days)}일")
+    print(f"{D['day']} {len(L)}종목 통과, 이유 못 찾음 {sum(x['k'] == 'n' for x in L)}개, 보관 {len(days)}일")
 
 
 main()

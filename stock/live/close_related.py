@@ -2,6 +2,7 @@
 # 1) python stock/live/close_related.py 초안.json                 → 종목별 후보 테마만 출력
 # 2) python stock/live/close_related.py 초안.json 이유.json        → 이유·관련종목·추이·일봉을 채운다
 # 이유.json: {"sum":["요약 1~3문장"],"list":{"종목코드":{"k":"a|t|n","t":"짧은 이유 분류","why":"설명","src":[["매체","https 주소"]],"theme":테마번호 또는 "섹터이름"}}}
+# 이유는 등락률 상위 30종목 이상을 채운다. 빠진 종목은 '이유 확인 전'으로 표시된다.
 # theme는 후보에 나온 번호만 쓴다. 맞는 테마가 없으면 섹터 이름을 글자로 준다.
 import concurrent.futures as F
 import json
@@ -74,6 +75,9 @@ for x in J['days'][0]['list']:
         if isinstance(INFO[c].get('theme'), str):
             x['s'] = INFO[c]['theme']
             continue
+    elif W0:  # 이유 파일에 없는 종목은 빠뜨리지 않고 '확인 전'으로 올린다
+        x.update(k='n', t='이유 확인 전', why='아직 기사와 공시로 오른 이유를 확인하지 않았다.', src=[], s='기타')
+        continue
     if k is None:
         print(c, x['n'], x.get('t'), '→ 후보', [(n, T[n]['name']) for n in M if any(z[0] == c for z in M[n])])
         continue

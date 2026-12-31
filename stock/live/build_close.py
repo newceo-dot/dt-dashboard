@@ -1,4 +1,4 @@
-# 장마감 급등 20종목: 네이버 상승 순위 → 15:30 종가로 다시 계산 → JSON
+# 장마감 급등 50종목(오른 종목이 적은 날은 30개 이상이면 통과): 네이버 상승 순위 → 15:30 종가로 다시 계산 → JSON
 # 쓰는 법: python stock/live/build_close.py out.json  (정규장이 끝난 15:35 이후, 그날 안에)
 # 상승 이유(why)는 넣지 않는다. 뉴스·공시를 확인해 이유 파일을 만든 뒤 close_related.py로 채운다.
 import concurrent.futures as F
@@ -6,21 +6,26 @@ import datetime as T
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'close.json'
 H = {'User-Agent': 'Mozilla/5.0'}
 MINV = 10  # 거래대금 하한(억원): 거의 거래되지 않은 종목을 뺀다
-N = 20
+N, NMIN = 50, 30
 
 
 def get(u):
     for k in range(3):
         try:
             return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=20).read())
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and 'page=2' in u:  # 오른 종목이 한 쪽뿐인 날
+                return {'stocks': []}
+            err = e
         except Exception as e:
             err = e
-            time.sleep(1 + k)
+        time.sleep(1 + k)
     raise SystemExit(f'fail {u} {err}')
 
 
@@ -32,7 +37,7 @@ if now.hour * 60 + now.minute < 935:
 
 L = []
 for m in ('KOSPI', 'KOSDAQ'):
-    L += [(m, x) for x in get(f'https://m.stock.naver.com/api/stocks/up/{m}?page=1&pageSize=60')['stocks']
+    L += [(m, x) for g in (1, 2) for x in get(f'https://m.stock.naver.com/api/stocks/up/{m}?page={g}&pageSize=60')['stocks']
           if x['stockEndType'] == 'stock' and '스팩' not in x['stockName']]
 
 
@@ -51,9 +56,9 @@ def one(z):
                 o=int(b[0]['openPrice']), v=round(val, 1), cap=round(num(x['marketValue'])), last=b[-1]['localDateTime'])
 
 
-R = [x for x in F.ThreadPoolExecutor(8).map(one, L) if x]
+R = list({x['c']: x for x in F.ThreadPoolExecutor(8).map(one, L) if x}.values())  # 두 쪽에 겹친 종목은 한 번만
 R.sort(key=lambda x: -x['r'])
-if len(R) < N:
+if len(R) < NMIN:
     raise SystemExit(f'오늘 거래된 상승 종목이 {len(R)}개뿐입니다. 휴장일이거나 자료를 받지 못했습니다')
 IX = []
 for k, n in (('KOSPI', '코스피'), ('KOSDAQ', '코스닥')):
